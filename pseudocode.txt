@@ -1,0 +1,21 @@
+##### FRONTEND #####
+
+# start at login page, with sign up link at the bottom because login will see the vast majority of usage
+
+##### DATABASE #####
+
+connect to database
+
+create CRUD functions
+
+create DAC objects
+    user for login verification
+    inventory_id for records
+
+##### TO-DO #####
+
+- add optional fields to devices table:     - IP address
+                                            - MAC address
+                                            - microphone
+                                            - camera
+- add auditing functionality

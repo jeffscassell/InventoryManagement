@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IoT Cybersecurity and Forensics Lab</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f8f8f8;
+        }
+        .container {
+            max-width: 400px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        form {
+            margin-top: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+        }
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #007bff;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            margin-bottom: 10px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .error-message {
+            color: #ff0000;
+            margin-top: 5px;
+            font-size: 14px;
+        }
+        .success-message {
+            color: #00cc00;
+            margin-top: 10px;
+            font-size: 16px;
+            text-align: center;
+        }
+        .signup-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+        img {
+            display: block;
+            margin: 0 auto;
+            max-width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Adding the image at the top -->
+        <img src="C:\Users\sansa\Desktop\IoT Vulnerability Framework\Lab Inventory HTML\f.png" alt="Signup Image">
+        <h1>Welcome to the IoT Cybersecurity and Forensics Lab</h1>
+        <form id="loginForm">
+            <label for="login_email">University Email address:</label>
+            <input type="text" id="login_email" name="login_email" required>
+            <label for="login_password">Password:</label>
+            <input type="password" id="login_password" name="login_password" required>
+            <button type="submit">Login</button>
+            <div class="forget-password" style="margin-top: 10px;">
+                <a href="#" onclick="showForgetPasswordForm()">Forgot password?</a>
+            </div>
+        </form>
+        <div id="forgetPasswordForm" style="display: none;">
+            <h2>Forgot Password</h2>
+            <form>
+                <label for="forgot_email">Enter your email:</label>
+                <input type="text" id="forgot_email" name="forgot_email" required>
+                <button type="submit">Reset Password</button>
+            </form>
+        </div>
+        <hr>
+        <div id="signupForm" style="display: none;">
+            <h2>Sign Up</h2>
+            <form id="registerForm">
+                <label for="name">Name:</label>
+                <input type="text" id="name" name="name" required>
+                <label for="last_name">Last Name:</label>
+                <input type="text" id="last_name" name="last_name" required>
+                <label for="phone">Mobile Phone:</label>
+                <input type="text" id="phone" name="phone" required>
+                <label for="student_id">Student ID (xyz123):</label>
+                <input type="text" id="student_id" name="student_id" required>
+                <label for="email">University E-mail address:</label>
+                <input type="text" id="email" name="email" required>
+                <label for="password">Password:</label>
+                <input type="password" id="password" name="password" required>
+                <label for="confirm_password">Confirm Password:</label>
+                <input type="password" id="confirm_password" name="confirm_password" required>
+                <button type="submit">Sign Up</button>
+            </form>
+        </div>
+        <div id="messages"></div>
+        <div class="signup-link">
+            <a href="#" onclick="showSignupForm()">Don't have an account? Sign Up</a>
+        </div>
+    </div>
+    <script>
+        function showForgetPasswordForm() {
+            document.getElementById("forgetPasswordForm").style.display = "block";
+        }
+
+        function showSignupForm() {
+            document.getElementById("signupForm").style.display = "block";
+            document.getElementById("loginForm").style.display = "none";
+            document.getElementById("messages").innerHTML = '';
+        }
+
+        function showLoginForm() {
+            document.getElementById("loginForm").style.display = "block";
+            document.getElementById("signupForm").style.display = "none";
+            document.getElementById("messages").innerHTML = '';
+        }
+
+        document.getElementById("registerForm").addEventListener("submit", function(event) {
+            event.preventDefault();
+            var errorMessage = "";
+            var successMessage = "";
+
+            var name = document.getElementById("name").value.trim();
+            var lastName = document.getElementById("last_name").value.trim();
+            var phone = document.getElementById("phone").value.trim();
+            var studentId = document.getElementById("student_id").value.trim();
+            var email = document.getElementById("email").value.trim();
+            var password = document.getElementById("password").value;
+            var confirmPassword = document.getElementById("confirm_password").value;
+
+            if (!name || !lastName || !phone || !studentId || !email || !password || !confirmPassword) {
+                errorMessage += "All fields should be filled.<br>";
+            }
+            if (phone.length !== 10) {
+                errorMessage += "Mobile phone should be 10 characters long.<br>";
+            }
+            if (!/^[a-zA-Z]{3}\d{3}$/.test(studentId)) {
+                errorMessage += "Please enter your Student ID as xyz123 format.<br>";
+            }
+            if (!email.endsWith("@utsa.edu") && !email.endsWith("@my.utsa.edu")) {
+                errorMessage += "Please enter a university e-mail address.<br>";
+            }
+            if (password.length < 8) {
+                errorMessage += "Password should be at least 8 characters long.<br>";
+            }
+            if (password !== confirmPassword) {
+                errorMessage += "Your passwords do not match!<br>";
+            }
+
+            if (errorMessage !== "") {
+                document.getElementById("messages").innerHTML = '<div class="error-message">' + errorMessage + '</div>';
+            } else {
+                successMessage = "Thank you for signing up for IoT Cybersecurity and Forensics Lab. You may log in with your credentials.";
+                document.getElementById("messages").innerHTML = '<div class="success-message">' + successMessage + '</div>';
+                document.getElementById("signupForm").style.display = "none";
+                document.getElementById("loginForm").style.display = "block";
+            }
+        });
+    </script>
+</body>
+</html>

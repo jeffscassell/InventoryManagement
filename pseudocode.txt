@@ -2,20 +2,36 @@
 
 # start at login page, with sign up link at the bottom because login will see the vast majority of usage
 
+launch web server (flask?)
+
+
 ##### DATABASE #####
 
-connect to database
+create database object
+    connect to server
 
-create CRUD functions
+# how to handle mysql server errors?
+    - server not running: report and prompt for retry. stop running until connection is made
+    - invalid credentials: 
+    - database doesn't exist: 
 
-create DAC objects
-    user for login verification
-    inventory_id for records
+create DAOs (data access object) (each requires a database object)
+    user DAO for login verification, 
+    inventory DAO for records
 
 ##### TO-DO #####
 
-- add optional fields to devices table:     - IP address
-                                            - MAC address
-                                            - microphone
-                                            - camera
-- add auditing functionality
+# database
+- add optional sql fields to devices table:
+    - IP address
+    - MAC address
+    - microphone
+    - camera
+- should each user log into the sql server individually, so that permissions can't be circumvented as easily? (they'll be enforced by the SQL server itself)
+- create certificate for TLS connections to sql server
+
+# questions that need answering
+- do we need another certificate for TLS connections for users?
+- do we need special exception classes?
+- add auditing functionality (python has the Logger library?)
+- what are the sql data type placeholders? %s for string, etc.

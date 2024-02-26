@@ -6,22 +6,28 @@ class User:
     userId: str  # abc123
     firstName: str
     lastName: str
-    admin: bool = False  # user does/doesn't have admin privileges
+    isAdmin: bool = False  # user does/doesn't have admin privileges
     password: str
+    email: str
+    phoneNumber: str
 
     def __init__(
             self,
             userId: str,
             firstName: str,
             lastName: str,
-            admin: bool,
-            password: str
+            isAdmin: bool,
+            password: str,
+            email: str,
+            phoneNumber: str
         ):
 
         self.userId = userId
         self.firstName = firstName
         self.lastName = lastName
-        self.admin = admin
+        self.isAdmin = isAdmin
         self.password = password
+        self.email = email
+        self.phoneNumber = phoneNumber
 
     #

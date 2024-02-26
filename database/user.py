@@ -1,5 +1,3 @@
-from record import Record
-
 class User:
     """ A User object for handling lab personnel and their credentials. """
     
@@ -7,7 +5,7 @@ class User:
     firstName: str
     lastName: str
     isAdmin: bool = False  # user does/doesn't have admin privileges
-    password: str
+    userPassword: str
     email: str
     phoneNumber: str
 
@@ -17,7 +15,7 @@ class User:
             firstName: str,
             lastName: str,
             isAdmin: bool,
-            password: str,
+            userPassword: str,
             email: str,
             phoneNumber: str
         ):
@@ -26,7 +24,7 @@ class User:
         self.firstName = firstName
         self.lastName = lastName
         self.isAdmin = isAdmin
-        self.password = password
+        self.userPassword = userPassword
         self.email = email
         self.phoneNumber = phoneNumber
 

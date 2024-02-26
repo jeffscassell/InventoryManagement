@@ -1,1 +1,1 @@
-"# Lab_Inventory" 
+Runs a web application to manage lab inventory. Uses Flask for serving web pages and connects to a running instance of a MySQL database for management assets.

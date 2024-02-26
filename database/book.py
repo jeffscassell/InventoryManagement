@@ -1,4 +1,4 @@
-from inventory import Inventory
+from database.inventory import Inventory
 
 class Book(Inventory):
     """ A concrete Inventory subclass for books. """

@@ -18,10 +18,19 @@ class Record:
             inventory: Inventory,
             dateCheckedOut: datetime.date,
             dateCheckedIn: datetime.date
-    ):
+        ):
         
         self.recordId = recordId
         self.user = user
         self.inventory = inventory
         self.dateCheckedOut = dateCheckedOut
         self.dateCheckedIn = dateCheckedIn
+
+    def getAttributeList(self) -> list:
+        return (
+            self.recordId,
+            self.user,
+            self.inventory,
+            self.dateCheckedOut,
+            self.dateCheckedIn
+        )

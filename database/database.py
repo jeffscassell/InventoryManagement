@@ -14,27 +14,27 @@ class Database(ABC):
 
     ##### USERS #####
 
-    # @abstractmethod
-    # def createUser(self, user: User) -> None:  ###### should functions return confirmations instead?
-    #     """ Create a new user in the database. """
-    # @abstractmethod
-    # def readUserWithId(self, userId: str) -> User:
-    #     """ Read a user from the database. """
-    # @abstractmethod
-    # def readAllUsers(self) -> list[User]:
-    #     """ Read all users from the database, returning a list of the results. """
-    # @abstractmethod
-    # def updateUser(self, user: User) -> None:
-    #     """ Update a user in the database. """
-    # @abstractmethod
-    # def deleteUser(self, user: User) -> None:
-    #     """ Delete a user from the database. """
-    # @abstractmethod
-    # def deleteMultiUser(self, listOfUsers: list[User]) -> None:
-    #     """ Delete multiple users from the database. """
     @abstractmethod
     def canLogin(self, userId: str, userPassword: str) -> bool:
         """ Attempt to login with user credentials (id and password), returning a bool for success/failure. """
+    @abstractmethod
+    def createUser(self, user: User) -> None:  ###### should functions return confirmations instead?
+        """ Create a new user in the database. """
+    @abstractmethod
+    def readUserWithId(self, userId: str) -> User:
+        """ Read a user from the database. """
+    @abstractmethod
+    def readAllUsers(self) -> list[User]:
+        """ Read all users from the database, returning a list of the results. """
+    @abstractmethod
+    def updateUser(self, user: User) -> None:
+        """ Update a user in the database. """
+    @abstractmethod
+    def deleteUser(self, user: User) -> None:
+        """ Delete a user from the database. """
+    # @abstractmethod
+    # def deleteMultiUser(self, listOfUsers: list[User]) -> None:
+    #     """ Delete multiple users from the database. """
     
     ##### INVENTORY #####
         

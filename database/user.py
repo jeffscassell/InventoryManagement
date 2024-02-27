@@ -4,10 +4,10 @@ class User:
     userId: str  # abc123
     firstName: str
     lastName: str
-    isAdmin: bool = False  # user does/doesn't have admin privileges
+    isAdmin: int = 0  # user does/doesn't have admin privileges
     userPassword: str
     email: str
-    phoneNumber: str
+    phoneNumber: int
 
     def __init__(
             self,
@@ -17,7 +17,7 @@ class User:
             isAdmin: bool,
             userPassword: str,
             email: str,
-            phoneNumber: str
+            phoneNumber: int = None
         ):
 
         self.userId = userId
@@ -28,4 +28,13 @@ class User:
         self.email = email
         self.phoneNumber = phoneNumber
 
-    #
+    def getAttributeList(self) -> list:
+        return (
+            self.userId,
+            self.firstName,
+            self.lastName,
+            self.isAdmin,
+            self.userPassword,
+            self.email,
+            self.phoneNumber
+        )

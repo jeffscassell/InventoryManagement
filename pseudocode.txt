@@ -27,11 +27,11 @@ create DAOs (data access object) (each requires a database object)
     - MAC address
     - microphone
     - camera
-- should each user log into the sql server individually, so that permissions can't be circumvented as easily? (they'll be enforced by the SQL server itself)
 - create certificate for TLS connections to sql server
 
 # questions that need answering
 - do we need another certificate for TLS connections for users?
 - do we need special exception classes?
 - add auditing functionality (python has the Logger library?)
-- what are the sql data type placeholders? %s for string, etc.
+
+IOT!@#iot123

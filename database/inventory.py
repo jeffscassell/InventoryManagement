@@ -3,20 +3,20 @@ from abc import ABC, abstractmethod
 class Inventory:
     """ An abstract base class for inventory objects. """
 
-    inventoryId: int
+    inventorySerial: int
     locationId: int
     projectId: int
-    pictureId: list[int]
+    listOfPictureIds: list[int]
 
     def __init__(
             self,
-            inventoryId: int,
+            inventorySerial: int,
             locationId: int,
             projectId: int = None,
-            pictureId: list[int] = None
-        ) -> None:
+            listOfPictureIds: list[int] = None
+        ):
 
-        self.inventoryId = inventoryId
+        self.inventorySerial = inventorySerial
         self.locationId = locationId
         self.projectId = projectId
-        self.pictureId = pictureId
+        self.listOfPictureIds = listOfPictureIds

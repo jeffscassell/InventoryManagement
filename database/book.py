@@ -12,7 +12,7 @@ class Book(Inventory):
     
     def __init__(
             self,
-            inventoryId: int,
+            inventorySerial: int,
             locationId: int,
             bookId: int,
             title: str,
@@ -21,10 +21,10 @@ class Book(Inventory):
             pageCount: int,
             isbn: int = None,
             projectId: int = None,
-            pictureId: list[int] = None
+            listOfPictureIds: list[int] = None  # can we store lists in SQL database?
         ):
         
-        super().__init__(inventoryId, locationId, projectId, pictureId)
+        super().__init__(inventorySerial, locationId, projectId, listOfPictureIds)
 
         self.bookId = bookId
         self.author = author
@@ -32,4 +32,17 @@ class Book(Inventory):
         self.publishYear = publishYear
         self.pageCount = pageCount
         self.isbn = isbn
-        self.inventoryId = inventoryId
+
+    def getAttributeList(self) -> list:
+        return (
+            self.inventorySerial,
+            self.locationId,
+            self.bookId,
+            self.author,
+            self.title,
+            self.publishYear,
+            self.pageCount,
+            self.isbn,
+            self.projectId,
+            self.listOfPictureIds
+        )

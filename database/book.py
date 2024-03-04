@@ -3,6 +3,10 @@ from database.inventory import Inventory
 class Book(Inventory):
     """ A concrete Inventory subclass for books. """
 
+    # super.inventorySerial: str
+    # super.locationId: int
+    # super.projectId: int
+    # super.listOfPictureIds: list[int]
     bookId: int
     title: str
     author: str
@@ -33,16 +37,12 @@ class Book(Inventory):
         self.pageCount = pageCount
         self.isbn = isbn
 
-    def getAttributeList(self) -> list:
+    def getPartialAttributeList(self) -> list:
         return (
-            self.inventorySerial,
-            self.locationId,
             self.bookId,
             self.author,
             self.title,
             self.publishYear,
             self.pageCount,
-            self.isbn,
-            self.projectId,
-            self.listOfPictureIds
+            self.isbn
         )

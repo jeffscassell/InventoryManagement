@@ -4,7 +4,7 @@ from database.database import Database
 class UserDao:
     database: Database
 
-    def __init__(self, database: Database) -> None:
+    def __init__(self, database: Database):
         self.database = database
 
     def canLogin(self, userId: str, userPassword: str) -> bool:
@@ -14,7 +14,8 @@ class UserDao:
         return self.database.createUser(user)
 
     def readUserWithId(self, userId: str) -> User:
-        return self.database.readUserWithId(userId)
+        listOfRows = self.database.readUserWithId(userId)
+        return User(listOfRows)
     
     # def readAllUsers(self) -> list[User]:
     #     return self.database.readAllUsers()

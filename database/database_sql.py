@@ -23,7 +23,7 @@ class MySqlDatabase(Database):
     __databaseConnection: mysql.connector.connection.MySQLConnectionAbstract
     __databaseCursor: mysql.connector.connection.MySQLCursor
 
-    __queryResponse: list[tuple]  # listOfThreeRowsReturned[0] == ("abc123", "web", ...)
+    __queryResponseList: list[tuple]  # listOfThreeRowsReturned[0] == ("abc123", "web", ...)
     __rowsAffected: int
     
         
@@ -43,7 +43,7 @@ class MySqlDatabase(Database):
 
         # checks value from first record (0), in column name "COUNT(1)"
         # returns 1 if the username and password combination are in the user table, return 0 if not
-        return self.__queryResponse[0][0] == 1
+        return self.__queryResponseList[0][0] == 1
     
     def create(self, obj: DatabaseItem) -> int:
         sql = f"INSERT INTO {obj.sqlProperties.table} ({obj.sqlProperties.columnsString}) VALUES ({obj.sqlProperties.valuesString})"
@@ -53,12 +53,12 @@ class MySqlDatabase(Database):
     def read(self, obj: DatabaseItem) -> list[tuple]:
         sql = f"SELECT * FROM {obj.sqlProperties.table} WHERE {obj.sqlProperties.primaryKeyName}=%s"
         self.__sendQuery(sql, obj.sqlProperties.primaryKey)
-        return self.__queryResponse
+        return self.__queryResponseList
     
     def readAll(self, obj: DatabaseItem) -> list[tuple]:
         sql = f"SELECT * FROM {obj.sqlProperties.table}"
         self.__sendQuery(sql)
-        return self.__queryResponse
+        return self.__queryResponseList
 
     def update(self, obj: DatabaseItem) -> int:
         obj.updateProperties()
@@ -107,7 +107,7 @@ class MySqlDatabase(Database):
             # server tells us how many rows will be affected by the SQL command just executed, 
             # if we choose to commit (changes aren't applied yet)
             self.__rowsAffected = self.__databaseCursor.rowcount
-            self.__queryResponse = self.__databaseCursor.fetchall()
+            self.__queryResponseList = self.__databaseCursor.fetchall()
             self.__standardizeQueryResponse()
             
             # changes to database are staged until committed (sounds like git...)
@@ -120,8 +120,8 @@ class MySqlDatabase(Database):
                 self.__close()
 
     def __standardizeQueryResponse(self) -> None:
-        if not isinstance(self.__queryResponse, list):
-            self.__queryResponse = list(self.__queryResponse)
+        if not isinstance(self.__queryResponseList, list):
+            self.__queryResponseList = list(self.__queryResponseList)
 
     def __hashPassword(self, password: str) -> str:
         # salt the password

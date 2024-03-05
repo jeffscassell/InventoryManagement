@@ -1,4 +1,8 @@
-class User:
+import hashlib
+from database.mysql_properties_interface import MySqlProperties
+from database.abstracts import DatabaseItem
+
+class User(DatabaseItem):
     """ A User object for handling lab personnel and their credentials. """
     
     userId: str  # abc123
@@ -8,37 +12,73 @@ class User:
     userPassword: str
     email: str
     phoneNumber: int
+    sqlProperties: MySqlProperties  # interfaces with the MySqlDatabase class
 
-    def __init__(self, *args, **kwargs):
-        """
-        Can accept 7 arguments in the order:
-        userId, firstName, lastName, isAdmin, userPassword, email, phoneNumber
+    def __init__(self,
+                 userId: str,
+                 firstName: str,
+                 lastName: str,
+                 isAdmin: int,
+                 userPassword: str,
+                 email: str,
+                 phoneNumber: int
+        ):
 
-        Or a dictionary with the key/value pairs:
-        {"userId":"abc123", "firstName":"John", ...}
-        """
+        self.userId = userId
+        self.firstName = firstName
+        self.lastName = lastName
+        self.isAdmin = isAdmin
+        self.email = email
+        self.phoneNumber = phoneNumber
+        # userPassword = self.__hashPassword(userPassword)
+        self.userPassword = userPassword
 
-        if len(args) == 7:
-            userId, firstName, lastName, isAdmin, userPassword, email, phoneNumber = args
+        # MySql Properties
+        self.updateProperties()
 
-            self.userId = userId
-            self.firstName = firstName
-            self.lastName = lastName
-            self.isAdmin = isAdmin
-            self.userPassword = userPassword
-            self.email = email
-            self.phoneNumber = phoneNumber
-            return
-        elif len(args) == 1 and isinstance(args, tuple):
-            if isinstance(args[0], dict):
-                dictionary = args[0]
-                self.userId = dictionary["userId"]
-                self.firstName = dictionary["firstName"]
-                self.lastName = dictionary["lastName"]
-                self.isAdmin = dictionary["isAdmin"]
-                self.userPassword = dictionary["userPassword"]
-                self.email = dictionary["email"]
-                self.phoneNumber = dictionary["phoneNumber"]
-                return
-        else:
-            raise Exception(f"something went wrong creating User object: args {len(args)} of 7, type {type(args)}\n{print(args)}")
+        super().__init__(self.sqlProperties)
+        return
+    
+    def updateProperties(self) -> None:
+        # needs to be saved to the class, in addition to the properties class, for updating purposes
+        table = "users"
+        primaryKey = self.userId
+        primaryKeyName = "userId"
+        columnsList = (
+            "userId",
+            "firstName",
+            "lastName",
+            "isAdmin",
+            "userPassword",
+            "email",
+            "phoneNumber"
+        )
+        valuesList = (
+            self.userId,
+            self.firstName,
+            self.lastName,
+            self.isAdmin,
+            self.userPassword,
+            self.email,
+            self.phoneNumber
+        )
+
+        self.sqlProperties = MySqlProperties(
+            table,
+            primaryKey,
+            primaryKeyName,
+            columnsList,
+            valuesList
+        )
+
+    # def __hashPassword(self, password: str) -> str:
+    #     # salt the password
+    #     password += "SaltYourN00dles!"
+
+    #     # convert password to byte string
+    #     bytesPassword = password.encode()
+
+    #     # hash the password
+    #     return hashlib.sha256(bytesPassword).hexdigest()
+
+    

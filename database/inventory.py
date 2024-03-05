@@ -1,9 +1,9 @@
-from abc import ABC, abstractmethod
+from database.abstracts import DatabaseItem
 
-class Inventory:
+class Inventory(DatabaseItem):
     """ An abstract base class for inventory objects. """
 
-    inventorySerial: int
+    inventorySerial: str
     locationId: int
     projectId: int
     listOfPictureIds: list[int]

@@ -1,4 +1,4 @@
-from database.inventory import Inventory
+from database.abstracts import Inventory
 
 class Book(Inventory):
     """ A concrete Inventory subclass for books. """
@@ -23,7 +23,7 @@ class Book(Inventory):
             author: str,
             publishYear: int,
             pageCount: int,
-            isbn: int = None,
+            isbn: int,
             projectId: int = None,
             listOfPictureIds: list[int] = None  # can we store lists in SQL database?
         ):

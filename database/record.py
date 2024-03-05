@@ -1,5 +1,5 @@
 from database.user import User
-from database.inventory import Inventory
+from database.abstracts import Inventory
 import datetime
 
 class Record:

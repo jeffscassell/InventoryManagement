@@ -1,4 +1,4 @@
-from database.inventory import Inventory
+from database.abstracts import Inventory
 
 class IO_Cable(Inventory):
     pass

@@ -1,10 +1,7 @@
 import unittest
-import mysql.connector
 from database.database_sql import MySqlDatabase
+from database.dummy import Dummy
 from database.user import User
-from database.user_dao import UserDao
-from database.record import Record
-from database.record_dao import RecordDao
 
 class UserTestCase(unittest.TestCase):
 
@@ -19,22 +16,24 @@ class UserTestCase(unittest.TestCase):
         user = User(userId, firstName, lastName, isAdmin, userPassword, email, phoneNumber)
         self.assertTrue(user.userId == "abc123")
         self.assertTrue(user.phoneNumber == 2105551234)
+        self.assertTrue(user.sqlProperties.primaryKey == "abc123")
 
         # # incorrect number of arguments
         # self.assertRaises(Exception, User(userId))
     
-    def testUserInstantiationWithDict(self):
-        userDict = {
-            "userId":"abc123",
-            "firstName":"web",
-            "lastName":"user",
-            "isAdmin":1,
-            "userPassword":"test",
-            "email":"abc123@utsa.edu",
-            "phoneNumber":2105551234
-        }
-        user = User(userDict)
-        self.assertTrue(user.userId == "abc123")
+    # def testUserInstantiationWithDict(self):
+    #     userDict = {
+    #         "userId":"abc123",
+    #         "firstName":"web",
+    #         "lastName":"user",
+    #         "isAdmin":1,
+    #         "userPassword":"test",
+    #         "email":"abc123@utsa.edu",
+    #         "phoneNumber":2105551234
+    #     }
+    #     user = User(userDict)
+    #     self.assertTrue(user.userId == "abc123")
+    #     self.assertTrue(user.properties.primaryKey == "abc123")
 
         # incorrectUserDict = {
         #     "userId":"abc123",
@@ -50,33 +49,6 @@ class UserTestCase(unittest.TestCase):
 class MySqlDatabaseTestCase(unittest.TestCase):
     database = MySqlDatabase()
 
-    #############################
-    ##### PRIVATE FUNCTIONS #####
-    #############################
-
-    # userDict = {
-    #         "userId":"abc123",
-    #         "firstName":"web",
-    #         "lastName":"user",
-    #         "isAdmin":1,
-    #         "userPassword":"rowyourboat",
-    #         "email":"abc123@utsa.edu",
-    #         "phoneNumber":2105551234
-    #     }
-    # user = User(userDict)
-    
-    # def testGetColumnsStringOf(self):
-    #     columnsString = self.database.getColumnsStringOf(self.user)
-    #     self.assertTrue(columnsString == "userId, firstName, lastName, isAdmin, userPassword, email, phoneNumber")
-
-    # def testGetValuesStringOf(self):
-    #     valuesString = self.database.getValuesStringOf(self.user)
-    #     self.assertTrue(valuesString == "%s, %s, %s, %s, %s, %s, %s")
-
-    # def testGetValuesListOf(self):
-    #     valuesList = self.database.getValuesListOf(self.user)
-    #     self.assertTrue(valuesList == ["abc123", "web", "user", 1, "rowyourboat", "abc123@utsa.edu", 2105551234])
-
     ################
     ##### USER #####
     ################
@@ -90,33 +62,40 @@ class MySqlDatabaseTestCase(unittest.TestCase):
     # needs input sanitization
     def testCanLogin(self):
         self.assertTrue(self.database.canLogin("abc123", "test"))
+        self.assertFalse(self.database.canLogin("abc123", "wrongpassword"))
 
     # def testCreateExistingUser(self):
-    #     self.assertRaises(Exception, self.database.createUser, self.user1)
+    #     self.assertRaises(Exception, self.database.create, self.user1)
 
-    def testCreateNewUser(self):
-        rowsAffected = self.database.createUser(self.user3)
+    def testCreateUpdateDeleteUser(self):
+        # create
+        rowsAffected = self.database.create(self.user3)
         self.assertTrue(rowsAffected == 1)
 
-    def testReadUserWithId(self):
-        userRow = self.database.readUserWithId("abc123")
-        self.assertTrue(userRow[0]["userId"] == "abc123")
-        self.assertTrue(userRow[0]["firstName"] == "web")
-        self.assertTrue(userRow[0]["lastName"] == "user")
+        # update
+        self.user3.firstName = "bob"
+        rowsAffected = self.database.update(self.user3)
+        self.assertTrue(rowsAffected == 1)
+        newUser = User(*self.database.read(self.user3)[0])  # * unpacks the list into its individual variables
+        self.assertTrue(newUser.firstName == self.user3.firstName)
+
+        # delete
+        rowsAffected = self.database.delete(self.user3)
+        self.assertTrue(rowsAffected == 1)
+
+    def testReadUser(self):
+        dummy = Dummy("users", "abc123", "userId")
+        userList = self.database.read(dummy)
+        self.assertTrue(userList[0][0] == "abc123")  # row 1, column 1
+        self.assertTrue(userList[0][1] == "web")  # row 1, column 2
+        self.assertTrue(userList[0][2] == "user")
 
     def testReadAllUsers(self):
-        listOfUserRows = self.database.readAllUsers()
+        dummy = Dummy("users", "", "")
+        listOfUserRows = self.database.readAll(dummy)
         self.assertTrue(len(listOfUserRows) > 1)
-        self.assertTrue(listOfUserRows[0]["firstName"] == "web")
-        self.assertTrue(listOfUserRows[1]["lastName"] == "user")
-
-    def testUpdateUser(self):
-        rowsAffected = self.database.updateUser(self.user1)
-        self.assertTrue(rowsAffected == 1)
-
-    def testDeleteUser(self):
-        rowsAffected = self.database.deleteUser(self.user3)
-        self.assertTrue(rowsAffected == 1)
+        self.assertTrue(listOfUserRows[0][1] == "web")
+        self.assertTrue(listOfUserRows[1][2] == "user")
 
     # should probably limit how many users we can read at a time
     # actually, do we really need these functions for handling multiple at once...?

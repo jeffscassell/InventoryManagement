@@ -11,7 +11,7 @@ class UserDao:
         return self.database.canLogin(userId, userPassword)
 
     def createUser(self, user: User) -> int:
-        return self.database.createUser(user)
+        return self.database.create(user)
 
     def readUserWithId(self, userId: str) -> User:
         listOfRows = self.database.readUserWithId(userId)
@@ -21,10 +21,10 @@ class UserDao:
     #     return self.database.readAllUsers()
 
     def updateUser(self, user: User) -> int:
-        return self.database.updateUser(user)
+        return self.database.update(user)
 
     def deleteUser(self, user: User) -> int:
-        return self.database.deleteUser(user)
+        return self.database.delete(user)
 
     # def deleteMultiUser(self, listOfUsers: list[User]) -> None:
     #     self.database.deleteMultiUser(listOfUsers)

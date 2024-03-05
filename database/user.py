@@ -1,4 +1,4 @@
-import hashlib
+# import hashlib
 from database.mysql_properties_interface import MySqlProperties
 from database.abstracts import DatabaseItem
 

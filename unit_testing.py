@@ -5,12 +5,16 @@ from database.user import User
 
 class UserTestCase(unittest.TestCase):
 
-    def testUserInstantiationNormal(self):
+    def testUserInstantiation(self):
         userId = "abc123"
         firstName = "web"
         lastName = "user"
         isAdmin = 1
+
+        # WARNING! creating a User this way leaves the password in the clear
+        # processing must be performed on password before User creation (see: MySqlDatabase.__hashPassword())
         userPassword = "test"
+
         email = "abc123@utsa.edu"
         phoneNumber = 2105551234
         user = User(userId, firstName, lastName, isAdmin, userPassword, email, phoneNumber)

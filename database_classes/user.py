@@ -35,9 +35,7 @@ class User(DatabaseItem):
 
         # MySql Properties
         self.updateProperties()
-
         super().__init__(self.sqlProperties)
-        return
     
     def updateProperties(self) -> None:
         table = "users"

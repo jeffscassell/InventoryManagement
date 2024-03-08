@@ -7,7 +7,7 @@ class Record(DatabaseItem):
 
     recordId: int
     dateCheckedOut: datetime.date
-    dateCheckedIn: datetime.date
+    dateCheckedIn: datetime.date | None
     inventorySerial: str
     userId: str
     sqlProperties = MySqlProperties
@@ -15,6 +15,9 @@ class Record(DatabaseItem):
     # would be useful for distributed systems, where users could be in different timezones,
     # but is unnecessary for our small lab
     # utcOffset: int  # -6 for CST timezone, san antonio's timezone
+
+    # compiling the current time to include the timezone of UTC-6 (CST)
+    # currentDateTime = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-6)))
 
     def __init__(
             self,
@@ -31,13 +34,13 @@ class Record(DatabaseItem):
         self.inventorySerial = inventorySerial
         self.userId = userId
 
-        self.updateProperties
+        self.updateProperties()
         super().__init__(self.sqlProperties)
 
     def updateProperties(self):
         table = "records"
-        primaryKey = self.recordId
         primaryKeyName = "recordId"
+        primaryKey = self.recordId
         columnsList = (
             "recordId",
             "dateCheckedOut",
@@ -52,4 +55,4 @@ class Record(DatabaseItem):
             self.inventorySerial,
             self.userId
         )
-        self.sqlProperties = MySqlProperties(table, primaryKey, primaryKeyName, columnsList, valuesList)
+        self.sqlProperties = MySqlProperties(table, primaryKeyName, primaryKey, columnsList, valuesList)

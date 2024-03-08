@@ -1,4 +1,5 @@
 from abstracts import Database
+from dummy import Dummy
 from record import Record
 
 class RecordDao:

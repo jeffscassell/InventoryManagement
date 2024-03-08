@@ -1,5 +1,4 @@
-from database.database import Database
-from database.abstracts import DatabaseItem
+from abstracts import Database, DatabaseItem
 
 import hashlib
 import mysql.connector
@@ -7,12 +6,12 @@ from mysql.connector import errorcode
 
 class MySqlDatabase(Database):
     """
-    A SQL database concrete class.
+    A MySQL database concrete class.
 
     A typical database exchange proceeds as follows:
     Application -> MySQL server: execute query (INSERT...)
     Application <- MySQL server: number of rows that will be affected by previous command
-    Application -> MySQL server: commit changes to database (not actually permanent to this point)
+    Application -> MySQL server: commit changes to database (not actually made until this point)
     """
 
     __databaseHost: str = "localhost"
@@ -41,7 +40,7 @@ class MySqlDatabase(Database):
         values = (userId, userPassword)
         self.__sendQuery(sql, values)
 
-        # checks value from first record (0), in column name "COUNT(1)"
+        # checks value from first record (0), in first column (0)
         # returns 1 if the username and password combination are in the user table, return 0 if not
         return self.__queryResponseList[0][0] == 1
     

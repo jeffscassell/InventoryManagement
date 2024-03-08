@@ -1,5 +1,5 @@
-from database.abstracts import DatabaseItem
-from database.mysql_properties_interface import MySqlProperties
+from abstracts import DatabaseItem
+from mysql_properties_interface import MySqlProperties
 
 class Dummy(DatabaseItem):
     """
@@ -9,5 +9,5 @@ class Dummy(DatabaseItem):
     """
     sqlProperties: MySqlProperties
 
-    def __init__(self, table: str, primaryKey: str|int, primaryKeyName: str):
-        self.sqlProperties = MySqlProperties(table, primaryKey, primaryKeyName, (), ())
+    def __init__(self, table: str, primaryKeyName: str, primaryKey: str|int):
+        self.sqlProperties = MySqlProperties(table, primaryKeyName, primaryKey, (), ())

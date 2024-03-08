@@ -1,5 +1,5 @@
 from enum import Enum
-from database.abstracts import Inventory
+from abstracts import DatabaseItem
 
 
 class DeviceType(Enum):
@@ -7,10 +7,7 @@ class DeviceType(Enum):
     LOCK = 2
 
 
-type = DeviceType.CAMERA
-
-
-class Device(Inventory):
+class Device(DatabaseItem):
     deviceId: int
     deviceName: str
     manufacturer: str
@@ -43,19 +40,3 @@ class Device(Inventory):
             self.deviceNotes = deviceNotes
             self.deviceType = deviceType
             return
-        elif len(args) == 1 and isinstance(args, tuple):
-            if isinstance(args[0], dict):
-                dictionary = args[0]
-                super().__init__(dictionary["inventorySerial"], dictionary["locationId"], dictionary["projectId"], dictionary["listOfPictureIds"])
-                self.deviceId = dictionary["deviceId"]
-                self.deviceName = dictionary["deviceName"]
-                self.manufacturer = dictionary["manufacturer"]
-                self.model = dictionary["model"]
-                self.version = dictionary["version"]
-                self.modelYear = dictionary["modelYear"]
-                self.serialNumber = dictionary["serialNumber"]
-                self.deviceNotes = dictionary["deviceNotes"]
-                self.deviceType = dictionary["deviceType"]
-                return
-        else:
-            raise Exception(f"something went wrong creating Device object: args {len(args)} of 7, type {type(args)}\n{print(args)}")

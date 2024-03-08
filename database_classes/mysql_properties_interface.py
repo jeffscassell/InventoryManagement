@@ -1,7 +1,22 @@
 class MySqlProperties:
+    """
+    The interface that the MySqlDatabase uses to interact with DatabaseItem objects and fill in SQL
+    statements. Contains the relevant SQL properties of each object (primary key, table name, etc.).
+    Each class that utilizes this interface must also implement an updateProperties() method to manually
+    update the SQL properties before making certain function calls.
+
+    Ideally, this would be performed behind the scenes when certain actions are taken (such as updating
+    instance values), but this would require that instance values are updated via methods instead of being
+    updated directly, and that's much more work than just being careful and keeping meticulous unit tests.
+    
+    For the sake of saving time, this class is directly coupled to the MySqlDatabase class, but it should
+    technically be abstracted out to be independent of SQL (this class should inherit from an abstract base
+    class called something like DatabaseProperties).
+    """
+
     table: str
-    primaryKey: str|int  # "abc123" or 0144
     primaryKeyName: str  # "userId"
+    primaryKey: str|int  # "abc123" or 0144
     columnsString: str  # "userId, firstName, lastName, ..."
     columnsStringWithoutId: str  # "firstname, lastName, ..."   --------- do we use this?
     valuesList: list  # ("abc123", "web", "user", ...)
@@ -11,17 +26,17 @@ class MySqlProperties:
 
     def __init__(self,
                  table: str,
-                 primaryKey: str|int,
                  primaryKeyName: str,
+                 primaryKey: str|int,
                  columnsList: list,
                  valuesList: list
         ):
         """
         table: str           # "users"
-        primaryKey: str|int  # "abc123" or 0144
         primaryKeyName: str  # "userId"
-        columnsList: list   # ("userId", "firstName", "lastName", ...)
-        valuesList: list    # ("abc123", "web", "user", 1, ...)
+        primaryKey: str|int  # "abc123" or 0144
+        columnsList: list    # ("userId", "firstName", "lastName", ...)
+        valuesList: list     # ("abc123", "web", "user", 1, ...)
         """
 
         def buildValuesVariables():
@@ -62,8 +77,8 @@ class MySqlProperties:
             self.updateString = updateString
 
         self.table = table
-        self.primaryKey = primaryKey
         self.primaryKeyName = primaryKeyName
+        self.primaryKey = primaryKey
         self.valuesList = valuesList
         if len(columnsList) > 0:
             buildColumnsVariablesAndUpdateString()

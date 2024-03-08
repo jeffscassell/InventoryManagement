@@ -1,4 +1,4 @@
-from database.abstracts import DatabaseItem
+from abstracts import DatabaseItem
 
 class Inventory(DatabaseItem):
     """ An abstract base class for inventory objects. """

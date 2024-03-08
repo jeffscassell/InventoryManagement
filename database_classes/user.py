@@ -1,6 +1,6 @@
 # import hashlib
-from database.mysql_properties_interface import MySqlProperties
-from database.abstracts import DatabaseItem
+from mysql_properties_interface import MySqlProperties
+from abstracts import DatabaseItem
 
 class User(DatabaseItem):
     """ A User object for handling lab personnel and their credentials. """
@@ -40,7 +40,6 @@ class User(DatabaseItem):
         return
     
     def updateProperties(self) -> None:
-        # needs to be saved to the class, in addition to the properties class, for updating purposes
         table = "users"
         primaryKey = self.userId
         primaryKeyName = "userId"
@@ -65,8 +64,8 @@ class User(DatabaseItem):
 
         self.sqlProperties = MySqlProperties(
             table,
-            primaryKey,
             primaryKeyName,
+            primaryKey,
             columnsList,
             valuesList
         )

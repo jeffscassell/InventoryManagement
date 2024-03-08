@@ -1,6 +1,15 @@
 from abc import ABC, abstractmethod
+from mysql_properties_interface import MySqlProperties
 
-# TODO: update this class after the functions that are actually needed are figured out (end of project)
+class DatabaseItem:
+    sqlProperties: MySqlProperties
+
+    def __init__(self, properties: MySqlProperties):
+        self.sqlProperties = properties
+
+    @abstractmethod
+    def updateProperties():
+        pass
 
 class Database(ABC):
     """ Generic Database abstract base class. """

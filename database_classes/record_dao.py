@@ -1,5 +1,5 @@
-from database.database import Database
-from database.record import Record
+from abstracts import Database
+from record import Record
 
 class RecordDao:
     database: Database

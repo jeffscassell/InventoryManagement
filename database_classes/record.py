@@ -1,0 +1,55 @@
+from abstracts import DatabaseItem
+from mysql_properties_interface import MySqlProperties
+import datetime
+
+class Record(DatabaseItem):
+    """ A single record for a single piece of equipment for a single user. """
+
+    recordId: int
+    dateCheckedOut: datetime.date
+    dateCheckedIn: datetime.date
+    inventorySerial: str
+    userId: str
+    sqlProperties = MySqlProperties
+
+    # would be useful for distributed systems, where users could be in different timezones,
+    # but is unnecessary for our small lab
+    # utcOffset: int  # -6 for CST timezone, san antonio's timezone
+
+    def __init__(
+            self,
+            recordId: int,
+            dateCheckedOut: datetime.date,
+            dateCheckedIn: datetime.date,
+            inventorySerial: str,
+            userId: str
+        ):
+        
+        self.recordId = recordId
+        self.dateCheckedOut = dateCheckedOut
+        self.dateCheckedIn = dateCheckedIn
+        self.inventorySerial = inventorySerial
+        self.userId = userId
+
+        self.updateProperties
+        super().__init__(self.sqlProperties)
+
+    def updateProperties(self):
+        table = "records"
+        primaryKey = self.recordId
+        primaryKeyName = "recordId"
+        columnsList = (
+            "recordId",
+            "dateCheckedOut",
+            "dateCheckedIn",
+            "inventorySerial",
+            "userId"
+        )
+        valuesList = (
+            self.recordId,
+            self.dateCheckedOut,
+            self.dateCheckedIn,
+            self.inventorySerial,
+            self.userId
+        )
+        self.sqlProperties = MySqlProperties(table, primaryKey, primaryKeyName, columnsList, valuesList)

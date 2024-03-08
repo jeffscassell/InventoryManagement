@@ -1,6 +1,6 @@
-from database.abstracts import Inventory
+from abstracts import DatabaseItem
 
-class Book(Inventory):
+class Book(DatabaseItem):
     """ A concrete Inventory subclass for books. """
 
     # super.inventorySerial: str
@@ -36,13 +36,3 @@ class Book(Inventory):
         self.publishYear = publishYear
         self.pageCount = pageCount
         self.isbn = isbn
-
-    def getPartialAttributeList(self) -> list:
-        return (
-            self.bookId,
-            self.author,
-            self.title,
-            self.publishYear,
-            self.pageCount,
-            self.isbn
-        )

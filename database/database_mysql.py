@@ -45,31 +45,51 @@ class MySqlDatabase(Database):
         return self.__queryResponseList[0][0] == 1
     
     def create(self, obj: DatabaseItem) -> int:
-        sql = f"INSERT INTO {obj.sqlProperties.table} ({obj.sqlProperties.columnsString}) VALUES ({obj.sqlProperties.valuesString})"
-        self.__sendQuery(sql, obj.sqlProperties.valuesList)
+        """ Create a new entry into the MySQL database (add an object into the database). """
+
+        sql = f"INSERT INTO {obj.sqlInterface.table} ({obj.sqlInterface.columnsString}) VALUES ({obj.sqlInterface.valuesString})"
+        self.__sendQuery(sql, obj.sqlInterface.valuesList)
+        return self.__rowsAffected
+    
+    def createWithoutId(self, obj: DatabaseItem) -> int:
+        """ Create an entry in the MySQL database, without providing a primary key (it's auto-generated
+        so that incrementing can occur). """
+
+        sql =f"INSERT INTO {obj.sqlInterface.table} ({obj.sqlInterface.columnsStringWithoutId}) VALUES ({obj.sqlInterface.valuesStringWithoutId})"
+        self.__sendQuery(sql, obj.sqlInterface.valuesListWithoutId)
         return self.__rowsAffected
 
     def read(self, obj: DatabaseItem) -> list[tuple]:
-        sql = f"SELECT * FROM {obj.sqlProperties.table} WHERE {obj.sqlProperties.primaryKeyName}=%s"
-        self.__sendQuery(sql, obj.sqlProperties.primaryKey)
+        """ Read an entry from the MySQL database (get an object from the database). Typically used in
+        conjunction with Dummy objects. """
+
+        sql = f"SELECT * FROM {obj.sqlInterface.table} WHERE {obj.sqlInterface.primaryKeyName}=%s"
+        self.__sendQuery(sql, obj.sqlInterface.primaryKey)
         return self.__queryResponseList
     
     def readAll(self, obj: DatabaseItem) -> list[tuple]:
-        sql = f"SELECT * FROM {obj.sqlProperties.table}"
+        """ Read all entries from a specified table in the MySQL database (get all objects from a table
+        in the database). Typically used in conjunction with Dummy objects. """
+
+        sql = f"SELECT * FROM {obj.sqlInterface.table}"
         self.__sendQuery(sql)
         return self.__queryResponseList
 
     def update(self, obj: DatabaseItem) -> int:
-        obj.updateProperties()
-        sql = f"UPDATE {obj.sqlProperties.table} SET {obj.sqlProperties.updateString} WHERE {obj.sqlProperties.primaryKeyName}=%s"
-        values = obj.sqlProperties.valuesListWithoutId
-        values.append(obj.sqlProperties.primaryKey)
+        """ Update an entry in the MySQL database (update an object's values in the database). """
+        
+        obj.updateSqlInterface()  # update the object's mysql_properties_interface values by re-creating it
+        sql = f"UPDATE {obj.sqlInterface.table} SET {obj.sqlInterface.updateString} WHERE {obj.sqlInterface.primaryKeyName}=%s"
+        values = obj.sqlInterface.valuesListWithoutId
+        values.append(obj.sqlInterface.primaryKey)
         self.__sendQuery(sql, values)
         return self.__rowsAffected
 
     def delete(self, obj: DatabaseItem) -> int:
-        sql = f"DELETE FROM {obj.sqlProperties.table} WHERE {obj.sqlProperties.primaryKeyName}=%s"
-        self.__sendQuery(sql, obj.sqlProperties.primaryKey)
+        """ Delete an entry in the MySQL database. """
+
+        sql = f"DELETE FROM {obj.sqlInterface.table} WHERE {obj.sqlInterface.primaryKeyName}=%s"
+        self.__sendQuery(sql, obj.sqlInterface.primaryKey)
         return self.__rowsAffected
         
 #############################

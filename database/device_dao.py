@@ -1,11 +1,9 @@
-from abstracts import Database
-from dummy import Dummy
-from record import Record
+from device import Device
+from abstracts import Database, DatabaseItem
 
-class RecordDao:
+class DeviceDao(DatabaseItem):
     database: Database
 
     def __init__(self, database: Database):
         self.database = database
-
     

@@ -20,3 +20,4 @@ class Inventory(DatabaseItem):
         self.locationId = locationId
         self.projectId = projectId
         self.listOfPictureIds = listOfPictureIds
+        

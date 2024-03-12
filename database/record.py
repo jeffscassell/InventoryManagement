@@ -1,5 +1,5 @@
 from abstracts import DatabaseItem
-from mysql_properties_interface import MySqlProperties
+from database_mysql_interface import MySqlDatabaseInterface
 import datetime
 
 class Record(DatabaseItem):
@@ -10,7 +10,7 @@ class Record(DatabaseItem):
     dateCheckedIn: datetime.date | None
     inventorySerial: str
     userId: str
-    sqlProperties = MySqlProperties
+    sqlInterface = MySqlDatabaseInterface
 
     # would be useful for distributed systems, where users could be in different timezones,
     # but is unnecessary for our small lab
@@ -34,10 +34,10 @@ class Record(DatabaseItem):
         self.inventorySerial = inventorySerial
         self.userId = userId
 
-        self.updateProperties()
-        super().__init__(self.sqlProperties)
+        self.updateSqlInterface()
+        super().__init__(self.sqlInterface)
 
-    def updateProperties(self):
+    def updateSqlInterface(self):
         table = "records"
         primaryKeyName = "recordId"
         primaryKey = self.recordId
@@ -55,4 +55,4 @@ class Record(DatabaseItem):
             self.inventorySerial,
             self.userId
         )
-        self.sqlProperties = MySqlProperties(table, primaryKeyName, primaryKey, columnsList, valuesList)
+        self.sqlInterface = MySqlDatabaseInterface(table, primaryKeyName, primaryKey, columnsList, valuesList)

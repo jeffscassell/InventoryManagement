@@ -1,5 +1,5 @@
 from abstracts import DatabaseItem
-from mysql_properties_interface import MySqlProperties
+from database_mysql_interface import MySqlDatabaseInterface
 
 class Dummy(DatabaseItem):
     """
@@ -7,7 +7,9 @@ class Dummy(DatabaseItem):
     database must be used. The Database requires DatabaseItem objects to function, so a Dummy object is
     used until the full DatabaseItem can be retrieved.
     """
-    sqlProperties: MySqlProperties
 
     def __init__(self, table: str, primaryKeyName: str, primaryKey: str|int):
-        self.sqlProperties = MySqlProperties(table, primaryKeyName, primaryKey, (), ())
+        self.sqlInterface = MySqlDatabaseInterface(table, primaryKeyName, primaryKey, (), ())
+
+    def updateSqlInterface(self) -> None:
+        pass

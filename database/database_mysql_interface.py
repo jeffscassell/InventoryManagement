@@ -1,4 +1,4 @@
-class MySqlProperties:
+class MySqlDatabaseInterface:
     """
     The interface that the MySqlDatabase uses to interact with DatabaseItem objects and fill in SQL
     statements. Contains the relevant SQL properties of each object (primary key, table name, etc.).
@@ -8,21 +8,19 @@ class MySqlProperties:
     Ideally, this would be performed behind the scenes when certain actions are taken (such as updating
     instance values), but this would require that instance values are updated via methods instead of being
     updated directly, and that's much more work than just being careful and keeping meticulous unit tests.
-    
-    For the sake of saving time, this class is directly coupled to the MySqlDatabase class, but it should
-    technically be abstracted out to be independent of SQL (this class should inherit from an abstract base
-    class called something like DatabaseProperties).
+    I'm not writing all those methods if I can help it.
     """
 
     table: str
     primaryKeyName: str  # "userId"
     primaryKey: str|int  # "abc123" or 0144
-    columnsString: str  # "userId, firstName, lastName, ..."
-    columnsStringWithoutId: str  # "firstname, lastName, ..."   --------- do we use this?
-    valuesList: list  # ("abc123", "web", "user", ...)
-    valuesListWithoutId: list  # ("web", "user", ...)
-    valuesString: str  # "%s, %s, %s, ..."
-    updateString: str  # "firstName=%s, lastName=%s, ...""
+    columnsString: str  # "userId, firstName, lastName, ..." -- used in database.create()
+    columnsStringWithoutId: str  # "firstname, lastName, ..." -- used in database.append()
+    valuesList: list  # ("abc123", "web", "user", ...) -- used in database.create()
+    valuesListWithoutId: list  # ("web", "user", ...) -- used in database.update()
+    valuesString: str  # "%s, %s, %s, ..." -- used in database.create()
+    valuesStringWithoutId: str  # 1 shorter than above -- used in database.append()
+    updateString: str  # "firstName=%s, lastName=%s, ..."" -- used in database.update()
 
     def __init__(self,
                  table: str,
@@ -40,11 +38,19 @@ class MySqlProperties:
         """
 
         def buildValuesVariables():
-            valuesPlaceholders = "%s"
-            if len(valuesList) > 1:
-                for x in range(len(valuesList) - 1):  # skip the one we added above
-                    valuesPlaceholders += ", %s"
-            self.valuesString = valuesPlaceholders
+            valuesString = "%s"
+            valuesStringWithoutId = "%s"
+
+            iteration = 0
+            for x in range(len(valuesList) - 1):  # skip the one we added above
+                if iteration == 0:
+                    valuesString += ", %s"
+                    iteration = 1
+                else:
+                    valuesString += ", %s"
+                    valuesStringWithoutId += ", %s"
+            self.valuesString = valuesString
+            self.valuesStringWithoutId = valuesStringWithoutId
 
             iteration = 0
             valuesListWithoutId = []
@@ -57,23 +63,23 @@ class MySqlProperties:
         
         def buildColumnsVariablesAndUpdateString():
             columnsString = columnsList[0]
-            # columnsStringWithoutId = ""
-            updateString = f"{columnsList[1]}=%s"  # skip the id (element 0)
+            columnsStringWithoutId = columnsList[1]  # skip the ID (element 0)
+            updateString = f"{columnsList[1]}=%s"  # skip the ID
 
             iteration = 0
             for column in columnsList:
-                if iteration == 0:
+                if iteration == 0:  # skip the first element for everyone (the ID)
                     iteration += 1
                 else:
-                    if iteration > 1:
-                        updateString += f", {column}=%s"  # skip the value we inserted above
+                    if iteration > 1:  # skip the 2nd element (value we inserted above)
+                        updateString += f", {column}=%s"
+                        columnsStringWithoutId += f", {column}"
 
                     columnsString += f", {column}"
-                    # columnsStringWithoutId += f", {column}"
                     iteration += 1
             
             self.columnsString = columnsString
-            #self.columnsStringWithoutId = columnsWithoutId
+            self.columnsStringWithoutId = columnsStringWithoutId
             self.updateString = updateString
 
         self.table = table

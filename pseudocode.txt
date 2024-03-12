@@ -22,11 +22,6 @@ create DAOs (data access object) (each requires a database object)
 ##### TO-DO #####
 
 # database
-- add optional sql fields to devices table:
-    - IP address
-    - MAC address
-    - microphone
-    - camera
 - create certificate for TLS connections to sql server
 
 # questions that need answering

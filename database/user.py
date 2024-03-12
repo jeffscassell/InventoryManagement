@@ -30,7 +30,7 @@ class User(DatabaseItem):
         self.phoneNumber = phoneNumber
         self.userPassword = userPassword
 
-        # Adapter for use with Database
+        # interface for use with Database
         self.updateSqlInterface()
         super().__init__(self.sqlInterface)
     

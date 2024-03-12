@@ -30,3 +30,24 @@ create DAOs (data access object) (each requires a database object)
 - add auditing functionality (python has the Logger library?)
 
 IOT!@#iot123
+
+##### USE CASES #####
+
+# inventory checkout
+
+login (username, password)  # do all the necessary checks etc
+	register if not yet
+after successful login, get back a User object with credentials (isAdmin attribute is what we really care about)
+get dashboard page (currently checked out items for unprivileged users, current checkouts, in descending order of time, for admins) -- record page
+	will change, depending on user privilege level (admin or not)
+	hotbar at the top to navigate to other functions (browse lab inventory, current records, etc)
+select inventory page, to browse the lab's inventory
+filter based on category Device Type, books
+in view of returned books, you will see if an item is currently checked out, when it is due back if checked out, checked out by whom, and if it is overdue (shame this person!)
+	- select an available book
+		click checkout button on the item, navigate to inventory checkout page
+		prompt for any necessary information, such as notes, selecting duration of checkout with dropdown options, etc
+        checkout button at the bottom of page (submit)
+		after checking out, get taken to records page, showing newly added record
+	- hold an unavailable book
+        same as before, but records page shows a hold rather than a newly checked out record

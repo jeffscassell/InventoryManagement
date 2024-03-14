@@ -1,5 +1,5 @@
-from device import Device
-from abstracts import Database, DatabaseItem
+from .device import Device
+from .abstracts import Database, DatabaseItem
 
 class DeviceDao(DatabaseItem):
     database: Database

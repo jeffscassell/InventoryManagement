@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from database_mysql_interface import MySqlDatabaseInterface
+from .database_mysql_interface import MySqlDatabaseInterface
 
 
 class DatabaseItem(ABC):
@@ -26,6 +26,9 @@ class Database(ABC):
             cls.instance = super(Database, cls).__new__(cls)
         return cls.instance
 
+    @abstractmethod
+    def testConnection():
+        pass
     @abstractmethod
     def canLogin(self, userId: str, userPassword: str) -> bool:
         """ Attempt to login with user credentials (ID and password), returning a bool for success/failure. """

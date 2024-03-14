@@ -1,6 +1,6 @@
-from user import User
-from dummy import Dummy
-from abstracts import Database
+from .user import User
+from .dummy import Dummy
+from .abstracts import Database
 import hashlib
 
 class UserDao:
@@ -15,7 +15,7 @@ class UserDao:
     def addToDatabase(self, user: User) -> int:
         return self.database.create(user)
 
-    def readIdInDatabase(self, userId: str) -> User:
+    def readIdFromDatabase(self, userId: str) -> User:
         # Dummy object is used because the Database class requires DatabaseItem objects to act upon
         dummy = Dummy("users", "userId", userId)
 

@@ -1,4 +1,5 @@
-from abstracts import Database, DatabaseItem
+from .abstracts import Database, DatabaseItem
+from .exceptions import DatabaseConnectionError
 
 import hashlib
 import mysql.connector
@@ -26,6 +27,14 @@ class MySqlDatabase(Database):
     __rowsAffected: int
     
         
+    def testConnection(self):
+        try:
+            self.__connect()
+        except mysql.connector.Error as error:
+            raise DatabaseConnectionError
+        finally:
+            if self.__databaseConnection.is_connected():
+                self.__close()
 
     def canLogin(self, userId: str, userPassword: str) -> bool:
         """ Attempts to login to the Lab Inventory software with the supplied credentials.

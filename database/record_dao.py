@@ -1,6 +1,6 @@
-from abstracts import Database
-from dummy import Dummy
-from record import Record
+from .abstracts import Database
+from .dummy import Dummy
+from .record import Record
 import datetime
 
 class RecordDao:

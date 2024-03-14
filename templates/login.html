@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IoT Cybersecurity and Forensics Lab</title>
+    <link rel="stylesheet" href="/staticFiles/main.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Adding the image at the top -->
+        <img src="/staticFiles/iotLabLogo.png" alt="Signup Image">
+        <h1 id="welcomeText">IoT Cybersecurity and Forensics Lab</h1> 
+        <form id="loginForm" action="/login" method="post">
+            <label for="login_email">myUTSA ID (abc123):</label>
+            <input type="text" id="login_email" name="loginId" required>
+            <label for="login_password">Password:</label>
+            <input type="password" id="login_password" name="loginPassword" required>
+            <button type="submit">Login</button>
+            <div class="forget-password" style="margin-top: 10px;">
+                <a href="#" onclick="toggleForgetPasswordForm()">Forgot password?</a>
+            </div>
+        </form>
+        <div id="forgetPasswordForm" style="display: none;">
+            <h2>Forgot Password</h2>
+            <form id="forgotPasswordForm" onsubmit="forgotPassword(event)">
+                <label for="forgot_email">Enter your email:</label>
+                <input type="text" id="forgot_email" name="forgot_email" required>
+                <button type="submit">Reset Password</button>
+            </form>
+        </div>
+        <hr>
+        <div id="signupForm" style="display: none;">
+            <div class="home-button">
+                <a href="#" onclick="goToLoginPage()">Home</a>
+            </div>
+            <h2>Sign Up</h2>
+            <form id="registerForm" onsubmit="registerUser(event)">
+                <label for="name">Name:</label>
+                <input type="text" id="name" name="name" required>
+                <label for="last_name">Last Name:</label>
+                <input type="text" id="last_name" name="last_name" required>
+                <label for="phone">Mobile Phone:</label>
+                <input type="text" id="phone" name="phone" required>
+                <label for="student_id">Student ID (abc123):</label>
+                <input type="text" id="student_id" name="student_id" pattern="[a-zA-Z]{3}\d{3}" title="Please enter your Student ID as abc123 format." required>
+                <label for="email">University E-mail address:</label>
+                <input type="text" id="email" name="email" required>
+                <label for="password">Password:</label>
+                <input type="password" id="password" name="password" required>
+                <label for="confirm_password">Confirm Password:</label>
+                <input type="password" id="confirm_password" name="confirm_password" required>
+                <button type="submit">Sign Up</button>
+            </form>
+        </div>
+        <div id="successLogin" class="user-menu">
+            <h2>Welcome User <span id="loggedInUser"></span></h2>
+            <p>Please make a selection from the list below:</p>
+            <button onclick="showBookList()">Books List</button>
+            <button onclick="showDeviceList()">Devices List</button>
+        </div>
+        <div id="messages"></div>
+        <div class="signup-link">
+            <a href="#" onclick="showSignupForm()">Don't have an account? Sign Up</a>
+        </div>
+    </div>
+
+    <script>
+        function toggleForgetPasswordForm() {
+            var forgetPasswordForm = document.getElementById("forgetPasswordForm");
+            if (forgetPasswordForm.style.display === "none") {
+                forgetPasswordForm.style.display = "block";
+            } else {
+                forgetPasswordForm.style.display = "none";
+            }
+        }
+
+        function goToLoginPage() {
+            window.location.href = "login.html"; // Change "login.html" to actual login page URL
+        }
+
+        function forgotPassword(event) {
+            event.preventDefault();
+            var forgot_email = document.getElementById("forgot_email").value;
+            // Here you can send the forgot password request to your server
+            // For now, let's just display an alert
+            alert("Password reset instructions sent to: " + forgot_email);
+        }
+
+        function registerUser(event) {
+            event.preventDefault();
+            // Validate form fields before registering user
+            // Here you can send the registration data to your server
+            // For now, let's just display an alert
+            alert("User registered successfully!");
+            document.getElementById("registerForm").reset(); // Reset the form after successful registration
+        }
+
+        // Placeholder functions for menu actions (Replace with actual functionality)
+        function showBookList() {
+            alert("Displaying Books List");
+        }
+
+        function showDeviceList() {
+            alert("Displaying Devices List");
+        }
+
+        function showSignupForm() {
+            document.getElementById("signupForm").style.display = "block";
+            document.getElementById("loginForm").style.display = "none";
+            document.getElementById("forgetPasswordForm").style.display = "none"; // Hide forget password form if open
+            document.getElementById("messages").innerHTML = ''; // Clear any messages
+        }
+    </script>
+</body>
+</html>

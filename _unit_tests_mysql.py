@@ -1,10 +1,10 @@
 import unittest
-from database_mysql import MySqlDatabase
-from dummy import Dummy
-from user_dao import UserDao, User
-from record_dao import RecordDao, Record
-from device_dao import DeviceDao
-from device import Device, DeviceType
+from database.database_mysql import MySqlDatabase
+from database.dummy import Dummy
+from database.user_dao import UserDao, User
+from database.record_dao import RecordDao, Record
+from database.device_dao import DeviceDao
+from database.device import Device, DeviceType
 import datetime
 
 
@@ -251,7 +251,7 @@ class DaoTestCase(unittest.TestCase):
         self.assertTrue(rowsAffected == 1)
 
         # read updated database item
-        updatedUser = self.userDao.readIdInDatabase(self.user.userId)
+        updatedUser = self.userDao.readIdFromDatabase(self.user.userId)
         self.assertTrue(self.user.firstName == updatedUser.firstName)
 
         # delete database item

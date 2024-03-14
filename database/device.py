@@ -1,6 +1,6 @@
 from enum import Enum
-from abstracts import DatabaseItem
-from database_mysql_interface import MySqlDatabaseInterface
+from .abstracts import DatabaseItem
+from .database_mysql_interface import MySqlDatabaseInterface
 
 
 class DeviceType(Enum):

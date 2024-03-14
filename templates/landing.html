@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Landing Page</title>
+    <link rel="stylesheet" href="landing.css"> <!-- Link the CSS file -->
+</head>
+<body>
+    <h1>userId: {{ user.userId }}</h1>
+    <h1>userPassword: {{ user.userPassword }}</h1>
+
+    <div class="container">
+        <!-- Adding the image at the top -->
+        <img class="logo" src="C:\Users\sansa\Desktop\IoT Vulnerability Framework\Lab Inventory HTML\f.png" alt="Logo">
+        <h2 class="message">Hello, <span id="userName"></span>! Please select your transaction.</h2>
+        
+        <!-- Buttons for Book List, IoT Device List, and User Transactions -->
+        <div class="transaction-buttons">
+            <button onclick="navigateTo('bookList')">Book List</button>
+            <button onclick="navigateTo('deviceList')">IoT Device List</button>
+            <button onclick="navigateTo('userTransactions')">User Transactions</button>
+        </div>
+
+        <!-- Logout button -->
+        <div class="logout">
+            <button onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <script>
+        // Function to get login name and display it
+        function getLoginName() {
+            // Assume you have a way to retrieve the login name, let's say it's stored in a variable called "loginName"
+            var loginName = "John Doe"; // Replace this with your actual logic to get the login name
+
+            // Display the login name on the page
+            document.getElementById("userName").textContent = loginName;
+        }
+
+        // Function to navigate to different pages based on user selection
+        function navigateTo(page) {
+            switch (page) {
+                case 'bookList':
+                    window.location.href = 'book_list.html'; // Replace 'book_list.html' with your actual URL for the book list page
+                    break;
+                case 'deviceList':
+                    window.location.href = 'device_list.html'; // Replace 'device_list.html' with your actual URL for the IoT device list page
+                    break;
+                case 'userTransactions':
+                    window.location.href = 'user_transactions.html'; // Replace 'user_transactions.html' with your actual URL for the user transactions page
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        // Function to logout
+        function logout() {
+            // Assume you have a way to logout the user, such as clearing session storage or redirecting to the login page
+            // Redirect to the login page for example
+            window.location.href = 'login.html'; // Replace 'login.html' with your actual URL for the login page
+        }
+
+        // Call getLoginName() function to display the login name when the page loads
+        window.onload = function() {
+            getLoginName();
+        };
+    </script>
+</body>
+</html>

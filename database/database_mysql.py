@@ -27,7 +27,10 @@ class MySqlDatabase(Database):
     __rowsAffected: int
     
         
-    def testConnection(self):
+    def testConnection(self) -> bool:
+        """ Perform a check to determine if the database connection is functioning. Raises a 
+        DatabaseConnectionError if there is a problem, or True if it works. """
+        
         try:
             self.__connect()
         except mysql.connector.Error as error:
@@ -35,6 +38,7 @@ class MySqlDatabase(Database):
         finally:
             if self.__databaseConnection.is_connected():
                 self.__close()
+        return True
 
     def canLogin(self, userId: str, userPassword: str) -> bool:
         """ Attempts to login to the Lab Inventory software with the supplied credentials.

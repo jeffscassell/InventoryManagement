@@ -80,6 +80,9 @@ class MySqlDatabaseTestCase(unittest.TestCase):
 
     user = User("abc321", "web", "user", 1, "390cd92d0c6b96adecfe6d0027cde9af59de934a3274f4d8ecd13021d97c4bf7", "abc321@utsa.edu", 2105551234)
 
+    def testConnectionExists(self):
+        self.assertTrue(self.database.testConnection())
+    
     # needs input sanitization
     def testCanLogin(self):
         self.assertTrue(self.database.canLogin("abc123", "test"))

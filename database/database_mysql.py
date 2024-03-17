@@ -31,13 +31,8 @@ class MySqlDatabase(Database):
         """ Perform a check to determine if the database connection is functioning. Raises a 
         DatabaseConnectionError if there is a problem, or True if it works. """
         
-        try:
-            self.__connect()
-        except mysql.connector.Error as error:
-            raise DatabaseConnectionError
-        finally:
-            if self.__databaseConnection.is_connected():
-                self.__close()
+        self.__connect()  # raises an exception if there is a problem connecting
+        self.__close()
         return True
 
     def canLogin(self, userId: str, userPassword: str) -> bool:
@@ -76,7 +71,7 @@ class MySqlDatabase(Database):
         """ Read an entry from the MySQL database (get an object from the database). Typically used in
         conjunction with Dummy objects. """
 
-        sql = f"SELECT * FROM {obj.sqlInterface.table} WHERE {obj.sqlInterface.primaryKeyName}=%s"
+        sql = f"SELECT * FROM {obj.sqlInterface.table} WHERE {obj.sqlInterface.primaryKeyName}=%s {obj.sqlInterface.conditions}"
         self.__sendQuery(sql, obj.sqlInterface.primaryKey)
         return self.__queryResponseList
     
@@ -110,12 +105,15 @@ class MySqlDatabase(Database):
 #############################
 
     def __connect(self) -> None:
-        self.__databaseConnection = mysql.connector.connect(
-            host = self.__databaseHost,
-            user = self.__databaseUsername,
-            password = self.__databasePassword,
-            database = self.__databaseSchema
-        )
+        try:
+            self.__databaseConnection = mysql.connector.connect(
+                host = self.__databaseHost,
+                user = self.__databaseUsername,
+                password = self.__databasePassword,
+                database = self.__databaseSchema
+            )
+        except:
+            raise DatabaseConnectionError
         self.__databaseCursor = self.__databaseConnection.cursor()  # default = list[tuple]
 
     def __close(self) -> None:

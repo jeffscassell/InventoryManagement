@@ -1,5 +1,5 @@
 from .user import User
-from .dummy import Dummy
+from .database_item_dummy import DatabaseItemDummy
 from .abstracts import Database
 import hashlib
 
@@ -15,16 +15,16 @@ class UserDao:
     def addToDatabase(self, user: User) -> int:
         return self.database.create(user)
 
-    def readIdFromDatabase(self, userId: str) -> User:
+    def getUserFromId(self, userId: str) -> User:
         # Dummy object is used because the Database class requires DatabaseItem objects to act upon
-        dummy = Dummy("users", "userId", userId)
+        dummy = DatabaseItemDummy("users", "userId", userId)
 
         listOfRows = self.database.read(dummy)
         singleRow = listOfRows[0]
         return User(*singleRow)  # unpack the row's 7 elements
     
     def readAllInDatabase(self) -> list[User]:
-        dummy = Dummy("users", "", "")
+        dummy = DatabaseItemDummy("users", "", "")
         listOfRows = self.database.readAll(dummy)
         listOfUsers: list[User] = []
         for row in listOfRows:

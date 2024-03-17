@@ -1,9 +1,5 @@
 ##### FRONTEND #####
 
-# start at login page, with sign up link at the bottom because login will see the vast majority of usage
-
-launch web server (flask?)
-
 
 
 ##### DATABASE #####
@@ -24,15 +20,30 @@ create DAOs (data access object) (each requires a database object)
 
 ##### TO-DO #####
 
-# database
-- create certificate for TLS connections to sql server
+# frontend
+- create TLS certificate for connections between app and end users
+
+# backend
+- create certificate for TLS connections between app and sql server
 - add auditing functionality (python has the Logger library?)
 
-# questions that need answering
-- do we need another certificate for TLS connections for users?
+# questions i need to answer
 - do we need special exception classes?
 
+# questions to ask
+- how do we want to handle checkouts? can anyone checkout anything, and as much as they want?
+    current assumption: anyone can checkout anything at any point, up to 3 items. after that an admin's
+    approval is required (does the admin check it out for them, and assign it to their user ID? or does
+    the user select a checkout "request" on the item and the admin clicks approve later, at their
+    convenience?)
+
 IOT!@#iot123
+
+
+
+##### FLASK #####
+user logs in, saving their user object to the session
+
 
 
 

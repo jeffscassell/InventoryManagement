@@ -6,8 +6,9 @@ class Record(DatabaseItem):
     """ A single record for a single piece of equipment for a single user. """
 
     recordId: int
-    dateCheckedOut: datetime.date
+    dateCheckedOut: datetime.date  # for more granular auditing use a datetime instead
     dateCheckedIn: datetime.date | None
+    dateDue: datetime.date
     inventorySerial: str
     userId: str
     sqlInterface = MySqlDatabaseInterface
@@ -23,6 +24,7 @@ class Record(DatabaseItem):
             self,
             recordId: int,
             dateCheckedOut: datetime.date,
+            dateDue: datetime.date,
             dateCheckedIn: datetime.date,
             inventorySerial: str,
             userId: str
@@ -30,6 +32,7 @@ class Record(DatabaseItem):
         
         self.recordId = recordId
         self.dateCheckedOut = dateCheckedOut
+        self.dateDue = dateDue
         self.dateCheckedIn = dateCheckedIn
         self.inventorySerial = inventorySerial
         self.userId = userId
@@ -44,6 +47,7 @@ class Record(DatabaseItem):
         columnsList = (
             "recordId",
             "dateCheckedOut",
+            "dateDue",
             "dateCheckedIn",
             "inventorySerial",
             "userId"
@@ -51,6 +55,7 @@ class Record(DatabaseItem):
         valuesList = (
             self.recordId,
             self.dateCheckedOut,
+            self.dateDue,
             self.dateCheckedIn,
             self.inventorySerial,
             self.userId

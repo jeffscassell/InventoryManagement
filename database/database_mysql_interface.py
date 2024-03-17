@@ -21,13 +21,15 @@ class MySqlDatabaseInterface:
     valuesString: str  # "%s, %s, %s, ..." -- used in database.create()
     valuesStringWithoutId: str  # 1 shorter than above -- used in database.append()
     updateString: str  # "firstName=%s, lastName=%s, ..."" -- used in database.update()
+    conditions: str = ""  # "AND dateCheckedIn IS NOT NULL"
 
     def __init__(self,
-                 table: str,
-                 primaryKeyName: str,
-                 primaryKey: str|int,
-                 columnsList: list,
-                 valuesList: list
+            table: str,
+            primaryKeyName: str,
+            primaryKey: str|int,
+            columnsList: list,
+            valuesList: list,
+            conditions = None
         ):
         """
         table: str           # "users"
@@ -35,6 +37,7 @@ class MySqlDatabaseInterface:
         primaryKey: str|int  # "abc123" or 0144
         columnsList: list    # ("userId", "firstName", "lastName", ...)
         valuesList: list     # ("abc123", "web", "user", 1, ...)
+        conditions: str      # typically used by Dummy objects to create a more specialized query
         """
 
         def buildValuesVariables():
@@ -90,3 +93,6 @@ class MySqlDatabaseInterface:
             buildColumnsVariablesAndUpdateString()
         if len(valuesList) > 0:
             buildValuesVariables()
+
+        if conditions is not None:
+            self.conditions = conditions

@@ -20,18 +20,22 @@ class MySqlDatabase(Database):
     __databasePassword: str = "changeme"
     __databaseSchema: str = "iot_lab"
 
-    __databaseConnection: mysql.connector.connection.MySQLConnectionAbstract
+    __databaseConnection: mysql.connector.connection.MySQLConnection
     __databaseCursor: mysql.connector.connection.MySQLCursor
 
     __queryResponseList: list[tuple]  # listOfThreeRowsReturned[0] == ("abc123", "web", ...)
     __rowsAffected: int
     
         
-    def testConnection(self) -> bool:
-        """ Perform a check to determine if the database connection is functioning. Raises a 
-        DatabaseConnectionError if there is a problem, or True if it works. """
+    def isConnected(self) -> bool:
+        """ Tests to determine if the database connection is functioning. Returns False if there is a
+        problem, or True if it works. """
         
-        self.__connect()  # raises an exception if there is a problem connecting
+        try:
+            self.__connect()  # raises DatabaseConnectionError if there is a problem connecting
+        except DatabaseConnectionError:
+            return False
+        
         self.__close()
         return True
 
@@ -39,10 +43,12 @@ class MySqlDatabase(Database):
         """ Attempts to login to the Lab Inventory software with the supplied credentials.
         Returns a 1 or 0 based on success/failure.
 
-        Password is hashed before it is sent to the server. """
+        User ID and Password are hashed before being sent to the server. """
 
-        # hash the password (should this be done immediately after retrieval from the HTML form instead?)
-        userPassword = self.__hashPassword(userPassword)
+        # hash the credentials
+        singleHash = self.__saltAndHashString(userId + userPassword)
+        # (too complicated for this project, but more secure) pull salt from the database
+        # sessionId = salt + microTime
 
         sql = "SELECT COUNT(1) FROM users WHERE userId=%s AND userPassword=%s"
         values = (userId, userPassword)
@@ -67,21 +73,29 @@ class MySqlDatabase(Database):
         self.__sendQuery(sql, obj.sqlInterface.valuesListWithoutId)
         return self.__rowsAffected
 
-    def read(self, obj: DatabaseItem) -> list[tuple]:
-        """ Read an entry from the MySQL database (get an object from the database). Typically used in
-        conjunction with Dummy objects. """
+    # def read(self, obj: DatabaseItem) -> list[tuple]:
+    #     """ Read an entry from the MySQL database (get an object from the database). Typically used in
+    #     conjunction with Dummy objects. """
 
-        sql = f"SELECT * FROM {obj.sqlInterface.table} WHERE {obj.sqlInterface.primaryKeyName}=%s {obj.sqlInterface.conditions}"
-        self.__sendQuery(sql, obj.sqlInterface.primaryKey)
-        return self.__queryResponseList
+    #     sql = f"SELECT * FROM {obj.sqlInterface.table} WHERE {obj.sqlInterface.primaryKeyName}=%s {obj.sqlInterface.conditions}"
+    #     self.__sendQuery(sql, obj.sqlInterface.primaryKey)
+    #     return self.__queryResponseList
     
-    def readAll(self, obj: DatabaseItem) -> list[tuple]:
-        """ Read all entries from a specified table in the MySQL database (get all objects from a table
-        in the database). Typically used in conjunction with Dummy objects. """
+    # def readAll(self, obj: DatabaseItem) -> list[tuple]:
+    #     """ Read all entries from a specified table in the MySQL database (get all objects from a table
+    #     in the database). Typically used in conjunction with Dummy objects. """
 
-        sql = f"SELECT * FROM {obj.sqlInterface.table}"
-        self.__sendQuery(sql)
-        return self.__queryResponseList
+    #     sql = f"SELECT * FROM {obj.sqlInterface.table}"
+    #     self.__sendQuery(sql)
+    #     return self.__queryResponseList
+    
+    ##### USERS #####
+
+    def readUserId(self, userId: str) -> list:
+        sql = f"SELECT "
+
+    def readAllUsers() -> list[tuple]:
+        sql = f""
 
     def update(self, obj: DatabaseItem) -> int:
         """ Update an entry in the MySQL database (update an object's values in the database). """
@@ -105,6 +119,8 @@ class MySqlDatabase(Database):
 #############################
 
     def __connect(self) -> None:
+        """ Attempts to connect to the database. Raises an exception if there is a problem. """
+
         try:
             self.__databaseConnection = mysql.connector.connect(
                 host = self.__databaseHost,
@@ -113,10 +129,13 @@ class MySqlDatabase(Database):
                 database = self.__databaseSchema
             )
         except:
+            self.__databaseConnection = None
             raise DatabaseConnectionError
         self.__databaseCursor = self.__databaseConnection.cursor()  # default = list[tuple]
 
     def __close(self) -> None:
+        if self.__databaseConnection == None:
+            return
         self.__databaseCursor.close()
         self.__databaseConnection.close()
     
@@ -126,12 +145,12 @@ class MySqlDatabase(Database):
         # the values param must be either a list, tuple, or dict, so tuple is chosen arbitrarily
         if values is not None:
             if not isinstance(values, list) and not isinstance(values, tuple) and not isinstance(values, dict):
-                values = (values,)
+                values = (values,)  # trailing comma is necessary for some reason
 
-        # may have to separate this out to more functions for more granular control in the query functions, 
-        # probably dependent upon rows affected variable (indicating success/failure of queries)
+        self.__connect()
+
+        # TODO separate this out more
         try:
-            self.__connect()
             self.__databaseCursor.execute(sql, values)
 
             # server tells us how many rows will be affected by the SQL command just executed, 
@@ -147,18 +166,18 @@ class MySqlDatabase(Database):
             print(error)
         finally:
             if self.__databaseConnection.is_connected():
-                self.__close()
+                    self.__close()
 
     def __standardizeQueryResponse(self) -> None:
         if not isinstance(self.__queryResponseList, list):
             self.__queryResponseList = list(self.__queryResponseList)
 
-    def __hashPassword(self, password: str) -> str:
-        # salt the password
-        password += "SaltYourN00dles!"
+    def __saltAndHashString(self, text: str) -> str:
+        # salt the text
+        text += "SaltYourN00dles!"
 
-        # convert password to byte string
-        bytesPassword = password.encode()
+        # convert normal string to byte string
+        bytesText = text.encode()
 
-        # hash the password
-        return hashlib.sha256(bytesPassword).hexdigest()
+        # return the hashed text
+        return hashlib.sha256(bytesText).hexdigest()

@@ -4,7 +4,7 @@ from .database_mysql_interface import MySqlDatabaseInterface
 class User(DatabaseItem):
     """ A User object for handling lab personnel and their credentials. """
     
-    userId: str  # abc123
+    userAbc: str  # abc123
     firstName: str
     lastName: str
     isAdmin: bool = False  # user does/doesn't have admin privileges
@@ -13,7 +13,7 @@ class User(DatabaseItem):
     phoneNumber: int
 
     def __init__(self,
-                 userId: str,
+                 userAbc: str,
                  firstName: str,
                  lastName: str,
                  isAdmin: bool,
@@ -22,7 +22,7 @@ class User(DatabaseItem):
                  phoneNumber: int
         ):
 
-        self.userId = userId
+        self.userAbc = userAbc
         self.firstName = firstName
         self.lastName = lastName
         self.isAdmin = isAdmin
@@ -36,19 +36,19 @@ class User(DatabaseItem):
     
     def updateSqlInterface(self) -> None:
         table = "users"
-        primaryKey = self.userId
-        primaryKeyName = "userId"
+        primaryKey = self.userAbc
+        primaryKeyName = "user_abc123"
         columnsList = (
-            "userId",
-            "firstName",
-            "lastName",
-            "isAdmin",
-            "userPassword",
-            "email",
-            "phoneNumber"
+            "user_abc123",
+            "user_firstName",
+            "user_lastName",
+            "user_isAdmin",
+            "user_hash",
+            "user_email",
+            "user_phoneNumber"
         )
         valuesList = (
-            self.userId,
+            self.userAbc,
             self.firstName,
             self.lastName,
             self.isAdmin,

@@ -1,6 +1,6 @@
 from abstracts import DatabaseItem
 
-class Inventory(DatabaseItem):
+class InventoryItem(DatabaseItem):
     """ An abstract base class for inventory objects. """
 
     inventorySerial: str

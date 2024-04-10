@@ -7,8 +7,8 @@ class DatabaseItem(ABC):
     # (if anything)
     sqlInterface: MySqlDatabaseInterface
 
-    def __init__(self, adapter: MySqlDatabaseInterface):
-        self.sqlInterface = adapter
+    def __init__(self, sqlInterface: MySqlDatabaseInterface):
+        self.sqlInterface = sqlInterface
 
     # for MySqlDatabase
     @abstractmethod
@@ -27,26 +27,38 @@ class Database(ABC):
         return cls.instance
 
     @abstractmethod
-    def testConnection() -> bool:
-        pass
+    def isConnected() -> bool: pass
     @abstractmethod
     def canLogin(self, userId: str, userPassword: str) -> bool:
         """ Attempt to login with user credentials (ID and password), returning a bool for success/failure. """
+
     @abstractmethod
-    def create() -> int:
-        pass
+    def create() -> int: pass
     @abstractmethod
-    def createWithoutId() -> int:
-        pass
+    def createWithoutId() -> int: pass
+
+    # @abstractmethod
+    # def read(): pass
+    # @abstractmethod
+    # def readAll(): pass
+
+    ##### USER #####
+
     @abstractmethod
-    def read():
-        pass
+    def readUserId(userId: str) -> tuple: pass
     @abstractmethod
-    def readAll():
-        pass
+    def readAllUsers() -> list[tuple]: pass
+
+    ##### RECORD #####
+
     @abstractmethod
-    def update() -> int:
-        pass
+    def readRecord(recordId: int) -> tuple: pass
     @abstractmethod
-    def delete() -> int:
-        pass
+    def readCurrentRecordsOfUserId(userId: str) -> list[tuple]: pass
+    @abstractmethod
+    def readRecordsOverdueInNumDays(numberOfDays: int) -> list[tuple]: pass
+
+    @abstractmethod
+    def update() -> int: pass
+    @abstractmethod
+    def delete() -> int: pass

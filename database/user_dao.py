@@ -12,58 +12,52 @@ class UserDao:
     def canLogin(self, userId: str, userPassword: str) -> bool:
         return self.database.canLogin(userId, userPassword)
 
-    def addToDatabase(self, user: User) -> int:
+    def addNewUser(self, user: User) -> int:
         return self.database.create(user)
 
     def getUserFromId(self, userId: str) -> User:
-        # Dummy object is used because the Database class requires DatabaseItem objects to act upon
-        dummy = DatabaseItemDummy("users", "userId", userId)
+        #TODO sanitize input
 
-        listOfRows = self.database.read(dummy)
-        singleRow = listOfRows[0]
-        return User(*singleRow)  # unpack the row's 7 elements
+        listOfUserValues = self.database.readUserId(userId)
+        return User(*listOfUserValues)  # unpack the list's elements
     
     def readAllInDatabase(self) -> list[User]:
-        dummy = DatabaseItemDummy("users", "", "")
-        listOfRows = self.database.readAll(dummy)
+        listOfUserValueTuples = self.database.readAllUsers()
         listOfUsers: list[User] = []
-        for row in listOfRows:
-            listOfUsers.append(User(*row))
+        for userValueTuple in listOfUserValueTuples:
+            listOfUsers.append(User(*userValueTuple))
         
         return listOfUsers
 
-    def updateInDatabase(self, user: User) -> int:
+    def updateUser(self, user: User) -> int:
         return self.database.update(user)
 
-    def deleteFromDatabase(self, user: User) -> int:
+    def deleteUser(self, user: User) -> int:
         return self.database.delete(user)
 
-    # def deleteMultiUser(self, listOfUsers: list[User]) -> None:
-    #     self.database.deleteMultiUser(listOfUsers)
+    # def buildUser(self,
+    #         userId: str,
+    #         firstName: str,
+    #         lastName: str,
+    #         isAdmin: int,
+    #         userPassword: str,
+    #         email: str,
+    #         phoneNumber: int
+    #     ) -> User:
+    #     """ Builds and returns a User object using the supplied parameters. The user password is hashed
+    #     during User object creation. """
 
-    def buildUser(self,
-            userId: str,
-            firstName: str,
-            lastName: str,
-            isAdmin: int,
-            userPassword: str,
-            email: str,
-            phoneNumber: int
-        ) -> User:
-        """ Builds and returns a User object using the supplied parameters. The user password is hashed
-        during User object creation. """
+    #     def hashPassword(password: str) -> str:
+    #         # salt the password
+    #         password += "SaltYourN00dles!"
 
-        def hashPassword(password: str) -> str:
-            # salt the password
-            password += "SaltYourN00dles!"
+    #         # convert password to byte string
+    #         bytesPassword = password.encode()
 
-            # convert password to byte string
-            bytesPassword = password.encode()
-
-            # hash the password
-            return hashlib.sha256(bytesPassword).hexdigest()
+    #         # hash the password
+    #         return hashlib.sha256(bytesPassword).hexdigest()
         
-        # perform sanitization/exception handling/etc
-        userPassword = hashPassword(userPassword)
+    #     # perform sanitization/exception handling/etc
+    #     userPassword = hashPassword(userPassword)
 
-        return User(userId, firstName, lastName, isAdmin, userPassword, email, phoneNumber)
+    #     return User(userId, firstName, lastName, isAdmin, userPassword, email, phoneNumber)

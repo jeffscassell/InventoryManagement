@@ -4,10 +4,88 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Landing Page</title>
-    <link rel="stylesheet" href="staticFiles/landing.css"> <!-- Link the CSS file -->
+    <link rel="stylesheet" href="staticFiles/landing.css">
 </head>
 <body>
-    <h1>userId: {{ user.userId }}</h1>
+    <h1>{{ session.get("notification") }}</h1>
+    userId: {{ user.userId }}<br>
+    {{ user.firstName }} {{ user.lastName }}<br>
+
+    <!-- insert the navigation buttons toolbar here -->
+    
+    Your currently checked out inventory:
+
+    {% if listOfUserRecords|length > 0 %}
+    <table>
+        <tr>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Date Checked Out</th>
+            <th>Date Due</th>
+        </tr>
+
+        {% for record in listOfUserRecords %}
+        <!-- make each whole row clickable to inspect item details (navigate to /item/<inventorySerial>) -->
+        <tr>
+            <td>{{ record.inventoryDisplayName }}</td>
+            <td>{{ record.inventoryTable }}</td>
+            <td>{{ record.dateCheckedOut }}</td>
+            <td>{{ record.dateDue }}</td>
+        </tr>
+            {% endfor %}
+
+    </table>
+    {% else %}
+        No inventory currently checked out!
+    {% endif %}
+
+    {% if user.isAdmin %}
+        {% if listOfOverdueRecords|length > 0 %}
+
+            Overdue records:
+            <table>
+                <tr>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th>Checked Out By</th>
+                    <th>Date Checked Out</th>
+                    <th>Days Overdue</th>
+                </tr>
+            {% for record in listOfOverdueRecords %}
+                <tr>
+                    <td>{{ record.inventoryDisplayName }}</td>
+                    <td>{{ record.inventoryTable }}</td>
+                    <td>{{ record.user.firstName record.user.lastName }}</td>
+                    <td>{{ record.dateCheckedOut }}</td>
+                    <td>{{ record.getDaysOverdue() }}</td>
+                </tr>
+            {% endfor %}
+            </table>
+        {% endif %}
+
+        {% if listOfAlmostOverdueRecords|length > 0 %}
+
+            Almost overdue records:
+            <table>
+                <tr>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th>Checked Out By</th>
+                    <th>Date Checked Out</th>
+                    <th>Days Left</th>
+                </tr>
+            {% for record in listOfAlmostOverdueRecords|length > 0 %}
+                <tr>
+                    <td>{{ record.inventoryDisplayName }}</td>
+                    <td>{{ record.inventoryTable }}</td>
+                    <td>{{ record.user.firstName record.user.lastName }}</td>
+                    <td>{{ record.dateCheckedOut }}</td>
+                    <th>{{ record.getDaysLeft() }}</th>
+                </tr>
+            {% endfor %}
+            </table>
+        {% endif %}
+    {% endif %}
 
 
 
@@ -25,7 +103,7 @@
 
         <!-- Logout button -->
         <div class="logout">
-            <button onclick="logout()">Logout</button>
+            <form action="/logout"><button type="submit">Logout</button></form>
         </div>
     </div>
 
@@ -33,7 +111,7 @@
         // Function to get login name and display it
         function getLoginName() {
             // Assume you have a way to retrieve the login name, let's say it's stored in a variable called "loginName"
-            var loginName = "John Doe"; // Replace this with your actual logic to get the login name
+            var loginName = "{{ user.firstName }} {{ user.lastName }}"; // Replace this with your actual logic to get the login name
 
             // Display the login name on the page
             document.getElementById("userName").textContent = loginName;

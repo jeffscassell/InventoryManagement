@@ -13,13 +13,7 @@ class User(DatabaseItem):
     phoneNumber: int
 
     def __init__(self,
-                 userAbc: str,
-                 firstName: str,
-                 lastName: str,
-                 isAdmin: bool,
-                 userHash: str,
-                 email: str,
-                 phoneNumber: int
+                 dataframe: DataFrame
         ):
 
         self.userAbc = userAbc

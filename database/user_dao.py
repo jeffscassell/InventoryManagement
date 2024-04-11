@@ -1,7 +1,9 @@
 from .user import User
 from .database_item_dummy import DatabaseItemDummy
 from .abstracts import Database
+
 import hashlib
+from pandas import DataFrame
 
 class UserDao:
     database: Database
@@ -9,19 +11,19 @@ class UserDao:
     def __init__(self, database: Database):
         self.database = database
 
-    def canLogin(self, userId: str, userPassword: str) -> bool:
+    def canLogin(self, userAbc: str, userPassword: str) -> bool:
         # hash the credentials
-        userHash = self.__saltAndHashString(userId + userPassword)
-        return self.database.canLogin(userId, userHash)
+        userHash = self.__saltAndHashString(userAbc + userPassword)
+        return self.database.canLogin(userAbc, userHash)
 
     def addNewUser(self, user: User) -> int:
         return self.database.create(user)
 
-    def getUserFromAbc(self, userAbc: str) -> User:
+    def getUserByAbc(self, userAbc: str) -> User:
         #TODO sanitize input
 
-        listOfUserValues = self.database.readUserAbc(userAbc)
-        return User(*listOfUserValues)  # unpack the list's elements
+        userDataFrame = self.database.readUserAbc(userAbc)
+        return User(userDataFrame)  # unpack the list's elements
     
     def readAllUsers(self) -> list[User]:
         listOfUserValueTuples = self.database.readAllUsers()

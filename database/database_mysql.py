@@ -4,6 +4,7 @@ from .exceptions import DatabaseConnectionError
 import hashlib
 import mysql.connector
 from mysql.connector import errorcode
+from pandas import DataFrame
 
 class MySqlDatabase(Database):
     """
@@ -23,7 +24,7 @@ class MySqlDatabase(Database):
     __databaseConnection: mysql.connector.connection.MySQLConnection
     __databaseCursor: mysql.connector.connection.MySQLCursor
 
-    __queryResponseList: list[tuple]  # listOfThreeRowsReturned[0] == ("abc123", "web", ...)
+    __queryResponseDataFrame: list[tuple]  # listOfThreeRowsReturned[0] == ("abc123", "web", ...)
     __rowsAffected: int
     
         
@@ -46,7 +47,7 @@ class MySqlDatabase(Database):
 
         # checks value from first record (0), in first column (0)
         # returns 1 if the username and password combination are in the user table, return 0 if not
-        return self.__queryResponseList[0][0] == 1
+        return self.__queryResponseDataFrame[0][0] == 1
     
     def create(self, obj: DatabaseItem) -> int:
         sql = f"INSERT INTO {obj.sqlInterface.table} ({obj.sqlInterface.columnsString}) VALUES ({obj.sqlInterface.valuesString})"
@@ -82,7 +83,7 @@ class MySqlDatabase(Database):
     def readUserAbc(self, userAbc: str) -> list:
         sql = f"SELECT * FROM user WHERE user_abc=%s"
         self.__sendQuery(sql, userAbc)
-        return self.__queryResponseList
+        return self.__queryResponseDataFrame
 
     def readAllUsers() -> list[tuple]:
         sql = f""
@@ -121,7 +122,9 @@ class MySqlDatabase(Database):
         except:
             self.__databaseConnection = None
             raise DatabaseConnectionError
-        self.__databaseCursor = self.__databaseConnection.cursor()  # default = list[tuple]
+        self.__databaseCursor = self.__databaseConnection.cursor(dictionary=True)  # default = list[tuple]
+
+
 
     def __close(self) -> None:
         if self.__databaseConnection == None:
@@ -130,6 +133,8 @@ class MySqlDatabase(Database):
         self.__databaseConnection.close()
         self.__databaseConnection = None
     
+
+
     def __sendQuery(self, sql: str, values = None) -> None:
         """ Accepts a SQL query and an optional list of values to insert into the query. """
 
@@ -147,8 +152,7 @@ class MySqlDatabase(Database):
             # server tells us how many rows will be affected by the SQL command just executed, 
             # if we choose to commit (changes aren't applied yet)
             self.__rowsAffected = self.__databaseCursor.rowcount
-            self.__queryResponseList = self.__databaseCursor.fetchall()
-            self.__standardizeQueryResponse()
+            self.__queryResponseDataFrame = self.__standardizeQueryResponse(self.__databaseCursor.fetchall())
             
             # changes to database are staged until committed (sounds like git...)
             self.__databaseConnection.commit()
@@ -159,6 +163,14 @@ class MySqlDatabase(Database):
             if self.__databaseConnection.is_connected():
                     self.__close()
 
-    def __standardizeQueryResponse(self) -> None:
-        if not isinstance(self.__queryResponseList, list):
-            self.__queryResponseList = list(self.__queryResponseList)
+
+
+    def __standardizeQueryResponse(self, queryResponse: list | dict) -> DataFrame:
+        # if not isinstance(queryResponse, list):
+        #     queryResponse = list(queryResponse)
+
+        # TODO handle empty error
+        # if len(queryResponse) == 0:
+        #     raise DatabaseEmptyResponseError
+        
+        return DataFrame(queryResponse)

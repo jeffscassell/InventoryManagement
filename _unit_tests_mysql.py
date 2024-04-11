@@ -14,8 +14,8 @@ class DatabaseItemsTestCase(unittest.TestCase):
         lastName = "user"
         isAdmin = 1
 
-        # NOTE: the hash is normally calculated in the UserDao
-        # this is just a sample so the field isn't empty. normally it is a 64-character hash
+        # NOTE: the hash is normally calculated in the UserDao.__saltAndHashString() method
+        # this is just a sample so the field isn't empty. normally it is a 64-character SHA256 hash
         userHash = "test"
 
         email = "abc123@utsa.edu"

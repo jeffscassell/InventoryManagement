@@ -1,6 +1,6 @@
 from .abstracts import DatabaseItem
 from .database_mysql_interface import MySqlDatabaseInterface
-
+from pandas import DataFrame
 class User(DatabaseItem):
     """ A User object for handling lab personnel and their credentials. """
     
@@ -13,16 +13,16 @@ class User(DatabaseItem):
     phoneNumber: int
 
     def __init__(self,
-                 dataframe: DataFrame
+                dataFrame: DataFrame
         ):
 
-        self.userAbc = userAbc
-        self.firstName = firstName
-        self.lastName = lastName
-        self.isAdmin = isAdmin
-        self.email = email
-        self.phoneNumber = phoneNumber
-        self.userHash = userHash
+        self.userAbc = dataFrame.at[0,'user_abc']
+        self.firstName = dataFrame.at[0,'user_firstName']
+        self.lastName = dataFrame.at[0,'user_lastName']
+        self.isAdmin = dataFrame.at[0,'user_isAdmin']
+        self.email = dataFrame.at[0,'user_email']
+        self.phoneNumber = dataFrame.at[0,'user_phoneNumber']
+        self.userHash = dataFrame.at[0,'user_hash']
 
         self.updateSqlInterface()
         super().__init__(self.sqlInterface)

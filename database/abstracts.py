@@ -29,36 +29,32 @@ class Database(ABC):
     @abstractmethod
     def isConnected() -> bool: pass
     @abstractmethod
-    def canLogin(self, userId: str, userPassword: str) -> bool:
-        """ Attempt to login with user credentials (ID and password), returning a bool for success/failure. """
+    def canLogin(self, userAbc: str, userHash: str) -> bool:
+        """
+        Attempt to login with user credentials (abc123 and user hash), returning a bool for success/failure.
+        """
 
     @abstractmethod
     def create() -> int: pass
     @abstractmethod
     def createWithoutId() -> int: pass
-
-    # @abstractmethod
-    # def read(): pass
-    # @abstractmethod
-    # def readAll(): pass
+    @abstractmethod
+    def update() -> int: pass
+    @abstractmethod
+    def delete() -> int: pass
 
     ##### USER #####
 
     @abstractmethod
-    def readUserId(userId: str) -> tuple: pass
+    def readUserAbc(userAbc: str) -> tuple: pass
     @abstractmethod
     def readAllUsers() -> list[tuple]: pass
 
     ##### RECORD #####
 
-    @abstractmethod
-    def readRecord(recordId: int) -> tuple: pass
-    @abstractmethod
-    def readCurrentRecordsOfUserId(userId: str) -> list[tuple]: pass
-    @abstractmethod
-    def readRecordsOverdueInNumDays(numberOfDays: int) -> list[tuple]: pass
-
-    @abstractmethod
-    def update() -> int: pass
-    @abstractmethod
-    def delete() -> int: pass
+    # @abstractmethod
+    # def readRecord(recordId: int) -> tuple: pass
+    # @abstractmethod
+    # def readCurrentRecordsOfUserAbc(userAbc: str) -> list[tuple]: pass
+    # @abstractmethod
+    # def readRecordsOverdueInNumDays(numberOfDays: int) -> list[tuple]: pass

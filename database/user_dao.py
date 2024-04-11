@@ -10,18 +10,20 @@ class UserDao:
         self.database = database
 
     def canLogin(self, userId: str, userPassword: str) -> bool:
-        return self.database.canLogin(userId, userPassword)
+        # hash the credentials
+        userHash = self.__saltAndHashString(userId + userPassword)
+        return self.database.canLogin(userId, userHash)
 
     def addNewUser(self, user: User) -> int:
         return self.database.create(user)
 
-    def getUserFromId(self, userId: str) -> User:
+    def getUserFromAbc(self, userAbc: str) -> User:
         #TODO sanitize input
 
-        listOfUserValues = self.database.readUserId(userId)
+        listOfUserValues = self.database.readUserAbc(userAbc)
         return User(*listOfUserValues)  # unpack the list's elements
     
-    def readAllInDatabase(self) -> list[User]:
+    def readAllUsers(self) -> list[User]:
         listOfUserValueTuples = self.database.readAllUsers()
         listOfUsers: list[User] = []
         for userValueTuple in listOfUserValueTuples:
@@ -35,29 +37,32 @@ class UserDao:
     def deleteUser(self, user: User) -> int:
         return self.database.delete(user)
 
-    # def buildUser(self,
-    #         userId: str,
-    #         firstName: str,
-    #         lastName: str,
-    #         isAdmin: int,
-    #         userPassword: str,
-    #         email: str,
-    #         phoneNumber: int
-    #     ) -> User:
-    #     """ Builds and returns a User object using the supplied parameters. The user password is hashed
-    #     during User object creation. """
-
-    #     def hashPassword(password: str) -> str:
-    #         # salt the password
-    #         password += "SaltYourN00dles!"
-
-    #         # convert password to byte string
-    #         bytesPassword = password.encode()
-
-    #         # hash the password
-    #         return hashlib.sha256(bytesPassword).hexdigest()
+    def buildUser(self,
+            userAbc: str,
+            firstName: str,
+            lastName: str,
+            isAdmin: int,
+            userPassword: str,
+            email: str,
+            phoneNumber: int
+        ) -> User:
+        """ Builds and returns a User object using the supplied parameters. The user password is hashed
+        during User object creation. """
         
-    #     # perform sanitization/exception handling/etc
-    #     userPassword = hashPassword(userPassword)
+        #TODO perform sanitization/exception handling/etc
+        userHash = self.__saltAndHashString(userAbc + userPassword)
 
-    #     return User(userId, firstName, lastName, isAdmin, userPassword, email, phoneNumber)
+        return User(userAbc, firstName, lastName, isAdmin, userHash, email, phoneNumber)
+
+    def __saltAndHashString(self, string: str) -> str:
+        # (too complicated for this project, but more secure) pull salt from the database
+        # sessionId = salt + microTime
+        
+        # salt the text
+        string += "SaltYourN00dles!"
+
+        # convert normal string to byte string
+        bytesString = string.encode()
+
+        # return the hashed text
+        return hashlib.sha256(bytesString).hexdigest()

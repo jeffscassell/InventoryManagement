@@ -10,34 +10,35 @@ class MySqlDatabaseInterface:
     updated directly, and that's much more work than just being careful and keeping meticulous unit tests.
     I'm not writing all those methods if I can help it.
     """
+    
+    # MySQL interface is currently hardcoded. future database implementations will need to create
+    # an abstract base class and move this current MySQL implementation into a subclass, then create the
+    # new interface as another subclass
 
     table: str
-    primaryKeyName: str  # "userId"
-    primaryKey: str|int  # "abc123" or 0144
+    mainKeyName: str  # "user_abc"
+    mainKey: str|int  # "abc123"
     columnsString: str  # "userId, firstName, lastName, ..." -- used in database.create()
-    columnsStringWithoutId: str  # "firstname, lastName, ..." -- used in database.append()
+    columnsStringWithoutId: str  # "firstname, lastName, ..." -- used in database.createWithoutId()
     valuesList: list  # ("abc123", "web", "user", ...) -- used in database.create()
-    valuesListWithoutId: list  # ("web", "user", ...) -- used in database.update()
+    valuesListWithoutId: list  # ("web", "user", ...) -- used in database.createWithoutId()
     valuesString: str  # "%s, %s, %s, ..." -- used in database.create()
-    valuesStringWithoutId: str  # 1 shorter than above -- used in database.append()
+    valuesStringWithoutId: str  # 1 shorter than above -- used in database.createWithoutId()
     updateString: str  # "firstName=%s, lastName=%s, ..."" -- used in database.update()
-    conditions: str = ""  # "AND dateCheckedIn IS NOT NULL"
 
     def __init__(self,
             table: str,
-            primaryKeyName: str,
-            primaryKey: str|int,
+            MainKeyName: str,
+            mainKey: str|int,
             columnsList: list,
-            valuesList: list,
-            conditions = None
+            valuesList: list
         ):
         """
-        table: str           # "users"
-        primaryKeyName: str  # "userId"
-        primaryKey: str|int  # "abc123" or 0144
-        columnsList: list    # ("userId", "firstName", "lastName", ...)
+        table: str           # "user"
+        mainKeyName: str     # "user_abc"
+        mainKey: str|int     # "abc123"
+        columnsList: list    # ("user_abc", "user_firstName", "user_lastName", ...)
         valuesList: list     # ("abc123", "web", "user", 1, ...)
-        conditions: str      # typically used by Dummy objects to create a more specialized query
         """
 
         def buildValuesVariables():
@@ -86,13 +87,10 @@ class MySqlDatabaseInterface:
             self.updateString = updateString
 
         self.table = table
-        self.primaryKeyName = primaryKeyName
-        self.primaryKey = primaryKey
+        self.mainKeyName = MainKeyName
+        self.mainKey = mainKey
         self.valuesList = valuesList
         if len(columnsList) > 0:
             buildColumnsVariablesAndUpdateString()
         if len(valuesList) > 0:
             buildValuesVariables()
-
-        if conditions is not None:
-            self.conditions = conditions

@@ -7,8 +7,8 @@ class User(DatabaseItem):
     userAbc: str  # abc123
     firstName: str
     lastName: str
-    isAdmin: bool = False  # user does/doesn't have admin privileges
-    userPassword: str
+    isAdmin: bool  # user does/doesn't have admin privileges
+    userHash: str
     email: str
     phoneNumber: int
 
@@ -17,7 +17,7 @@ class User(DatabaseItem):
                  firstName: str,
                  lastName: str,
                  isAdmin: bool,
-                 userPassword: str,
+                 userHash: str,
                  email: str,
                  phoneNumber: int
         ):
@@ -28,18 +28,17 @@ class User(DatabaseItem):
         self.isAdmin = isAdmin
         self.email = email
         self.phoneNumber = phoneNumber
-        self.userPassword = userPassword
+        self.userHash = userHash
 
-        # interface for use with Database
         self.updateSqlInterface()
         super().__init__(self.sqlInterface)
     
     def updateSqlInterface(self) -> None:
-        table = "users"
-        primaryKey = self.userAbc
-        primaryKeyName = "user_abc123"
+        table = "user"
+        mainKey = self.userAbc
+        mainKeyName = "user_abc"
         columnsList = (
-            "user_abc123",
+            "user_abc",
             "user_firstName",
             "user_lastName",
             "user_isAdmin",
@@ -52,15 +51,15 @@ class User(DatabaseItem):
             self.firstName,
             self.lastName,
             self.isAdmin,
-            self.userPassword,
+            self.userHash,
             self.email,
             self.phoneNumber
         )
 
         self.sqlInterface = MySqlDatabaseInterface(
             table,
-            primaryKeyName,
-            primaryKey,
+            mainKeyName,
+            mainKey,
             columnsList,
             valuesList
         )

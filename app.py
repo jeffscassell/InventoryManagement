@@ -73,7 +73,7 @@ def login():
             return render_template("login.html", notification=notification)
         
         # if we made it past the gatekeepers, do work
-        user = userDao.getUserFromId(userId)
+        user = userDao.getUserFromAbc(userId)
         session["user"] = user
         return redirect("/dashboard")
 

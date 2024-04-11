@@ -38,7 +38,7 @@ class RecordDao:
     def readCurrentRecordsOfUser(self, user: User) -> list[Record]:
         """ Read the records in the database that are currently checked out to a user. """
 
-        listOfRecordValueTuples = self.database.readCurrentRecordsOfUserId(user.userAbc)
+        listOfRecordValueTuples = self.database.readCurrentRecordsOfUserAbc(user.userAbc)
         listOfRecords = []
 
         if len(listOfRecordValueTuples) > 0:

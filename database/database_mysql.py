@@ -39,19 +39,9 @@ class MySqlDatabase(Database):
         self.__close()
         return True
 
-    def canLogin(self, userId: str, userPassword: str) -> bool:
-        """ Attempts to login to the Lab Inventory software with the supplied credentials.
-        Returns a 1 or 0 based on success/failure.
-
-        User ID and Password are hashed before being sent to the server. """
-
-        # hash the credentials
-        singleHash = self.__saltAndHashString(userId + userPassword)
-        # (too complicated for this project, but more secure) pull salt from the database
-        # sessionId = salt + microTime
-
-        sql = "SELECT COUNT(1) FROM users WHERE userId=%s AND userPassword=%s"
-        values = (userId, userPassword)
+    def canLogin(self, userAbc: str, userHash: str) -> bool:
+        sql = "SELECT COUNT(1) FROM user WHERE user_abc=%s AND user_hash=%s"
+        values = (userAbc, userHash)
         self.__sendQuery(sql, values)
 
         # checks value from first record (0), in first column (0)
@@ -59,8 +49,6 @@ class MySqlDatabase(Database):
         return self.__queryResponseList[0][0] == 1
     
     def create(self, obj: DatabaseItem) -> int:
-        """ Create a new entry into the MySQL database (add an object into the database). """
-
         sql = f"INSERT INTO {obj.sqlInterface.table} ({obj.sqlInterface.columnsString}) VALUES ({obj.sqlInterface.valuesString})"
         self.__sendQuery(sql, obj.sqlInterface.valuesList)
         return self.__rowsAffected
@@ -91,8 +79,10 @@ class MySqlDatabase(Database):
     
     ##### USERS #####
 
-    def readUserId(self, userId: str) -> list:
-        sql = f"SELECT "
+    def readUserAbc(self, userAbc: str) -> list:
+        sql = f"SELECT * FROM user WHERE user_abc=%s"
+        self.__sendQuery(sql, userAbc)
+        return self.__queryResponseList
 
     def readAllUsers() -> list[tuple]:
         sql = f""
@@ -101,17 +91,17 @@ class MySqlDatabase(Database):
         """ Update an entry in the MySQL database (update an object's values in the database). """
         
         obj.updateSqlInterface()  # update the object's mysql_properties_interface values by re-creating it
-        sql = f"UPDATE {obj.sqlInterface.table} SET {obj.sqlInterface.updateString} WHERE {obj.sqlInterface.primaryKeyName}=%s"
+        sql = f"UPDATE {obj.sqlInterface.table} SET {obj.sqlInterface.updateString} WHERE {obj.sqlInterface.mainKeyName}=%s"
         values = obj.sqlInterface.valuesListWithoutId
-        values.append(obj.sqlInterface.primaryKey)
+        values.append(obj.sqlInterface.mainKey)
         self.__sendQuery(sql, values)
         return self.__rowsAffected
 
     def delete(self, obj: DatabaseItem) -> int:
         """ Delete an entry in the MySQL database. """
 
-        sql = f"DELETE FROM {obj.sqlInterface.table} WHERE {obj.sqlInterface.primaryKeyName}=%s"
-        self.__sendQuery(sql, obj.sqlInterface.primaryKey)
+        sql = f"DELETE FROM {obj.sqlInterface.table} WHERE {obj.sqlInterface.mainKeyName}=%s"
+        self.__sendQuery(sql, obj.sqlInterface.mainKey)
         return self.__rowsAffected
         
 #############################
@@ -138,6 +128,7 @@ class MySqlDatabase(Database):
             return
         self.__databaseCursor.close()
         self.__databaseConnection.close()
+        self.__databaseConnection = None
     
     def __sendQuery(self, sql: str, values = None) -> None:
         """ Accepts a SQL query and an optional list of values to insert into the query. """
@@ -171,13 +162,3 @@ class MySqlDatabase(Database):
     def __standardizeQueryResponse(self) -> None:
         if not isinstance(self.__queryResponseList, list):
             self.__queryResponseList = list(self.__queryResponseList)
-
-    def __saltAndHashString(self, text: str) -> str:
-        # salt the text
-        text += "SaltYourN00dles!"
-
-        # convert normal string to byte string
-        bytesText = text.encode()
-
-        # return the hashed text
-        return hashlib.sha256(bytesText).hexdigest()

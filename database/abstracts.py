@@ -16,6 +16,34 @@ class DatabaseItem(ABC):
         """ Manually creates the MySqlProperties object when run, thus "updating" it. """
 
 
+class InventoryItem(DatabaseItem, ABC):
+    """ An abstract base class for inventory objects. """
+
+
+    inventorySerial: str
+    inventoryName: str
+    isBroken: bool
+    # TODO add picture, location
+
+
+    def __init__(
+            self,
+            inventorySerial: int,
+            inventoryName: str,
+            isBroken: bool,
+            sqlInterface: MySqlDatabaseInterface
+        ):
+
+        self.inventorySerial = inventorySerial
+        self.inventoryName = inventoryName
+        self.isBroken = isBroken
+
+        super().__init__(sqlInterface)
+        
+
+    def updateSqlInterface(): pass
+
+
 class Database(ABC):
     """ Generic Database abstract base class. """
 
@@ -58,3 +86,11 @@ class Database(ABC):
     # def readCurrentRecordsOfUserAbc(userAbc: str) -> list[tuple]: pass
     # @abstractmethod
     # def readRecordsOverdueInNumDays(numberOfDays: int) -> list[tuple]: pass
+
+
+class InventoryItemDao(ABC):
+
+    @abstractmethod
+    def getInventoryItem(self, database: Database, inventorySerial: str): pass
+    @abstractmethod
+    def delete(self, database: Database, inventoryItem: InventoryItem): pass

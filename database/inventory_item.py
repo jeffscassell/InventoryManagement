@@ -1,23 +1,25 @@
-from abstracts import DatabaseItem
+from abstracts import DatabaseItem, InventoryItemDao
+from abc import ABC
 
-class InventoryItem(DatabaseItem):
+class InventoryItem(DatabaseItem, ABC):
     """ An abstract base class for inventory objects. """
 
+
     inventorySerial: str
-    locationId: int
-    projectId: int
-    listOfPictureIds: list[int]
+    inventoryName: str
+    isBroken: bool
+    dao: InventoryItemDao
+    # TODO add picture, location
+
 
     def __init__(
             self,
             inventorySerial: int,
-            locationId: int,
-            projectId: int = None,
-            listOfPictureIds: list[int] = None
+            inventoryName: str,
+            isBroken: bool
         ):
 
         self.inventorySerial = inventorySerial
-        self.locationId = locationId
-        self.projectId = projectId
-        self.listOfPictureIds = listOfPictureIds
+        self.inventoryName = inventoryName
+        self.isBroken = isBroken
         

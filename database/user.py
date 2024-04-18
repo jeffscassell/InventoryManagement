@@ -1,6 +1,8 @@
 from .abstracts import DatabaseItem
 from .database_mysql_interface import MySqlDatabaseInterface
+from .user_dao import UserDao
 from pandas import DataFrame
+
 class User(DatabaseItem):
     """ A User object for handling lab personnel and their credentials. """
     
@@ -11,22 +13,32 @@ class User(DatabaseItem):
     userHash: str
     email: str
     phoneNumber: int
+    dao: UserDao
+
 
     def __init__(self,
-                dataFrame: DataFrame
+                userAbc: str,
+                firstName: str,
+                lastName: str,
+                userHash,
+                isAdmin: bool,
+                email: str,
+                phoneNumber: int
         ):
 
-        self.userAbc = dataFrame.at[0,'user_abc']
-        self.firstName = dataFrame.at[0,'user_firstName']
-        self.lastName = dataFrame.at[0,'user_lastName']
-        self.isAdmin = dataFrame.at[0,'user_isAdmin']
-        self.email = dataFrame.at[0,'user_email']
-        self.phoneNumber = dataFrame.at[0,'user_phoneNumber']
-        self.userHash = dataFrame.at[0,'user_hash']
+        self.userAbc = userAbc
+        self.firstName = firstName
+        self.lastName = lastName
+        self.isAdmin = isAdmin
+        self.email = email
+        self.phoneNumber = phoneNumber
+        self.userHash = userHash
+        self.dao = UserDao
 
         self.updateSqlInterface()
         super().__init__(self.sqlInterface)
     
+
     def updateSqlInterface(self) -> None:
         table = "user"
         mainKey = self.userAbc

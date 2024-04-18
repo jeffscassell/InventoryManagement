@@ -1,43 +1,45 @@
 from .user import User
-from .database_item_dummy import DatabaseItemDummy
 from .abstracts import Database
 
 import hashlib
 from pandas import DataFrame
 
 class UserDao:
-    database: Database
+    
 
-    def __init__(self, database: Database):
-        self.database = database
-
-    def canLogin(self, userAbc: str, userPassword: str) -> bool:
+    def canLogin(self, database: Database, userAbc: str, userPassword: str) -> bool:
         # hash the credentials
         userHash = self.__saltAndHashString(userAbc + userPassword)
-        return self.database.canLogin(userAbc, userHash)
+        return database.canLogin(userAbc, userHash)
 
-    def addNewUser(self, user: User) -> int:
-        return self.database.create(user)
 
-    def getUserByAbc(self, userAbc: str) -> User:
+    def addNewUser(self, database: Database, user: User) -> int:
+        return database.create(user)
+
+
+    def getUserByAbc(self, database: Database, userAbc: str) -> User:
         #TODO sanitize input
 
-        userDataFrame = self.database.readUserAbc(userAbc)
+        userDataFrame = database.readUserAbc(userAbc)
         return User(userDataFrame)  # unpack the list's elements
     
-    def readAllUsers(self) -> list[User]:
-        listOfUserValueTuples = self.database.readAllUsers()
+
+    def readAllUsers(self, database: Database) -> list[User]:
+        listOfUserValueTuples = database.readAllUsers()
         listOfUsers: list[User] = []
         for userValueTuple in listOfUserValueTuples:
             listOfUsers.append(User(*userValueTuple))
         
         return listOfUsers
 
-    def updateUser(self, user: User) -> int:
-        return self.database.update(user)
 
-    def deleteUser(self, user: User) -> int:
-        return self.database.delete(user)
+    def updateUser(self, database: Database, user: User) -> int:
+        return database.update(user)
+
+
+    def deleteUser(self, database: Database, user: User) -> int:
+        return database.delete(user)
+
 
     def buildUser(self,
             userAbc: str,
@@ -55,6 +57,7 @@ class UserDao:
         userHash = self.__saltAndHashString(userAbc + userPassword)
 
         return User(userAbc, firstName, lastName, isAdmin, userHash, email, phoneNumber)
+
 
     def __saltAndHashString(self, string: str) -> str:
         # (too complicated for this project, but more secure) pull salt from the database

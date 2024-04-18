@@ -24,7 +24,7 @@ class MySqlDatabase(Database):
     __databaseConnection: mysql.connector.connection.MySQLConnection
     __databaseCursor: mysql.connector.connection.MySQLCursor
 
-    __queryResponseDataFrame: list[tuple]  # listOfThreeRowsReturned[0] == ("abc123", "web", ...)
+    __queryResponseList: list[tuple]
     __rowsAffected: int
     
         
@@ -40,20 +40,22 @@ class MySqlDatabase(Database):
         self.__close()
         return True
 
+
     def canLogin(self, userAbc: str, userHash: str) -> bool:
-        sql = "SELECT COUNT(1) FROM user WHERE user_abc=%s AND user_hash=%s"
+        sql = "SELECT COUNT(1) AS 'can_login' FROM user WHERE user_abc=%s AND user_hash=%s"
         values = (userAbc, userHash)
         self.__sendQuery(sql, values)
 
-        # checks value from first record (0), in first column (0)
         # returns 1 if the username and password combination are in the user table, return 0 if not
-        return self.__queryResponseDataFrame[0][0] == 1
+        return self.__queryResponseList[0][0] == 1
     
+
     def create(self, obj: DatabaseItem) -> int:
         sql = f"INSERT INTO {obj.sqlInterface.table} ({obj.sqlInterface.columnsString}) VALUES ({obj.sqlInterface.valuesString})"
         self.__sendQuery(sql, obj.sqlInterface.valuesList)
         return self.__rowsAffected
     
+
     def createWithoutId(self, obj: DatabaseItem) -> int:
         """ Create an entry in the MySQL database, without providing a primary key (it's auto-generated
         so that incrementing can occur). """
@@ -83,10 +85,12 @@ class MySqlDatabase(Database):
     def readUserAbc(self, userAbc: str) -> list:
         sql = f"SELECT * FROM user WHERE user_abc=%s"
         self.__sendQuery(sql, userAbc)
-        return self.__queryResponseDataFrame
+        return self.__queryResponseList
+
 
     def readAllUsers() -> list[tuple]:
         sql = f""
+
 
     def update(self, obj: DatabaseItem) -> int:
         """ Update an entry in the MySQL database (update an object's values in the database). """
@@ -97,6 +101,7 @@ class MySqlDatabase(Database):
         values.append(obj.sqlInterface.mainKey)
         self.__sendQuery(sql, values)
         return self.__rowsAffected
+
 
     def delete(self, obj: DatabaseItem) -> int:
         """ Delete an entry in the MySQL database. """
@@ -122,8 +127,7 @@ class MySqlDatabase(Database):
         except:
             self.__databaseConnection = None
             raise DatabaseConnectionError
-        self.__databaseCursor = self.__databaseConnection.cursor(dictionary=True)  # default = list[tuple]
-
+        self.__databaseCursor = self.__databaseConnection.cursor()  # default = list[tuple]
 
 
     def __close(self) -> None:
@@ -133,7 +137,6 @@ class MySqlDatabase(Database):
         self.__databaseConnection.close()
         self.__databaseConnection = None
     
-
 
     def __sendQuery(self, sql: str, values = None) -> None:
         """ Accepts a SQL query and an optional list of values to insert into the query. """
@@ -152,7 +155,7 @@ class MySqlDatabase(Database):
             # server tells us how many rows will be affected by the SQL command just executed, 
             # if we choose to commit (changes aren't applied yet)
             self.__rowsAffected = self.__databaseCursor.rowcount
-            self.__queryResponseDataFrame = self.__standardizeQueryResponse(self.__databaseCursor.fetchall())
+            self.__queryResponseList = self.__standardizeQueryResponse(self.__databaseCursor.fetchall())
             
             # changes to database are staged until committed (sounds like git...)
             self.__databaseConnection.commit()
@@ -164,13 +167,13 @@ class MySqlDatabase(Database):
                     self.__close()
 
 
-
-    def __standardizeQueryResponse(self, queryResponse: list | dict) -> DataFrame:
-        # if not isinstance(queryResponse, list):
-        #     queryResponse = list(queryResponse)
+    def __standardizeQueryResponse(self, queryResponse: list | tuple) -> DataFrame:
+        if not isinstance(queryResponse, list):
+            return list(queryResponse)
+        return queryResponse
 
         # TODO handle empty error
         # if len(queryResponse) == 0:
         #     raise DatabaseEmptyResponseError
         
-        return DataFrame(queryResponse)
+        # return DataFrame(queryResponse)

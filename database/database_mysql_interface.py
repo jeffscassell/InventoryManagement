@@ -29,7 +29,7 @@ class MySqlDatabaseInterface:
     def __init__(self,
             table: str,
             MainKeyName: str,
-            mainKey: str|int,
+            mainKeyValue: str|int,
             columnsList: list,
             valuesList: list
         ):
@@ -65,6 +65,7 @@ class MySqlDatabaseInterface:
                     valuesListWithoutId.append(value)
             self.valuesListWithoutId = valuesListWithoutId
         
+        
         def buildColumnsVariablesAndUpdateString():
             columnsString = columnsList[0]
             columnsStringWithoutId = columnsList[1]  # skip the ID (element 0)
@@ -88,8 +89,9 @@ class MySqlDatabaseInterface:
 
         self.table = table
         self.mainKeyName = MainKeyName
-        self.mainKey = mainKey
+        self.mainKey = mainKeyValue
         self.valuesList = valuesList
+
         if len(columnsList) > 0:
             buildColumnsVariablesAndUpdateString()
         if len(valuesList) > 0:

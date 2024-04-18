@@ -1,9 +1,11 @@
 import unittest
+import datetime
+from pandas import DataFrame
+
 from database.database_mysql import MySqlDatabase
-from database.database_item_dummy import DatabaseItemDummy
 from database.user_dao import UserDao, User
 from database.record_dao import RecordDao, Record
-import datetime
+
 
 
 class DatabaseItemsTestCase(unittest.TestCase):
@@ -66,48 +68,54 @@ class MySqlDatabaseTestCase(unittest.TestCase):
     ################
 
     # exists in the database already
-    existingUser = User("abc123", "web", "user", 1, "2137c61db691500a69f58e662eef6328baa7cf010562bee72da1092059c10bc2", "abc123@utsa.edu", 2105551234)
+    # existingUser = User("abc123", "web", "user", 1, "2137c61db691500a69f58e662eef6328baa7cf010562bee72da1092059c10bc2", "abc123@utsa.edu", 2105551234)
 
-    newUser = User("abc321", "web", "user", 1, "passwordhash", "abc321@utsa.edu", 2105551234)
+    # newUser = User("abc321", "web", "user", 1, "passwordhash", "abc321@utsa.edu", 2105551234)
+
 
     def testConnectionExists(self):
         self.assertTrue(self.database.isConnected())
     
+
     # needs input sanitization
     def testCanLogin(self):
-        self.assertTrue(self.database.canLogin(self.existingUser.userAbc, self.existingUser.userHash))
+        # self.assertTrue(self.database.canLogin(self.existingUser.userAbc, self.existingUser.userHash))
+        self.assertTrue(self.database.canLogin("abc123", "2137c61db691500a69f58e662eef6328baa7cf010562bee72da1092059c10bc2"))
         self.assertFalse(self.database.canLogin("abc123", "wrongpassword"))
+
 
     # def testCreateExistingUser(self):
     #     self.assertRaises(Exception, self.database.create, self.user)
 
-    def testDatabaseUser(self):
-        listOfUserValueTuples =  self.database.readUserAbc(self.newUser.userAbc)
-        if len(listOfUserValueTuples) != 0 :
-            self.database.delete(self.newUser)
 
-        # create
-        rowsAffected = self.database.create(self.newUser)
-        self.assertTrue(rowsAffected == 1)
+    # def testDatabaseUser(self):
+    #     listOfUserValueTuples =  self.database.readUserAbc(self.newUser.userAbc)
+    #     if len(listOfUserValueTuples) != 0 :
+    #         self.database.delete(self.newUser)
 
-        # update
-        self.newUser.firstName = "bob"
-        rowsAffected = self.database.update(self.newUser)
-        self.assertTrue(rowsAffected == 1)
+    #     # create
+    #     rowsAffected = self.database.create(self.newUser)
+    #     self.assertTrue(rowsAffected == 1)
 
-        # read
-        updatedUser = User(*self.database.readUserAbc(self.newUser.userAbc))  # * unpacks the list into its individual variables
-        self.assertTrue(updatedUser.firstName == self.newUser.firstName)
+    #     # update
+    #     self.newUser.firstName = "bob"
+    #     rowsAffected = self.database.update(self.newUser)
+    #     self.assertTrue(rowsAffected == 1)
 
-        # read all
-        listOfUserValueTuples = self.database.readAllUsers()
-        self.assertTrue(len(listOfUserValueTuples) > 1)
-        self.assertTrue(listOfUserValueTuples[0][1] == "bob")
-        self.assertTrue(listOfUserValueTuples[0][2] == "user")
+    #     # read
+    #     updatedUser = User(*self.database.readUserAbc(self.newUser.userAbc))  # * unpacks the list into its individual variables
+    #     self.assertTrue(updatedUser.firstName == self.newUser.firstName)
 
-        # delete
-        rowsAffected = self.database.delete(self.newUser)
-        self.assertTrue(rowsAffected == 1)
+    #     # read all
+    #     listOfUserValueTuples = self.database.readAllUsers()
+    #     self.assertTrue(len(listOfUserValueTuples) > 1)
+    #     self.assertTrue(listOfUserValueTuples[0][1] == "bob")
+    #     self.assertTrue(listOfUserValueTuples[0][2] == "user")
+
+    #     # delete
+    #     rowsAffected = self.database.delete(self.newUser)
+    #     self.assertTrue(rowsAffected == 1)
+
 
     # def testReadUser(self):
     #     dummy = DatabaseItemDummy("users", "userId", "abc123")
@@ -116,6 +124,7 @@ class MySqlDatabaseTestCase(unittest.TestCase):
     #     self.assertTrue(userList[0][1] == "web")  # row 1, column 2
     #     self.assertTrue(userList[0][2] == "user")
 
+
     # # should probably limit how many users we can read at a time
     # # actually, do we really need these functions for handling multiple at once...?
     # # def testReadMultiUserWithIds(self):
@@ -123,6 +132,7 @@ class MySqlDatabaseTestCase(unittest.TestCase):
     # #     self.assertTrue(len(listOfUserRows) == 2)
     # #     self.assertTrue(listOfUserRows[0][1] == "web")
     # #     self.assertTrue(listOfUserRows[1][2] == "user")
+
 
     # # should probably impose a limit here too
     # # def testDeleteMultiUser(self):

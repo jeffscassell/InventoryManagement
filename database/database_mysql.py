@@ -28,6 +28,7 @@ class MySqlDatabase(Database):
     __rowsAffected: int
     
     
+    
     def isConnected(self) -> bool:
         """ Tests to determine if the database connection is functioning. Returns False if there is a
         problem, or True if it works. """
@@ -42,6 +43,7 @@ class MySqlDatabase(Database):
 
 
     def isValidLogin(self, userAbc: str, userHash: str) -> bool:
+    def isValidLogin(self, userAbc: str, userHash: str) -> bool:
         sql = "SELECT COUNT(1) AS 'can_login' FROM user WHERE user_abc=%s AND user_hash=%s"
         values = (userAbc, userHash)
         self.__sendQuery(sql, values)
@@ -50,10 +52,12 @@ class MySqlDatabase(Database):
         return self.__queryResponseList[0][0] == 1
 
 
+
     def create(self, obj: DatabaseItem) -> int:
         sql = f"INSERT INTO {obj.sqlInterface.table} ({obj.sqlInterface.columnsString}) VALUES ({obj.sqlInterface.valuesString})"
         self.__sendQuery(sql, obj.sqlInterface.valuesList)
         return self.__rowsAffected
+
 
 
     def createWithoutId(self, obj: DatabaseItem) -> int:
@@ -79,6 +83,7 @@ class MySqlDatabase(Database):
     #     sql = f"SELECT * FROM {obj.sqlInterface.table}"
     #     self.__sendQuery(sql)
     #     return self.__queryResponseList
+
 
     ##### USERS #####
 
@@ -147,6 +152,7 @@ class MySqlDatabase(Database):
         self.__databaseConnection = None
 
 
+
     def __sendQuery(self, sql: str, values = None) -> None:
         """ Accepts a SQL query and an optional list of values to insert into the query. """
 
@@ -166,6 +172,7 @@ class MySqlDatabase(Database):
             self.__rowsAffected = self.__databaseCursor.rowcount
             self.__queryResponseList = self.__standardizeQueryResponse(self.__databaseCursor.fetchall())
 
+
             # changes to database are staged until committed (sounds like git...)
             self.__databaseConnection.commit()
         except mysql.connector.Error as error:
@@ -184,5 +191,6 @@ class MySqlDatabase(Database):
         # TODO handle empty error
         # if len(queryResponse) == 0:
         #     raise DatabaseEmptyResponseError
+
 
         # return DataFrame(queryResponse)

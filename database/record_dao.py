@@ -2,7 +2,7 @@ from .abstracts import Database
 from .database_item_dummy import DatabaseItemDummy
 from .record import Record
 from .user import User
-from .exceptions import NoResultsReturnedError, NoChangeInDatabaseError
+from .exceptions import DatabaseEmptyResponseError, NoChangeInDatabaseError
 import datetime
 
 class RecordDao:
@@ -31,7 +31,7 @@ class RecordDao:
         # dummy = DatabaseItemDummy("records", "recordId", recordId)
         listOfRecordValueTuples = self.database.readRecord(recordId)
         if len(listOfRecordValueTuples) == 0:
-            raise NoResultsReturnedError
+            raise DatabaseEmptyResponseError
         
         return Record(*listOfRecordValueTuples[0])
     

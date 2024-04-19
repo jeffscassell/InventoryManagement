@@ -113,8 +113,11 @@ class MySqlDatabase(Database):
 
     def getNewInventorySerial(self) -> str:
         sql = "SELECT inventory_id FROM inventory ORDER BY inventory_id DESC LIMIT 1"
+<<<<<<< HEAD
         self.__sendQuery(sql)
         return f"ICF{1000 + self.__queryResponseList[0][0] + 1}"
+=======
+>>>>>>> 2eb43c65212b88669a1fe86a55bd6e32d5e75de0
 
 #############################
 ##### PRIVATE FUNCTIONS #####

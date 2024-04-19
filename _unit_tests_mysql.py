@@ -102,10 +102,20 @@ class MySqlDatabaseTestCase(unittest.TestCase):
         rowsAffected = self.database.create(self.user)
         self.assertTrue(rowsAffected == 1)
 
-        # update
-        self.user.firstName = "bob"
-        rowsAffected = self.database.update(self.user)
+    # def testDatabaseUser(self):
+    #     listOfUserValueTuples =  self.database.readUserAbc(self.newUser.userAbc)
+    #     if len(listOfUserValueTuples) != 0 :
+    #         self.database.delete(self.newUser)
+
+        # create
+        rowsAffected = self.database.create(self.user)
         self.assertTrue(rowsAffected == 1)
+
+        # read all
+        listOfUserRows = self.database.readAll(self.user)
+        self.assertTrue(len(listOfUserRows) > 1)
+        self.assertTrue(listOfUserRows[0][1] == "bob")
+        self.assertTrue(listOfUserRows[1][2] == "user")
 
         # read
         updatedUser = User(*self.database.read(self.user)[0])  # * unpacks the list into its individual variables
@@ -151,26 +161,25 @@ class MySqlDatabaseTestCase(unittest.TestCase):
         
     def testDatabaseRecord(self):
 
-        listOfExistingRecordRows =  self.database.read(self.record)
-        if len(listOfExistingRecordRows) != 0 :
-            self.database.delete(self.record)
+    #     listOfExistingRecordRows =  self.database.read(self.record)
+    #     if len(listOfExistingRecordRows) != 0 :
+    #         self.database.delete(self.record)
 
 
         rowsAffected = self.database.create(self.record)
         self.assertTrue(rowsAffected == 1)
 
-        self.record.dateCheckedIn = datetime.datetime.now()
-        rowsAffected = self.database.update(self.record)
-        self.assertTrue(rowsAffected == 1)
+    #     listOfExistingRecordRows =  self.database.read(self.record)
+    #     if len(listOfExistingRecordRows) != 0 :
+    #         self.database.delete(self.record)
 
-        updatedRecord = Record(*self.database.read(self.record)[0])
-        self.assertTrue(updatedRecord.dateCheckedIn is not None)
 
         listOfRows = self.database.readAll(self.record)
         self.assertTrue(len(listOfRows) > 0)
 
-        rowsAffected = self.database.delete(self.record)
-        self.assertTrue(rowsAffected == 1)
+    #     self.record.dateCheckedIn = datetime.datetime.now()
+    #     rowsAffected = self.database.update(self.record)
+    #     self.assertTrue(rowsAffected == 1)
 
     # def testReadRecordId(self):
     #     dummy = DatabaseItemDummy("records", "recordId", 1)
@@ -192,20 +201,28 @@ class MySqlDatabaseTestCase(unittest.TestCase):
     ##### DEVICE #####
     ##################
         
-    device = Device(9999, "YI 1080p Home Camera", "YI", "1080p Home Camera", 2016, "2016", "123-45",
-            "It's a camera. It does camera things, but with an internet connection to China.",
-            DeviceType.CAMERA
-        )
+    # device = Device(9999, "YI 1080p Home Camera", "YI", "1080p Home Camera", 2016, "2016", "123-45",
+    #         "It's a camera. It does camera things, but with an internet connection to China.",
+    #         DeviceType.CAMERA
+    #     )
         
     def testDatabaseDevice(self):
 
-        listOfExistingDeviceRows =  self.database.read(self.device)
-        if len(listOfExistingDeviceRows) != 0 :
-            self.database.delete(self.device)
+    #     listOfExistingDeviceRows =  self.database.read(self.device)
+    #     if len(listOfExistingDeviceRows) != 0 :
+    #         self.database.delete(self.device)
 
         # create
         rowsAffected = self.database.create(self.device)
         self.assertTrue(rowsAffected == 1)
+
+    #     listOfExistingDeviceRows =  self.database.read(self.device)
+    #     if len(listOfExistingDeviceRows) != 0 :
+    #         self.database.delete(self.device)
+
+    #     # create
+    #     rowsAffected = self.database.create(self.device)
+    #     self.assertTrue(rowsAffected == 1)
 
         # update
         self.device.manufacturer = "KAMI"

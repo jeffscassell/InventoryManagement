@@ -7,10 +7,10 @@ from pandas import DataFrame
 class UserDao:
     
 
-    def canLogin(self, database: Database, userAbc: str, userPassword: str) -> bool:
+    def isValidLogin(self, database: Database, userAbc: str, userPassword: str) -> bool:
         # hash the credentials
         userHash = self.__saltAndHashString(userAbc + userPassword)
-        return database.canLogin(userAbc, userHash)
+        return database.isValidLogin(userAbc, userHash)
 
 
     def addNewUser(self, database: Database, user: User) -> int:

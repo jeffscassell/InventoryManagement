@@ -57,7 +57,7 @@ class Database(ABC):
     @abstractmethod
     def isConnected() -> bool: pass
     @abstractmethod
-    def canLogin(self, userAbc: str, userHash: str) -> bool:
+    def isValidLogin(self, userAbc: str, userHash: str) -> bool:
         """
         Attempt to login with user credentials (abc123 and user hash), returning a bool for success/failure.
         """

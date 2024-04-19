@@ -80,8 +80,8 @@ class MySqlDatabaseTestCase(unittest.TestCase):
     # needs input sanitization
     def testCanLogin(self):
         # self.assertTrue(self.database.canLogin(self.existingUser.userAbc, self.existingUser.userHash))
-        self.assertTrue(self.database.canLogin("abc123", "2137c61db691500a69f58e662eef6328baa7cf010562bee72da1092059c10bc2"))
-        self.assertFalse(self.database.canLogin("abc123", "wrongpassword"))
+        self.assertTrue(self.database.isValidLogin("abc123", "2137c61db691500a69f58e662eef6328baa7cf010562bee72da1092059c10bc2"))
+        self.assertFalse(self.database.isValidLogin("abc123", "wrongpassword"))
 
 
     # def testCreateExistingUser(self):

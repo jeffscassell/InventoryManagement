@@ -70,16 +70,7 @@ class Device(InventoryItem):
             "version",
             "serialNumber",
             "deviceNotes",
-            "deviceType",
-            "ipv4Address",
-            "ipv6Address",
-            "macAddress",
-            "hasWifi2Ghz",
-            "hasWifi5Ghz",
-            "hasZigbee",
-            "hasBluetooth",
-            "hasCamera",
-            "hasMicrophone"
+            "deviceType"
         )
         valuesList = (
             self.deviceId,

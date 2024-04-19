@@ -66,7 +66,7 @@ def login():
             notification = f"Username max length is 6 characters, and the following characters are unallowed: {unallowedCharacters}"
         elif not inputIsSanitary(userPassword, 20):
             notification = f"Password max length is 20 characters, and the following characters are unallowed: {unallowedCharacters}"
-        elif not userDao.canLogin(userId, userPassword):
+        elif not userDao.isValidLogin(userId, userPassword):
             notification = "Invalid login credentials"
         
         if notification != None:

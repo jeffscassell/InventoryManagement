@@ -18,3 +18,43 @@ class DeviceDao(DatabaseItem):
 
 
     def delete(self, database: Database, device: Device): pass
+
+
+    def build(self,
+            database: Database,
+            inventoryName: str,
+            manufacturer: str,
+            deviceType: str,
+
+            model: str = None,
+            modelYear: int = None,
+            version: str = None,
+            serialNumber: str = None,
+            deviceNotes: str = None,
+            
+            networkProtocolList: list = None,
+            deviceAddressDict: dict = None,
+            featureList: list = None
+        ) -> Device:
+        
+        # TODO add validation
+
+        # possible race condition. implement exception handling further down the road to request another serial
+        # if you try to input a serial that already exists, if it becomes an issue
+        inventorySerial = database.getNewInventorySerial()
+
+        return Device(
+            inventorySerial,
+            inventoryName,
+            0,
+            manufacturer,
+            deviceType,
+            model,
+            modelYear,
+            version,
+            serialNumber,
+            deviceNotes,
+            networkProtocolList,
+            deviceAddressDict,
+            featureList
+        )

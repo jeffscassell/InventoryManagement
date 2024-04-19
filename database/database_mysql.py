@@ -52,11 +52,18 @@ class MySqlDatabase(Database):
 
 
 
-    def create(self, obj: DatabaseItem) -> int:
-        sql = f"INSERT INTO {obj.sqlInterface.table} ({obj.sqlInterface.columnsString}) VALUES ({obj.sqlInterface.valuesString})"
-        self.__sendQuery(sql, obj.sqlInterface.valuesList)
-        return self.__rowsAffected
+    # def create(self, obj: DatabaseItem) -> int:
+    #     sql = f"INSERT INTO {obj.sqlInterface.table} ({obj.sqlInterface.columnsString}) VALUES ({obj.sqlInterface.valuesString})"
+    #     self.__sendQuery(sql, obj.sqlInterface.valuesList)
+    #     return self.__rowsAffected
 
+
+    def create(self, obj: DatabaseItem) -> int:
+        sql = f"INSERT INTO inventory (inventory_id, inventory_serial, inventory_displayName, inventory_isBroken, inventory_type_id) VALUES (4, 'icf1004', 'YI Home Camera', 0, (SELECT inventory_type_id FROM inventory_type WHERE inventory_type_tableName = 'device'));"
+        sql = f"INSERT INTO {obj.sqlInterface.table} (inventory_id, inventory_serial, inventory_displayName, inventory_isBroken, inventory_type_id) VALUES (4, 'icf1004', 'YI Home Camera', 0, (SELECT inventory_type_id FROM inventory_type WHERE inventory_type_tableName = 'device'));"
+        data = f""
+        self.__sendQuery(sql, data)
+        return self.__rowsAffected
 
 
     def createWithoutId(self, obj: DatabaseItem) -> int:

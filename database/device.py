@@ -61,9 +61,8 @@ class Device(InventoryItem):
         secondaryTable = "NATURAL JOIN device"
         mainKeyName = "inventory_serial"
         mainKeyValue = self.inventorySerial
+        deviceTypeId = ()  # references table inventory_type for Device -- should we do this referencing
         columnsList = (
-            "deviceId",
-            "deviceName",
             "manufacturer",
             "model",
             "modelYear",
@@ -73,8 +72,6 @@ class Device(InventoryItem):
             "deviceType"
         )
         valuesList = (
-            self.deviceId,
-            self.deviceName,
             self.manufacturer,
             self.model,
             self.modelYear,
@@ -82,15 +79,6 @@ class Device(InventoryItem):
             self.serialNumber,
             self.deviceNotes,
             self.deviceType,
-            self.ipv4Address,
-            self.ipv6Address,
-            self.macAddress,
-            self.hasWifi2Ghz,
-            self.hasWifi5Ghz,
-            self.hasZigbee,
-            self.hasBluetooth,
-            self.hasCamera,
-            self.hasMicrophone
         )
 
         self.sqlInterface = MySqlDatabaseInterface(

@@ -51,14 +51,56 @@ class MySqlDatabase(Database):
         # checks value from first record (0), in first column (0)
         # returns 1 if the username and password combination are in the user table, return 0 if not
         return self.__queryResponseList[0][0] == 1
-    
-    def create(self, obj: DatabaseItem) -> int:
-        """ Create a new entry into the MySQL database (add an object into the database). """
 
-        sql = f"INSERT INTO {obj.sqlInterface.table} ({obj.sqlInterface.columnsString}) VALUES ({obj.sqlInterface.valuesString})"
+
+    # def create(self, obj: DatabaseItem) -> int:
+    #     sql = f"INSERT INTO {obj.sqlInterface.table} ({obj.sqlInterface.columnsString}) VALUES ({obj.sqlInterface.valuesString})"
+    #     self.__sendQuery(sql, obj.sqlInterface.valuesList)
+    #     return self.__rowsAffected
+
+    # def create(self, obj: DatabaseItem) -> int:
+    #     sql = f"INSERT INTO inventory (inventory_id, inventory_serial, inventory_displayName, inventory_isBroken, inventory_type_id) VALUES (4, 'icf1004', 'YI Home Camera', 0, (SELECT inventory_type_id FROM inventory_type WHERE inventory_type_tableName = 'device'));"
+    #     sql = f"INSERT INTO {obj.sqlInterface.table} ({self.selectInventoryTypeId(obj.sqlInterface.secondaryTable)}, {inventory_serial}, {inventory_displayName}, {inventory_isBroken}, inventory_type_id) VALUES (4, 'icf1004', 'YI Home Camera', 0, (SELECT inventory_type_id FROM inventory_type WHERE inventory_type_tableName = '{device}'));"
+    #     data = f""
+    #     self.__sendQuery(sql, data)
+    #     return self.__rowsAffected
+
+    def create(self, obj: DatabaseItem) -> int:
+        if obj.sqlInterface.hasSubTables():
+            columnsString = self.__getSubTableList()
+        else:
+            columnsString = obj.sqlInterface.columnsString
+
+        obj.sqlInterface.buildValues()
+
+        sql = f"INSERT INTO {obj.sqlInterface.table} ({columnsString}, inventory_type_id ) VALUES ({obj.sqlInterface.valuesString}, {self.selectInventoryTypeId(obj.sqlInterface.inventoryType)})"
         self.__sendQuery(sql, obj.sqlInterface.valuesList)
         return self.__rowsAffected
+
     
+    
+    def __getSubTableList(self, typeValue: str) -> list:
+        sql = f"SELECT inventory_attribute_name FROM inventory_attribute NATURAL JOIN inventory_type WHERE inventory_attribute_secondaryTable IS NOT NULL AND inventory_type_tableName=%s"
+        self.__sendQuery(sql, typeValue)
+        subTables = []
+        for row in self.__queryResponseList:
+            subTables.append(row)
+        return subTables
+    
+    def fetchInventoryTypeColumns(self, typeValue: str) -> list:
+        sql = f"SELECT inventory_attribute_name FROM inventory_attribute NATURAL JOIN inventory_type WHERE inventory_attribute_secondaryTable IS NULL AND inventory_type_tableName=%s"
+        self.__sendQuery(sql, typeValue)
+        typeColumnList = []
+        for row in self.__queryResponseList:
+            typeColumnList.append(row)
+        return typeColumnList
+
+    def selectInventoryTypeId(self, typeValue: str) -> int:
+        sql = f"SELECT inventory_type_id FROM inventory_type WHERE inventory_type_tableName=%s"
+        self.__sendQuery(sql, typeValue)
+        return self.__queryResponseList[0][0]
+
+
     def createWithoutId(self, obj: DatabaseItem) -> int:
         """ Create an entry in the MySQL database, without providing a primary key (it's auto-generated
         so that incrementing can occur). """

@@ -80,9 +80,14 @@ class Device(DatabaseItem):
         super().__init__(self.sqlInterface)
 
     def updateSqlInterface(self) -> None:
-        table = "devices"
-        primaryKeyName = "deviceId"
-        primaryKey = self.deviceId
+        primaryTable = "inventory"
+        secondaryTable = "NATURAL JOIN device"
+        mainKeyName = "inventory_serial"
+        mainKeyValue = self.inventorySerial
+        inventoryType = "device"
+
+        # subTablesList = ["inventory","device","device_active_features","device_type"]
+        # deviceTypeId = selectType('device'); #"(SELECT inventory_type_id FROM inventory_type WHERE inventory_type_tableName = '{device}')"  # references table inventory_type for Device -- should we do this referencing
         columnsList = (
             "deviceId",
             "deviceName",

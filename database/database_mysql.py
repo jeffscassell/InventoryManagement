@@ -77,21 +77,63 @@ class MySqlDatabase(Database):
         self.__sendQuery(sql, obj.sqlInterface.valuesList)
         return self.__rowsAffected
 
+    def __getAllInventoryValuesByType(self,typeValue: str) -> DataFrame:
+        
+        pass
+    def __getSubTableValuesBySerial(self, subTables: list, inventorySerial: str) -> dict:
+        allSubTableValues = {}
+        for subTable in subTables:
+            subTableSQL = self.__getSubTableAttributeSQL(subTable)
+            sql = subTableSQL + "WHERE inventory_serial=%s"
+            self.__sendQuery(sql, inventorySerial)
+            subTableValue = self.__queryResponseList
+            allSubTableValues.update({subTable: subTableValue})
+        return allSubTableValues
+
+
+    def __getSubTableAttributeSQL(self, subTable: str) -> str:
+        sql = "SELECT inventory_attribute_secondaryTable FROM inventory_attribute WHERE inventory_attribute_name=%s"
+        self.__sendQuery(sql, subTable)
+        return self.__queryResponseList[0][0]
     
-    
+    def __getInventoryTypeValuesBySerial(self, columnList: list, inventorySerial: str) -> list:
+        currentItemTypeTable = self.__getTypeByInventorySerial(inventorySerial) 
+        columnSQL = ""
+        for value in columnList[:-1]:
+            columnSQL += value + ", "
+        columnSQL += columnList[len(columnList)-1]
+        sql = f"SELECT {columnSQL} FROM {currentItemTypeTable}"
+        self.__sendQuery(sql)
+        return self.__queryResponseList
+
+
+    def __getAllInventorySerial(self) -> list:
+        sql = f"SELECT inventory_serial FROM inventory ORDER BY inventory_id ASC"
+        self.__sendQuery(sql)
+        inventorySerialList = []
+        for row in self.__queryResponseList[0]:
+            inventorySerialList.append(row)
+        return inventorySerialList
+
+    def __getTypeByInventorySerial(self, inventorySerial: str) -> str:
+        sql = f"SELECT inventory_type_tableName FROM inventory NATURAL JOIN inventory_type WHERE inventory_serial=%s"
+        self.__sendQuery(sql, inventorySerial)
+        return self.__queryResponseList[0][0]
+        
+
     def __getSubTableList(self, typeValue: str) -> list:
         sql = f"SELECT inventory_attribute_name FROM inventory_attribute NATURAL JOIN inventory_type WHERE inventory_attribute_secondaryTable IS NOT NULL AND inventory_type_tableName=%s"
         self.__sendQuery(sql, typeValue)
         subTables = []
-        for row in self.__queryResponseList:
+        for row in self.__queryResponseList[0]:
             subTables.append(row)
         return subTables
     
-    def fetchInventoryTypeColumns(self, typeValue: str) -> list:
+    def __fetchInventoryTypeColumns(self, typeValue: str) -> list:
         sql = f"SELECT inventory_attribute_name FROM inventory_attribute NATURAL JOIN inventory_type WHERE inventory_attribute_secondaryTable IS NULL AND inventory_type_tableName=%s"
         self.__sendQuery(sql, typeValue)
         typeColumnList = []
-        for row in self.__queryResponseList:
+        for row in self.__queryResponseList[0]:
             typeColumnList.append(row)
         return typeColumnList
 

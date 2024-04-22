@@ -13,13 +13,13 @@ class User(DatabaseItem):
     phoneNumber: int
 
     def __init__(self,
-                 userId: str,
-                 firstName: str,
-                 lastName: str,
-                 isAdmin: bool,
-                 userPassword: str,
-                 email: str,
-                 phoneNumber: int
+                userId: str,
+                firstName: str,
+                lastName: str,
+                isAdmin: bool,
+                userPassword: str,
+                email: str,
+                phoneNumber: int
         ):
 
         self.userId = userId

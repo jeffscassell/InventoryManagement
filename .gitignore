@@ -1,6 +1,10 @@
 database/__pycache__
 assets/lab.inventory.python.ERD.diagram.iteration*
+assets/members.availability.schedule.png
 .vscode/
 .vs/
 _Kenan's Files/
 flask_session/
+MySQL Server.bat
+__pycache__
+~$*

@@ -40,13 +40,6 @@ unallowedCharacters = ["/", ";"]
 
 @app.route("/")
 def main():
-    try:
-        database.testConnection()
-    except DatabaseConnectionError:
-        # catch connection error and handle, or exit, however we end up doing that
-        # can this be used outside of a View function? the @app.route() decorator makes that function a View
-        return render_template("login.html", notification="No database connection")
-
     if "user" not in session:
         return render_template("login.html")
     else:
@@ -55,6 +48,9 @@ def main():
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
+    if not databaseIsConnected():
+        return redirect("/")
+
     if request.method == "POST":
         # safe way to get a variable from HTML page (does not return an exception if the key doesn't exist)
         userId = request.form.get("loginId")
@@ -66,18 +62,18 @@ def login():
         # gatekeepers
         if userId is None or userPassword is None:
             notification = "Missing username or password"
-        elif not __inputIsSanitary(userId, 6):
+        elif not inputIsSanitary(userId, 6):
             notification = f"Username max length is 6 characters, and the following characters are unallowed: {unallowedCharacters}"
-        elif not __inputIsSanitary(userPassword, 20):
+        elif not inputIsSanitary(userPassword, 20):
             notification = f"Password max length is 20 characters, and the following characters are unallowed: {unallowedCharacters}"
-        elif not userDao.canLogin(userId, userPassword):
+        elif not userDao.isValidLogin(userId, userPassword):
             notification = "Invalid login credentials"
         
         if notification != None:
             return render_template("login.html", notification=notification)
         
         # if we made it past the gatekeepers, do work
-        user = userDao.getUserFromId(userId)
+        user = userDao.getUserByAbc(userId)
         session["user"] = user
         return redirect("/dashboard")
 
@@ -86,42 +82,53 @@ def login():
 def dashboard():
     if "user" not in session:
         return render_template("login.html")
-    
     user: User = session["user"]
-    listOfUserRecords = []
-    listOfOverdueRecords = []
-    listOfAlmostOverdueRecords = []
+        
+    if databaseIsConnected():
+        session["listOfUserRecords"] = recordDao.readCurrentRecordsOfUser(user)
 
-    if user.isAdmin:
-        listOfUserRecords = recordDao.readUserCurrentRecords(user)
-        listOfOverdueRecords = recordDao.readOverdue()
-        listOfAlmostOverdueRecords = recordDao.readOverdueInNumDays(3)
-        # pull all overdue checkouts, then all checkouts that expire in the next... week? 3 days?
-        # display records in page, oldest at the top
+        if user.isAdmin:
+            session["listOfOverdueRecords"] = recordDao.readOverdue()
+            session["listOfAlmostOverdueRecords"] = recordDao.readOverdueInNumDays(5)
+    else:
+        if "listOfUserRecords" not in session:
+            session["listOfUserRecords"] = []
 
-    else:  # regular user
-        listOfUserRecords = recordDao.readUserCurrentRecords(user)
-        # sort into descending order
-        # records should include the name, what it is (book, device, etc.), when it was checked out,
-        #   and how many days remain on the checkout
-        # if a record is overdue, the days it has been overdue is displayed instead
+            # sort into descending order
+            # records should include the name, what it is (book, device, etc.), when it was checked out,
+            #   and how many days remain on the checkout
+            # if a record is overdue, the days it has been overdue is displayed instead
 
+        if user.isAdmin:
+            if "listOfOverdueRecords" not in session:
+                session["listOfOverdueRecords"] = []
+            if "listOfAlmostOverdueRecords" not in session:
+                session["listOfAlmostOverdueRecords"] = []
+            # pull all overdue checkouts, then all checkouts that expire in the next... week? 3 days?
+            # display records in page, oldest at the top
+    
     response = make_response(render_template("landing.html",
         user=user,
-        listOfUserRecords=listOfUserRecords,
-        listOfOverdueRecords=listOfOverdueRecords,
-        listOfAlmostOverdueRecords=listOfAlmostOverdueRecords
+        listOfUserRecords=session.get("listOfUserRecords"),
+        listOfOverdueRecords=session.get("listOfOverdueRecords"),
+        listOfAlmostOverdueRecords=session.get("listOfAlmostOverdueRecords")
     ))
-    __disableCaching(response)
+    disableCaching(response)
     return response
 
 
+# search through the entire inventory
 @app.route("/inventory")
 def inventory():
     
     # don't forget to disable caching
     pass
 
+
+# view a specific item in the inventory
+@app.route("/item/<inventorySerial>")
+def viewItem(inventorySerial):
+    return inventorySerial
 
 @app.route("/admin")
 def admin():
@@ -130,13 +137,13 @@ def admin():
     
     user: User = session["user"]
     if not user.isAdmin:
-        return redirect("/dashboard")
+        return redirect("/")
 
     # use different buttons for showing all users, all inventory, etc.
     # records will be the only thing that an admin can't delete
 
     response = make_response(render_template("admin.html"))
-    __disableCaching(response)
+    disableCaching(response)
     return response
 
 
@@ -145,8 +152,16 @@ def logout():
     session.pop("user", None)
     return redirect("/")
 
+##### FUNCTIONS #####
 
-def __inputIsSanitary(input: str, maxLength: int):
+def databaseIsConnected() -> bool:
+    if database.isConnected():
+        return True
+    else:
+        session["notification"] = "No database connection"
+        return False
+
+def inputIsSanitary(input: str, maxLength: int):
     """
     Checks the passed string for adherence to whatever limitations we impose (6 characters
     in the username, etc.)
@@ -160,8 +175,7 @@ def __inputIsSanitary(input: str, maxLength: int):
         
     return True
 
-
-def __disableCaching(response: Response):
+def disableCaching(response: Response):
     """
     Prevents the caching of a response to a client (meaning the end user's page won't cache, which
     should be used on sensitive areas of the application that require authentication).
@@ -172,5 +186,10 @@ def __disableCaching(response: Response):
     response.headers["Expires"] = "0"  # proxies
 
 
+
 if __name__ == "__main__":
     app.run(debug=True)
+
+
+class UnsanitaryInputError(Exception):
+    pass

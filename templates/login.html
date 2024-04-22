@@ -4,10 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>IoT Cybersecurity and Forensics Lab</title>
+
+    
     <link rel="stylesheet" href="/staticFiles/main.css">
-</head>
+    
+    
+    <link rel="stylesheet" href="/staticFiles/bootstrap/css/bootstrap.css">
+    
+    </head>
 <body>
-    <h1 style="color:red">{{ notification }}</h1>
+    <h1 style="color:red">{{ session.get("notification") }}</h1>
 
     <div class="container">
         <!-- Adding the image at the top -->
@@ -66,7 +72,6 @@
             <a href="#" onclick="showSignupForm()">Don't have an account? Sign Up</a>
         </div>
     </div>
-
     <script>
         function toggleForgetPasswordForm() {
             var forgetPasswordForm = document.getElementById("forgetPasswordForm");

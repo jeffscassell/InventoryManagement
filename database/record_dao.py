@@ -2,7 +2,7 @@ from .abstracts import Database
 from .database_item_dummy import DatabaseItemDummy
 from .record import Record
 from .user import User
-from .exceptions import NoResultsReturnedError, NoChangeInDatabaseError
+from .exceptions import DatabaseEmptyResponseError, NoChangeInDatabaseError
 import datetime
 
 class RecordDao:
@@ -26,30 +26,35 @@ class RecordDao:
         return numberOfChangesMade
     
     def readId(self, recordId: str) -> Record:
-        dummy = DatabaseItemDummy("records", "recordId", recordId)
-        listOfRows = self.database.read(dummy)
-        if len(listOfRows) == 0:
-            raise NoResultsReturnedError
+        """ Read a specific record ID. """
+
+        # dummy = DatabaseItemDummy("records", "recordId", recordId)
+        listOfRecordValueTuples = self.database.readRecord(recordId)
+        if len(listOfRecordValueTuples) == 0:
+            raise DatabaseEmptyResponseError
         
-        return Record(*listOfRows[0])
+        return Record(*listOfRecordValueTuples[0])
     
-    def readUserCurrentRecords(self, user: User) -> list[Record]:
-        dummy = DatabaseItemDummy("records", "userId", user.userId, "AND dateCheckedIn IS NULL")
-        listOfRows = self.database.read(dummy)
+    def readCurrentRecordsOfUser(self, user: User) -> list[Record]:
+        """ Read the records in the database that are currently checked out to a user. """
+
+        listOfRecordValueTuples = self.database.readCurrentRecordsOfUserAbc(user.userAbc)
         listOfRecords = []
 
-        if len(listOfRows) > 0:
-            for row in listOfRows:
-                listOfRecords.append(Record(*row))
+        if len(listOfRecordValueTuples) > 0:
+            for recordValueTuple in listOfRecordValueTuples:
+                listOfRecords.append(Record(*recordValueTuple))
         # listOfRecords.sort()  # if they come out sorted in an acceptable way on their own, i'll remove this
         return listOfRecords
     
     def readOverdue(self) -> list[Record]:
+        """ Read the overdue records in the database. """
+
         today = datetime.date.today()
         conditions = f"WHERE dateCheckedIn IS NULL AND datediff(dateDue, {today}) < 0"
         dummy = DatabaseItemDummy("records", "", "", conditions)
 
-        listOfRows = self.database.readAll(dummy)
+        listOfRows = self.database.readRecordsOverdueInNumDays(dummy)
         listOfRecords = []
 
         if len(listOfRows) > 0:
@@ -58,7 +63,10 @@ class RecordDao:
         
         return listOfRecords
 
-    def readOverdueInNumDays(self, numberOfDays: int) -> list[Record]:
+    def readOverdueInNumDays(self, numberOfDays: int = 0) -> list[Record]:
+        """ Read the records in the database that will be overdue in x number of days. If no integer is provided,
+        or the integer is 0, then read the records that are overdue as of today. """
+
         timedeltaOfDays = datetime.timedelta(days=numberOfDays)
         dateOverdue = datetime.date.today() + timedeltaOfDays
         conditions = f"WHERE dateCheckedIn IS NULL AND datediff(dateDue, {dateOverdue}) < 0"

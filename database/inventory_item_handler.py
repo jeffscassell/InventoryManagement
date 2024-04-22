@@ -1,4 +1,5 @@
-from .abstracts import Database, InventoryItemDao, InventoryItem
+from .abstract_database import Database
+from .abstract_inventory_item import InventoryItem
 
 class InventoryItemHandler():
 

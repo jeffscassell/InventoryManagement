@@ -1,4 +1,4 @@
-from .abstracts import InventoryItem
+from .abstract_database_item import InventoryItem
 from .database_mysql_interface import MySqlDatabaseInterface
 
 

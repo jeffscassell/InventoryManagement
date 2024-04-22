@@ -1,4 +1,4 @@
-from .abstracts import Database, DatabaseItem
+from .abstract_database_item import Database, DatabaseItem
 from .exceptions import DatabaseConnectionError
 
 import hashlib
@@ -132,7 +132,7 @@ class MySqlDatabase(Database):
 #############################
 
     def __connect(self) -> None:
-        """ Attempts to connect to the database. Raises an exception if there is a problem. """
+        """ Attempts to connect to the database. Raises a DatabaseConnectionError exception if there is a problem. """
 
         try:
             self.__databaseConnection = mysql.connector.connect(

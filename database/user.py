@@ -1,7 +1,6 @@
-from .abstracts import DatabaseItem
+from .abstract_database_item import DatabaseItem
 from .database_mysql_interface import MySqlDatabaseInterface
 from .user_dao import UserDao
-from pandas import DataFrame
 
 class User(DatabaseItem):
     """ A User object for handling lab personnel and their credentials. """

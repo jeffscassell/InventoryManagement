@@ -88,7 +88,7 @@ def dashboard():
         session["listOfUserRecords"] = recordDao.readCurrentRecordsOfUser(user)
 
         if user.isAdmin:
-            session["listOfOverdueRecords"] = recordDao.readOverdue()
+            session["listOfOverdueRecords"] = recordDao.readAllOverdue()
             session["listOfAlmostOverdueRecords"] = recordDao.readOverdueInNumDays(5)
     else:
         if "listOfUserRecords" not in session:

@@ -1,5 +1,5 @@
 from .book import Book
-from .abstracts import DatabaseItem
+from .abstract_database_item import DatabaseItem
 
 class BookDao(DatabaseItem):
     pass

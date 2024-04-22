@@ -1,5 +1,8 @@
-from abstracts import DatabaseItem, InventoryItemDao
+from .abstract_database_item import DatabaseItem
+from .abstract_inventory_item_dao import InventoryItemDao
+
 from abc import ABC
+
 
 class InventoryItem(DatabaseItem, ABC):
     """ An abstract base class for inventory objects. """

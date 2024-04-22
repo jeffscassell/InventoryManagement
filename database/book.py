@@ -1,4 +1,4 @@
-from abstracts import DatabaseItem
+from database.abstract_database_item import DatabaseItem
 
 class Book(DatabaseItem):
     """ A concrete Inventory subclass for books. """

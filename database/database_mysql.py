@@ -83,12 +83,13 @@ class MySqlDatabase(Database):
         pass
 
 
-    def __setInventoryEntry(self, inventoryDisplayName: str, inventoryTypeTableName: str, inventoryIsBroken = 0) -> str:
+    def __setInventoryEntry(self, inventoryDisplayName: str, inventoryTypeTableName: str, inventoryIsBroken: bool = 0) -> str:
         inventorySerial = self.getNewInventorySerial()
-        inventoryTypeId = self.__getTypeIdByInventoryType(inventoryTypeTableName)
-        sql = f"INSERT INTO inventory (inventory_serial, inventory_displayName, inventory_isBroken, inventory_type_id) VALUES ({inventorySerial}, %s, %d, {inventoryTypeId} ))"
-        self.__sendQuery(sql,[inventoryDisplayName,inventoryIsBroken])
-        if self.__queryResponseList() <= 0:
+        inventoryTypeId = self.__getInventoryTypeIdByTableName(inventoryTypeTableName)
+        sql = f"INSERT INTO inventory (inventory_serial, inventory_displayName, inventory_isBroken, inventory_type_id) VALUES ( %s, %s, %s, %s ))"
+        data = [inventorySerial, inventoryDisplayName, inventoryIsBroken, inventoryTypeId]
+        self.__sendQuery(sql,data)
+        if self.__rowsAffected < 1:
             inventorySerial = None
         return inventorySerial
 
@@ -148,8 +149,9 @@ class MySqlDatabase(Database):
         self.__sendQuery(sql, subTable)
         return self.__queryResponseList[0][0]
     
-    def __getInventoryColumnValuesBySerial(self, columnList: list, inventorySerial: str) -> list:
+    def __getInventoryColumnValuesBySerial(self, inventorySerial: str) -> list:
         currentItemTypeTable = self.__getTypeByInventorySerial(inventorySerial) 
+        columnList = self.__fetchInventoryColumnsByType(currentItemTypeTable)
         columnSQL = ""
         for columnName in columnList[:-1]:
             columnSQL += columnName + ", "
@@ -172,15 +174,15 @@ class MySqlDatabase(Database):
         self.__sendQuery(sql, inventorySerial)
         return self.__queryResponseList[0][0]
     
-    def __getTypeIdByInventoryTypeByTableName(self, inventoryTypeTableName: str) -> int:
-        sql = f"SELECT inventory_type_id FROM inventory_type WHERE inventory_type_tableName=%s"
-        self.__sendQuery(sql, inventoryTypeTableName)
-        return self.__queryResponseList[0][0]
+    # def __getTypeIdByInventoryTypeByTableName(self, inventoryTypeTableName: str) -> int:
+    #     sql = f"SELECT inventory_type_id FROM inventory_type WHERE inventory_type_tableName=%s"
+    #     self.__sendQuery(sql, inventoryTypeTableName)
+    #     return self.__queryResponseList[0][0]
     
-    def __getTypeIdByInventoryTypeByDisplayName(self, inventoryTypeDisplayName: str) -> int:
-        sql = f"SELECT inventory_type_id FROM inventory_type WHERE inventory_type_displayName=%s"
-        self.__sendQuery(sql, inventoryTypeDisplayName)
-        return  self.__queryResponseList[0][0]
+    # def __getTypeIdByInventoryTypeByDisplayName(self, inventoryTypeDisplayName: str) -> int:
+    #     sql = f"SELECT inventory_type_id FROM inventory_type WHERE inventory_type_displayName=%s"
+    #     self.__sendQuery(sql, inventoryTypeDisplayName)
+    #     return  self.__queryResponseList[0][0]
 
     def __getSubTableListByType(self, typeValue: str) -> list:
         sql = f"SELECT inventory_attribute_name FROM inventory_attribute NATURAL JOIN inventory_type WHERE inventory_attribute_secondaryTable IS NOT NULL AND inventory_type_tableName=%s"
@@ -198,7 +200,7 @@ class MySqlDatabase(Database):
             typeColumnList.append(row[0])
         return typeColumnList
 
-    def __selectInventoryTypeId(self, typeValue: str) -> int:
+    def __getInventoryTypeIdByTableName(self, typeValue: str) -> int:
         sql = f"SELECT inventory_type_id FROM inventory_type WHERE inventory_type_tableName=%s"
         self.__sendQuery(sql, typeValue)
         return self.__queryResponseList[0][0]

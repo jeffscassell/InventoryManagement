@@ -71,6 +71,7 @@ class MySqlDatabase(Database):
         else:
             columnsString = obj.sqlInterface.columnsString
 
+    
         obj.sqlInterface.buildValues()
         
         sql = f"INSERT INTO {obj.sqlInterface.table} ({columnsString}, inventory_type_id ) VALUES ({obj.sqlInterface.valuesString}, {self.selectInventoryTypeId(obj.sqlInterface.inventoryType)})"

@@ -1,48 +1,48 @@
 from .user import User
-from .database_item_dummy import DatabaseItemDummy
 from .abstracts import Database
+
 import hashlib
+from pandas import DataFrame
 
 class UserDao:
-    database: Database
-
-    def __init__(self, database: Database):
-        self.database = database
-
-    def canLogin(self, userId: str, userPassword: str) -> bool:
-        return self.database.canLogin(userId, userPassword)
-
-    def addToDatabase(self, user: User) -> int:
-        return self.database.create(user)
-
-    def getUserFromId(self, userId: str) -> User:
-        # Dummy object is used because the Database class requires DatabaseItem objects to act upon
-        dummy = DatabaseItemDummy("users", "userId", userId)
-
-        listOfRows = self.database.read(dummy)
-        singleRow = listOfRows[0]
-        return User(*singleRow)  # unpack the row's 7 elements
     
-    def readAllInDatabase(self) -> list[User]:
-        dummy = DatabaseItemDummy("users", "", "")
-        listOfRows = self.database.readAll(dummy)
+
+    def isValidLogin(self, database: Database, userAbc: str, userPassword: str) -> bool:
+        # hash the credentials
+        userHash = self.__saltAndHashString(userAbc + userPassword)
+        return database.isValidLogin(userAbc, userHash)
+
+
+    def addNewUser(self, database: Database, user: User) -> int:
+        return database.create(user)
+
+
+    def getUserByAbc(self, database: Database, userAbc: str) -> User:
+        #TODO sanitize input
+
+        userDataFrame = database.readUserAbc(userAbc)
+        return User(userDataFrame)  # unpack the list's elements
+    
+
+    def readAllUsers(self, database: Database) -> list[User]:
+        listOfUserValueTuples = database.readAllUsers()
         listOfUsers: list[User] = []
-        for row in listOfRows:
-            listOfUsers.append(User(*row))
+        for userValueTuple in listOfUserValueTuples:
+            listOfUsers.append(User(*userValueTuple))
         
         return listOfUsers
 
-    def updateInDatabase(self, user: User) -> int:
-        return self.database.update(user)
 
-    def deleteFromDatabase(self, user: User) -> int:
-        return self.database.delete(user)
+    def updateUser(self, database: Database, user: User) -> int:
+        return database.update(user)
 
-    # def deleteMultiUser(self, listOfUsers: list[User]) -> None:
-    #     self.database.deleteMultiUser(listOfUsers)
+
+    def deleteUser(self, database: Database, user: User) -> int:
+        return database.delete(user)
+
 
     def buildUser(self,
-            userId: str,
+            userAbc: str,
             firstName: str,
             lastName: str,
             isAdmin: int,
@@ -52,18 +52,22 @@ class UserDao:
         ) -> User:
         """ Builds and returns a User object using the supplied parameters. The user password is hashed
         during User object creation. """
-
-        def hashPassword(password: str) -> str:
-            # salt the password
-            password += "SaltYourN00dles!"
-
-            # convert password to byte string
-            bytesPassword = password.encode()
-
-            # hash the password
-            return hashlib.sha256(bytesPassword).hexdigest()
         
-        # perform sanitization/exception handling/etc
-        userPassword = hashPassword(userPassword)
+        #TODO perform sanitization/exception handling/etc
+        userHash = self.__saltAndHashString(userAbc + userPassword)
 
-        return User(userId, firstName, lastName, isAdmin, userPassword, email, phoneNumber)
+        return User(userAbc, firstName, lastName, isAdmin, userHash, email, phoneNumber)
+
+
+    def __saltAndHashString(self, string: str) -> str:
+        # (too complicated for this project, but more secure) pull salt from the database
+        # sessionId = salt + microTime
+        
+        # salt the text
+        string += "SaltYourN00dles!"
+
+        # convert normal string to byte string
+        bytesString = string.encode()
+
+        # return the hashed text
+        return hashlib.sha256(bytesString).hexdigest()

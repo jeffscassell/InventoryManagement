@@ -1,5 +1,6 @@
 from .abstracts import DatabaseItem
 from .database_mysql_interface import MySqlDatabaseInterface
+from .user import User
 import datetime
 
 class Record(DatabaseItem):
@@ -10,8 +11,9 @@ class Record(DatabaseItem):
     dateCheckedIn: datetime.date | None
     dateDue: datetime.date
     inventorySerial: str
-    userId: str
-    sqlInterface = MySqlDatabaseInterface
+    inventoryDisplayName: str
+    inventoryTable: str
+    userAbc: str
 
     # would be useful for distributed systems, where users could be in different timezones,
     # but is unnecessary for our small lab
@@ -27,7 +29,9 @@ class Record(DatabaseItem):
             dateDue: datetime.date,
             dateCheckedIn: datetime.date,
             inventorySerial: str,
-            userId: str
+            inventoryDisplayName: str,
+            inventoryTable: str,
+            userAbc: str
         ):
         
         self.recordId = recordId
@@ -35,7 +39,9 @@ class Record(DatabaseItem):
         self.dateDue = dateDue
         self.dateCheckedIn = dateCheckedIn
         self.inventorySerial = inventorySerial
-        self.userId = userId
+        self.inventoryDisplayName = inventoryDisplayName
+        self.inventoryTable = inventoryTable
+        self.userAbc = userAbc
 
         self.updateSqlInterface()
         super().__init__(self.sqlInterface)
@@ -50,6 +56,8 @@ class Record(DatabaseItem):
             "dateDue",
             "dateCheckedIn",
             "inventorySerial",
+            "inventoryDisplayName",
+            "inventoryTable",
             "userId"
         )
         valuesList = (
@@ -58,6 +66,10 @@ class Record(DatabaseItem):
             self.dateDue,
             self.dateCheckedIn,
             self.inventorySerial,
-            self.userId
+            self.inventoryDisplayName,
+            self.userAbc
         )
         self.sqlInterface = MySqlDatabaseInterface(table, primaryKeyName, primaryKey, columnsList, valuesList)
+
+    def setUser(user: User) -> None:
+        pass

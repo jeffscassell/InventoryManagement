@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+
 from .database_mysql_interface import MySqlDatabaseInterface
 
 
@@ -7,13 +8,41 @@ class DatabaseItem(ABC):
     # (if anything)
     sqlInterface: MySqlDatabaseInterface
 
-    def __init__(self, adapter: MySqlDatabaseInterface):
-        self.sqlInterface = adapter
+    def __init__(self, sqlInterface: MySqlDatabaseInterface):
+        self.sqlInterface = sqlInterface
 
     # for MySqlDatabase
     @abstractmethod
     def updateSqlInterface():
         """ Manually creates the MySqlProperties object when run, thus "updating" it. """
+
+
+class InventoryItem(DatabaseItem, ABC):
+    """ An abstract base class for inventory objects. """
+
+
+    inventorySerial: str
+    inventoryName: str
+    isBroken: bool
+    # TODO add picture, location
+
+
+    def __init__(
+            self,
+            inventorySerial: int,
+            inventoryName: str,
+            isBroken: bool,
+            sqlInterface: MySqlDatabaseInterface
+        ):
+
+        self.inventorySerial = inventorySerial
+        self.inventoryName = inventoryName
+        self.isBroken = isBroken
+
+        super().__init__(sqlInterface)
+        
+
+    def updateSqlInterface(): pass
 
 
 class Database(ABC):
@@ -27,26 +56,44 @@ class Database(ABC):
         return cls.instance
 
     @abstractmethod
-    def testConnection() -> bool:
-        pass
+    def isConnected() -> bool: pass
     @abstractmethod
-    def canLogin(self, userId: str, userPassword: str) -> bool:
-        """ Attempt to login with user credentials (ID and password), returning a bool for success/failure. """
+    def isValidLogin(self, userAbc: str, userHash: str) -> bool:
+        """
+        Attempt to login with user credentials (abc123 and user hash), returning a bool for success/failure.
+        """
     @abstractmethod
-    def create() -> int:
-        pass
+    def getNewInventorySerial() -> str: pass
+
     @abstractmethod
-    def createWithoutId() -> int:
-        pass
+    def create() -> int: pass
     @abstractmethod
-    def read():
-        pass
+    def createWithoutId() -> int: pass
     @abstractmethod
-    def readAll():
-        pass
+    def update() -> int: pass
     @abstractmethod
-    def update() -> int:
-        pass
+    def delete() -> int: pass
+
+    ##### USER #####
+
     @abstractmethod
-    def delete() -> int:
-        pass
+    def readUserAbc(userAbc: str) -> tuple: pass
+    @abstractmethod
+    def readAllUsers() -> list[tuple]: pass
+
+    ##### RECORD #####
+
+    # @abstractmethod
+    # def readRecord(recordId: int) -> tuple: pass
+    # @abstractmethod
+    # def readCurrentRecordsOfUserAbc(userAbc: str) -> list[tuple]: pass
+    # @abstractmethod
+    # def readRecordsOverdueInNumDays(numberOfDays: int) -> list[tuple]: pass
+
+
+class InventoryItemDao(ABC):
+
+    @abstractmethod
+    def getInventoryItem(self, database: Database, inventorySerial: str): pass
+    @abstractmethod
+    def delete(self, database: Database, inventoryItem: InventoryItem): pass

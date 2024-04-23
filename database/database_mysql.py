@@ -77,11 +77,12 @@ class MySqlDatabase(Database):
         return self.__rowsAffected
 
 
+
     def __setTypeTableEntry(inventorySerial: str, columnValues: dict, subTableValues: dict):
         
         pass
 
-        
+
     def __setInventoryEntry(self, inventoryDisplayName: str, inventoryTypeTableName: str, inventoryIsBroken = 0) -> str:
         inventorySerial = self.getNewInventorySerial()
         inventoryTypeId = self.__getTypeIdByInventoryType(inventoryTypeTableName)

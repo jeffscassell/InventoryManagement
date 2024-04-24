@@ -83,7 +83,36 @@ class MySqlDatabase(Database):
         self.__sendQuery(sql, obj.sqlInterface.valuesList)
         return self.__rowsAffected
 
+    
+    
+    ### SQL Interface ###
 
+    def __createInventorySQLInterface(self, inventorySerial: str) -> MySqlDatabaseInterface:
+
+
+        self.__sqlInterface.inventorySerial = inventorySerial
+        inventoryValuesList= self.__readInventoryItem_InventoryValuesBySerial(inventorySerial)
+        self.__sqlInterface.inventoryDisplayName = inventoryValuesList[0]
+        self.__sqlInterface.inventoryIsBroken = inventoryValuesList[1]
+
+        #TODO self.__sqlInterface.inventoryLocation = inventoryValuesList[2]
+        
+        self.__sqlInterface.inventoryType = self.__readInventoryItem_TypeByInventorySerial(inventorySerial)
+        self.__sqlInterface.columnNamesList = self.__readInventoryItem_ColumnNamesByType(self.__sqlInterface.inventoryType)
+        self.__sqlInterface.columnValuesList = self.__readInventoryItem_ColumnValuesByInventorySerial(
+            self.__sqlInterface.inventoryType, 
+            self.__sqlInterface.columnNamesList, 
+            inventorySerial
+        )
+        self.__sqlInterface.subTableNamesList = self.__readInventoryItem_SubTableListByType(self.__sqlInterface.inventoryType)
+        self.__sqlInterface.subTableValuesDict = self.__readInventoryItem_SubTableValuesBySerial(
+            self.__sqlInterface.subTableNamesList,
+            inventorySerial
+        )
+        return self.__sqlInterface
+    
+    ### Inventory Item ###
+    ### CREATE Inventory Items###
     def __createTypeTableEntry(inventorySerial: str, columnValues: dict, subTableValues: dict):
         
         pass
@@ -103,12 +132,10 @@ class MySqlDatabase(Database):
     def __createSubTableEntries(subTableValues: dict): pass
 
 
+    ### READ Inventory Items ###
     def readInventoryItem(self, inventorySerial: str) -> list[tuple]:
-        primaryTableColumnValueList = self.__readInventoryItem_ColumnValuesByInventorySerial(inventorySerial)
-        subTableValuesDict = self.__readSubTableValuesBySerial(inventorySerial)
-        
-
-        return self.__entityDataFrame, self.__sqlInterface
+        interface = self.__createInventorySQLInterface(inventorySerial)
+        return self.__sqlInterface
 
 
     def readAllInventoryItems(self) -> list[tuple]: pass
@@ -124,18 +151,17 @@ class MySqlDatabase(Database):
         sql = f"SELECT "
     
 
-    def __readSubTableValuesBySerial(self, inventorySerial: str) -> dict:
+    def __readInventoryItem_SubTableValuesBySerial(self, subTableList: list, inventorySerial: str) -> dict:
         """ Reads values from subtables of an inventory type (e.g., device's manufacturer table). """
 
         allSubTableValues = {}
-        inventoryType = self.__readInventoryItem_TypeByInventorySerial(inventorySerial)
-        subTableList = self.__readSubTableListByType(inventoryType)
-        self.__sqlInterface.setSubTableList(subTableList)
+        # inventoryType = self.__readInventoryItem_TypeByInventorySerial(inventorySerial)
+        # subTableList = self.__readSubTableListByType(inventoryType)
         for subTable in subTableList:
-            subTableQuery = self.__readInventoryAttributeSubTableQuery(subTable)
+            subTableQuery = self.__readInventoryItem_AttributeSubTableQuery(subTable)
             sql = subTableQuery + "WHERE inventory_serial=%s"
             self.__sendQuery(sql, inventorySerial)
-            attributeType = self.__readInventoryAttributeDataType(subTable)
+            attributeType = self.__readInventoryItem_AttributeDataType(subTable)
             
             match attributeType:
                 case "columnList":
@@ -155,7 +181,7 @@ class MySqlDatabase(Database):
                             subTableValue[key] = value
             allSubTableValues[self.__readInventoryItem_AttributeDisplayName(subTable)] = subTableValue
         return allSubTableValues
-
+    
 
     def __readInventoryItem_AttributeDisplayName(self, attributeName: str) -> str:
         sql = f"SELECT inventory_attribute_displayName WHERE inventory_attribute_name=%s"
@@ -163,23 +189,22 @@ class MySqlDatabase(Database):
         return self.__queryResponseList[0][0]
 
 
-    def __readInventoryAttributeDataType(self, attributeName: str) -> str:
+    def __readInventoryItem_AttributeDataType(self, attributeName: str) -> str:
         sql = f"SELECT inventory_attribute_dataType WHERE inventory_attribute_name=%s"
         self.__sendQuery(sql, attributeName)
         return self.__queryResponseList[0][0]
 
 
-    def __readInventoryAttributeSubTableQuery(self, subTable: str) -> str:
+    def __readInventoryItem_AttributeSubTableQuery(self, subTable: str) -> str:
         sql = f"SELECT inventory_attribute_secondaryTable FROM inventory_attribute WHERE inventory_attribute_name=%s"
         self.__sendQuery(sql, subTable)
         return self.__queryResponseList[0][0]
 
 
-    def __readInventoryItem_ColumnValuesByInventorySerial(self, inventorySerial: str) -> list:
+    def __readInventoryItem_ColumnValuesByInventorySerial(self, inventoryItemType: str, columnList: list, inventorySerial: str) -> list:
         """ Reads non-foreign key values of an InventoryItem entity's primary table (device table, book table, etc.). """
-
-        inventoryItemType = self.__readInventoryItem_TypeByInventorySerial(inventorySerial) 
-        columnList = self.__readInventoryItem_ColumnNamesByType(inventoryItemType)
+        # inventoryItemType = self.__readInventoryItem_TypeByInventorySerial(inventorySerial) 
+        # columnList = self.__readInventoryItem_ColumnNamesByType(inventoryItemType)
 
         columnsString = ""
         for columnName in columnList[:-1]:
@@ -190,7 +215,6 @@ class MySqlDatabase(Database):
         self.__sendQuery(sql, inventorySerial)
         return self.__queryResponseList[0]
 
-
     def __readAllInventorySerial(self) -> list:
         sql = f"SELECT inventory_serial FROM inventory ORDER BY inventory_id ASC"
         self.__sendQuery(sql)
@@ -199,7 +223,11 @@ class MySqlDatabase(Database):
             inventorySerialList.append(row[0])
         return inventorySerialList
 
-
+    def __readInventoryItem_InventoryValuesBySerial(self, inventorySerial: str) -> list:
+        sql = f"SELECT inventory_displayName, inventory_isBroken FROM inventory WHERE inventory_serial=%s"
+        self.__sendQuery(sql, inventorySerial)
+        return self.__queryResponseList[0]
+        
     def __readInventoryItem_TypeByInventorySerial(self, inventorySerial: str) -> str:
         sql = f"SELECT inventory_type_tableName FROM inventory NATURAL JOIN inventory_type WHERE inventory_serial=%s"
         self.__sendQuery(sql, inventorySerial)
@@ -218,7 +246,7 @@ class MySqlDatabase(Database):
     #     return  self.__queryResponseList[0][0]
 
 
-    def __readSubTableListByType(self, typeValue: str) -> list:
+    def __readInventoryItem_SubTableListByType(self, typeValue: str) -> list:
         sql = f"SELECT inventory_attribute_name FROM inventory_attribute NATURAL JOIN inventory_type WHERE inventory_attribute_secondaryTable IS NOT NULL AND inventory_type_tableName=%s"
         self.__sendQuery(sql, typeValue)
         subTableList = []
@@ -241,14 +269,21 @@ class MySqlDatabase(Database):
         self.__sendQuery(sql, typeValue)
         return self.__queryResponseList[0][0]
 
+    ### Update Inventory ###
+    
+    # TODO
 
-    def createWithoutId(self, obj: DatabaseItem) -> int:
-        """ Create an entry in the MySQL database, without providing a primary key (it's auto-generated
-        so that incrementing can occur). """
+    ### Delete Inventory ###
 
-        sql =f"INSERT INTO {obj.sqlInterface.table} ({obj.sqlInterface.columnsStringWithoutId}) VALUES ({obj.sqlInterface.valuesStringWithoutId})"
-        self.__sendQuery(sql, obj.sqlInterface.valuesListWithoutId)
-        return self.__rowsAffected
+    # TODO
+
+    # def createWithoutId(self, obj: DatabaseItem) -> int:
+    #     """ Create an entry in the MySQL database, without providing a primary key (it's auto-generated
+    #     so that incrementing can occur). """
+
+    #     sql =f"INSERT INTO {obj.sqlInterface.table} ({obj.sqlInterface.columnsStringWithoutId}) VALUES ({obj.sqlInterface.valuesStringWithoutId})"
+    #     self.__sendQuery(sql, obj.sqlInterface.valuesListWithoutId)
+    #     return self.__rowsAffected
 
     # def read(self, obj: DatabaseItem) -> list[tuple]:
     #     """ Read an entry from the MySQL database (get an object from the database). Typically used in

@@ -38,6 +38,7 @@ class DeviceDao(DatabaseItem):
             # serialNumber: str = None,
             # deviceNotes: str = None,
             
+            # attribute subTables
             # networkProtocolList: list = None,
             # deviceAddressDict: dict = None,
             # featureList: list = None

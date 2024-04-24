@@ -27,7 +27,7 @@ class Device(InventoryItem):
             isBroken: bool,
             manufacturer: str,
             deviceType: str,
-
+            
             model: str = None,
             modelYear: int = None,
             version: str = None,

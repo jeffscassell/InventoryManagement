@@ -57,37 +57,39 @@ class Device(InventoryItem):
 
 
     def updateSqlInterface(self) -> None:
-        primaryTable = "inventory"
-        secondaryTable = "NATURAL JOIN device"
-        mainKeyName = "inventory_serial"
-        mainKeyValue = self.inventorySerial
-        inventoryType = "device"
+        inventoryType: str
 
-        # subTablesList = ["inventory","device","device_active_features","device_type"]
-        # deviceTypeId = selectType('device'); #"(SELECT inventory_type_id FROM inventory_type WHERE inventory_type_tableName = '{device}')"  # references table inventory_type for Device -- should we do this referencing
-        primaryTable = "inventory"
-        secondaryTable = "NATURAL JOIN device"
-        mainKeyName = "inventory_serial"
-        mainKeyValue = self.inventorySerial
-        deviceTypeId = ()  # references table inventory_type for Device -- should we do this referencing
-        columnsList = (
-            "manufacturer",
-            "model",
-            "modelYear",
-            "version",
-            "serialNumber",
-            "deviceNotes",
-            "deviceType"
-        )
-        valuesList = (
-            self.manufacturer,
-            self.model,
-            self.modelYear,
-            self.version,
-            self.serialNumber,
-            self.deviceNotes,
-            self.deviceType,
-        )
+        # primaryTable = "inventory"
+        # secondaryTable = "NATURAL JOIN device"
+        # mainKeyName = "inventory_serial"
+        # mainKeyValue = self.inventorySerial
+        # inventoryType = "device"
+
+        # # subTablesList = ["inventory","device","device_active_features","device_type"]
+        # # deviceTypeId = selectType('device'); #"(SELECT inventory_type_id FROM inventory_type WHERE inventory_type_tableName = '{device}')"  # references table inventory_type for Device -- should we do this referencing
+        # primaryTable = "inventory"
+        # secondaryTable = "NATURAL JOIN device"
+        # mainKeyName = "inventory_serial"
+        # mainKeyValue = self.inventorySerial
+        # deviceTypeId = ()  # references table inventory_type for Device -- should we do this referencing
+        # columnsList = (
+        #     "manufacturer",
+        #     "model",
+        #     "modelYear",
+        #     "version",
+        #     "serialNumber",
+        #     "deviceNotes",
+        #     "deviceType"
+        # )
+        # valuesList = (
+        #     self.manufacturer,
+        #     self.model,
+        #     self.modelYear,
+        #     self.version,
+        #     self.serialNumber,
+        #     self.deviceNotes,
+        #     self.deviceType,
+        # )
 
         self.sqlInterface = MySqlDatabaseInterface(
             primaryTable,

@@ -1,6 +1,8 @@
 from .device import Device
 from .abstract_database import Database
 from .abstract_database_item import DatabaseItem
+from database_mysql_interface import MySqlDatabaseInterface
+from pandas import DataFrame
 
 class DeviceDao(DatabaseItem):
     
@@ -12,30 +14,33 @@ class DeviceDao(DatabaseItem):
         # INSERT INTO device_address
 
 
-    def read(self, database: Database, inventorySerial: str): pass
+    def read(self, database: Database, inventorySerial: str) -> Device:
+        device, databaseInterface = database.readInventoryItem(inventorySerial)
 
 
-    def update(self, database: Database, device: Device): pass
+    def update(self, database: Database, device: Device) -> int: pass
 
 
     def delete(self, database: Database, device: Device): pass
 
 
     def build(self,
-            database: Database,
-            inventoryName: str,
-            manufacturer: str,
-            deviceType: str,
+            entityDataFrame: DataFrame,
+            databaseInterface: MySqlDatabaseInterface
+            # database: Database,
+            # inventoryName: str,
+            # manufacturer: str,
+            # deviceType: str,
 
-            model: str = None,
-            modelYear: int = None,
-            version: str = None,
-            serialNumber: str = None,
-            deviceNotes: str = None,
+            # model: str = None,
+            # modelYear: int = None,
+            # version: str = None,
+            # serialNumber: str = None,
+            # deviceNotes: str = None,
             
-            networkProtocolList: list = None,
-            deviceAddressDict: dict = None,
-            featureList: list = None
+            # networkProtocolList: list = None,
+            # deviceAddressDict: dict = None,
+            # featureList: list = None
         ) -> Device:
         
         # TODO add validation

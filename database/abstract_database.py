@@ -18,7 +18,7 @@ class Database(ABC):
         Attempt to login with user credentials (abc123 and user hash), returning a bool for success/failure.
         """
     @abstractmethod
-    def getNewInventorySerial() -> str: pass
+    def __getNewInventorySerial() -> str: pass
 
     @abstractmethod
     def create() -> int: pass

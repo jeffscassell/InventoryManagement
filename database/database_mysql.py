@@ -1,6 +1,6 @@
 from .abstract_database import Database
 from .abstract_database_item import DatabaseItem
-from .database_mysql_interface import MySqlDatabaseInterface
+from .database_interface_mysql import MySqlDatabaseInterface
 from .exceptions import DatabaseConnectionError
 
 import hashlib
@@ -30,6 +30,7 @@ class MySqlDatabase(Database):
     __rowsAffected: int
 
     __sqlInterface: MySqlDatabaseInterface
+    __entityDataFrame: DataFrame
 
 
     def isConnected(self) -> bool:
@@ -54,6 +55,14 @@ class MySqlDatabase(Database):
         return self.__queryResponseList[0][0] == 1
 
 
+    def readNewInventorySerial(self) -> str:
+        sql = "SELECT inventory_id FROM inventory ORDER BY inventory_id DESC LIMIT 1"
+        self.__sendQuery(sql)
+        if self.__rowsAffected == 0:
+            return "ICF1000"
+        return f"ICF{1000 + self.__queryResponseList[0][0] + 1}"
+
+
     # def create(self, obj: DatabaseItem) -> int:
     #     sql = f"INSERT INTO {obj.sqlInterface.table} ({obj.sqlInterface.columnsString}) VALUES ({obj.sqlInterface.valuesString})"
     #     self.__sendQuery(sql, obj.sqlInterface.valuesList)
@@ -69,33 +78,48 @@ class MySqlDatabase(Database):
 
 
     def create(self, obj: DatabaseItem) -> int:
-
-
+        
         if obj.sqlInterface.hasSubTables():
             columnsString = self.__readSubTableList()
         else:
             columnsString = obj.sqlInterface.columnsString
 
-    
         obj.sqlInterface.buildValues()
         
         sql = f"INSERT INTO {obj.sqlInterface.table} ({columnsString}, inventory_type_id ) VALUES ({obj.sqlInterface.valuesString}, {self.selectInventoryTypeId(obj.sqlInterface.inventoryType)})"
         self.__sendQuery(sql, obj.sqlInterface.valuesList)
         return self.__rowsAffected
 
-    
-    
-    ### SQL Interface ###
+
+    def update(self, obj: DatabaseItem) -> int:
+        """ Update an entry in the MySQL database (update an object's values in the database). """
+        
+        obj.updateSqlInterface()  # update the object's mysql_properties_interface values by re-creating it
+        sql = f"UPDATE {obj.sqlInterface.table} SET {obj.sqlInterface.updateString} WHERE {obj.sqlInterface.mainKeyName}=%s"
+        values = obj.sqlInterface.valuesListWithoutId
+        values.append(obj.sqlInterface.mainKey)
+        self.__sendQuery(sql, values)
+        return self.__rowsAffected
+
+
+    def delete(self, obj: DatabaseItem) -> int:
+        """ Delete an entry in the MySQL database. """
+
+        sql = f"DELETE FROM {obj.sqlInterface.table} WHERE {obj.sqlInterface.mainKeyName}=%s"
+        self.__sendQuery(sql, obj.sqlInterface.mainKey)
+        return self.__rowsAffected
+
+
+    ##### SQL INTERFACE #####
+
 
     def __createInventorySQLInterface(self, inventorySerial: str) -> MySqlDatabaseInterface:
-
-
         self.__sqlInterface.inventorySerial = inventorySerial
         inventoryValuesList= self.__readInventoryItem_InventoryValuesBySerial(inventorySerial)
         self.__sqlInterface.inventoryDisplayName = inventoryValuesList[0]
         self.__sqlInterface.inventoryIsBroken = inventoryValuesList[1]
 
-        #TODO self.__sqlInterface.inventoryLocation = inventoryValuesList[2]
+        # TODO self.__sqlInterface.inventoryLocation = inventoryValuesList[2]
         
         self.__sqlInterface.inventoryType = self.__readInventoryItem_TypeByInventorySerial(inventorySerial)
         self.__sqlInterface.columnNamesList = self.__readInventoryItem_ColumnNamesByType(self.__sqlInterface.inventoryType)
@@ -111,8 +135,11 @@ class MySqlDatabase(Database):
         )
         return self.__sqlInterface
     
-    ### Inventory Item ###
-    ### CREATE Inventory Items###
+
+    ##### INVENTORY ITEM #####
+    ### CREATE Inventory Items ###
+
+
     def __createTypeTableEntry(inventorySerial: str, columnValues: dict, subTableValues: dict):
         
         pass
@@ -315,33 +342,10 @@ class MySqlDatabase(Database):
         sql = f""
 
 
-    def update(self, obj: DatabaseItem) -> int:
-        """ Update an entry in the MySQL database (update an object's values in the database). """
-        
-        obj.updateSqlInterface()  # update the object's mysql_properties_interface values by re-creating it
-        sql = f"UPDATE {obj.sqlInterface.table} SET {obj.sqlInterface.updateString} WHERE {obj.sqlInterface.mainKeyName}=%s"
-        values = obj.sqlInterface.valuesListWithoutId
-        values.append(obj.sqlInterface.mainKey)
-        self.__sendQuery(sql, values)
-        return self.__rowsAffected
-
-
-    def delete(self, obj: DatabaseItem) -> int:
-        """ Delete an entry in the MySQL database. """
-
-        sql = f"DELETE FROM {obj.sqlInterface.table} WHERE {obj.sqlInterface.mainKeyName}=%s"
-        self.__sendQuery(sql, obj.sqlInterface.mainKey)
-        return self.__rowsAffected
-
-
-    def readNewInventorySerial(self) -> str:
-        sql = "SELECT inventory_id FROM inventory ORDER BY inventory_id DESC LIMIT 1"
-        self.__sendQuery(sql)
-        return f"ICF{1000 + self.__queryResponseList[0][0] + 1}"
-
 #############################
 ##### PRIVATE FUNCTIONS #####
 #############################
+
 
     def __connect(self) -> None:
         """ Attempts to connect to the database. Raises a DatabaseConnectionError exception if there is a problem. """

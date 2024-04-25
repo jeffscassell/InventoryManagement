@@ -1,6 +1,6 @@
 from .abstract_database_item import DatabaseItem
 from .abstract_inventory_item_dao import InventoryItemDao
-from .database_mysql_interface import MySqlDatabaseInterface
+from .database_interface_mysql import MySqlDatabaseInterface
 
 from abc import ABC, abstractmethod
 

@@ -1,5 +1,5 @@
 from .abstract_database_item import DatabaseItem
-from .database_mysql_interface import MySqlDatabaseInterface
+from .database_interface_mysql import MySqlDatabaseInterface
 from .user import User
 import datetime
 

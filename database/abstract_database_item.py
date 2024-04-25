@@ -1,4 +1,4 @@
-from .database_mysql_interface import MySqlDatabaseInterface
+from .database_interface_mysql import MySqlDatabaseInterface
 
 from abc import ABC, abstractmethod
 

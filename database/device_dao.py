@@ -1,7 +1,7 @@
 from .device import Device
 from .abstract_database import Database
 from .abstract_database_item import DatabaseItem
-from database_mysql_interface import MySqlDatabaseInterface
+from database.database_interface_mysql import MySqlDatabaseInterface
 from pandas import DataFrame
 
 class DeviceDao(DatabaseItem):

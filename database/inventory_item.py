@@ -1,5 +1,5 @@
-from .abstract_database_item import DatabaseItem
-from .abstract_inventory_item_dao import InventoryItemDao
+from ..deprecated.abstract_database_item import DatabaseItem
+from ..deprecated.abstract_inventory_item_dao import InventoryItemDao
 
 from abc import ABC
 

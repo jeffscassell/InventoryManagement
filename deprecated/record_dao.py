@@ -1,7 +1,7 @@
-from .abstract_database import Database
-from .record import Record
-from .user import User
-from .exceptions import DatabaseEmptyResponseError, NoChangeInDatabaseError
+from ..database.abstract_database import Database
+from ..database.record import Record
+from ..database.user import User
+from ..database.exceptions import DatabaseEmptyResponseError, NoChangeInDatabaseError
 import datetime
 
 class RecordDao:

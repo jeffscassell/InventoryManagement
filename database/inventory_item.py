@@ -1,17 +1,13 @@
-from ..deprecated.abstract_database_item import DatabaseItem
-from ..deprecated.abstract_inventory_item_dao import InventoryItemDao
+from inventory_item_attributes import InventoryItemAttributes
 
-from abc import ABC
-
-
-class InventoryItem(DatabaseItem, ABC):
-    """ An abstract base class for inventory objects. """
+class InventoryItem():
+    """ A class for inventory objects. """
 
 
     inventorySerial: str
     inventoryName: str
     isBroken: bool
-    dao: InventoryItemDao
+    attributes: InventoryItemAttributes
     # TODO add picture, location
 
 
@@ -19,10 +15,14 @@ class InventoryItem(DatabaseItem, ABC):
             self,
             inventorySerial: int,
             inventoryName: str,
-            isBroken: bool
+            isBroken: bool,
+            attributes: InventoryItemAttributes
         ):
 
         self.inventorySerial = inventorySerial
         self.inventoryName = inventoryName
         self.isBroken = isBroken
-        
+        self.attributes = attributes
+    
+    def getAttributes(self) -> InventoryItemAttributes:
+        return self.attributes

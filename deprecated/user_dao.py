@@ -1,5 +1,5 @@
-from .user import User
-from .abstract_database import Database
+from ..database.user import User
+from ..database.abstract_database import Database
 
 import hashlib
 from pandas import DataFrame

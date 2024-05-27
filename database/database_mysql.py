@@ -1,12 +1,11 @@
 from .abstract_database import Database
-from .abstract_database_item import DatabaseItem
-from .database_interface_mysql import MySqlDatabaseInterface
+from ..deprecated.abstract_database_item import DatabaseItem
+from ..deprecated.database_interface_mysql import MySqlDatabaseInterface
 from .exceptions import DatabaseConnectionError
 
 import hashlib
 import mysql.connector
-from mysql.connector import errorcode
-from pandas import DataFrame
+from mysql.connector import errorcodes
 
 class MySqlDatabase(Database):
     """

@@ -11,36 +11,43 @@ class Database(ABC):
         return cls.instance
 
     @abstractmethod
-    def isConnected() -> bool: pass
+    def isConnected() -> bool: ...
     @abstractmethod
     def isValidLogin(self, userAbc: str, userHash: str) -> bool:
         """
         Attempt to login with user credentials (abc123 and user hash), returning a bool for success/failure.
         """
-    @abstractmethod
-    def __getNewInventorySerial() -> str: pass
+    # @abstractmethod
+    # def isValidDeviceType(property: str) -> bool: ...
+    # @abstractmethod
+    # def isValidIO_CableType(property: str) -> bool: ...
+    # @abstractmethod
+    # def isValidManufacturer(property: str) -> bool: ...
 
     @abstractmethod
-    def create() -> int: pass
+    def getNewInventorySerial() -> str: ...
+
     @abstractmethod
-    def createWithoutId() -> int: pass
+    def create() -> int: ...
     @abstractmethod
-    def update() -> int: pass
+    def createWithoutId() -> int: ...
     @abstractmethod
-    def delete() -> int: pass
+    def update() -> int: ...
+    @abstractmethod
+    def delete() -> int: ...
 
     ##### USER #####
 
     @abstractmethod
-    def readUserAbc(userAbc: str) -> tuple: pass
+    def readUserAbc(userAbc: str) -> tuple: ...
     @abstractmethod
-    def readAllUsers() -> list[tuple]: pass
+    def readAllUsers() -> list[tuple]: ...
 
     ##### RECORD #####
 
     @abstractmethod
-    def readRecord(recordId: int) -> tuple: pass
+    def readRecord(recordId: int) -> tuple: ...
     @abstractmethod
-    def readCurrentRecordsOfUserAbc(userAbc: str) -> list[tuple]: pass
+    def readCurrentRecordsOfUserAbc(userAbc: str) -> list[tuple]: ...
     @abstractmethod
-    def readRecordsOverdueInNumDays(numberOfDays: int) -> list[tuple]: pass
+    def readRecordsOverdueInNumDays(numberOfDays: int) -> list[tuple]: ...

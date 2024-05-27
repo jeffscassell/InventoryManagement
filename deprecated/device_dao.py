@@ -1,5 +1,5 @@
 from .device import Device
-from .abstract_database import Database
+from ..database.abstract_database import Database
 from .abstract_database_item import DatabaseItem
 from database.database_interface_mysql import MySqlDatabaseInterface
 from pandas import DataFrame

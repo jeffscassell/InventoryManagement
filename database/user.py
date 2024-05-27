@@ -1,6 +1,6 @@
-from .abstract_database_item import DatabaseItem
-from .database_interface_mysql import MySqlDatabaseInterface
-from .user_dao import UserDao
+from ..deprecated.abstract_database_item import DatabaseItem
+from ..deprecated.database_interface_mysql import MySqlDatabaseInterface
+from ..deprecated.user_dao import UserDao
 
 class User(DatabaseItem):
     """ A User object for handling lab personnel and their credentials. """

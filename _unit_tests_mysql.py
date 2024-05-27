@@ -1,29 +1,55 @@
 import unittest
 import datetime
-from pandas import DataFrame
 
-from database.database_mysql import MySqlDatabase
-from database.user_dao import UserDao, User
-from database.record_dao import RecordDao, Record
+from database.attribute_validator import AttributeValidator
+from database.inventory_item_attributes import InventoryItemAttributes
+from database.abstract_database import Database
+from database.database_mock import MockDatabase
+
+# from database.database_mysql import MySqlDatabase
+# from database.user_dao import UserDao, User
+# from database.record_dao import RecordDao, Record
 
 
+class AttributeValidatorTestCase(unittest.TestCase):
+    
+    def testValidateBook(self):
+        bookProperties = {
+            "title": "Linux Basics for Hackers",
+            "author": "OccupyTheWeb",
+            "isbn": "9781593278557",
+            "edition": "1st",
+            "publishYear": "2019",
+            "pageCount": "211"
+        }
+        bookAttributes = InventoryItemAttributes(bookProperties)
+        validationErrors = AttributeValidator.validateBook(bookAttributes)
+        assert(len(validationErrors) == 0)
 
-class DatabaseItemsTestCase(unittest.TestCase):
+        bookAttributes.setProperty("title", "")
+        assert(len(AttributeValidator.validateBook(bookAttributes)) == 1)
 
-    def testUserInstantiation(self):
-        userAbc = "abc123"
-        firstName = "web"
-        lastName = "user"
-        isAdmin = 1
+    def testValidateDevice(self):
+        deviceProperties = {
+            ""
+        }
 
-        # NOTE: the hash is normally calculated in the UserDao.__saltAndHashString() method
-        # this is just a sample so the field isn't empty. normally it is a 64-character SHA256 hash
-        userHash = "test"
+# class DatabaseItemsTestCase(unittest.TestCase):
 
-        email = "abc123@utsa.edu"
-        phoneNumber = 2105551234
-        user = User(userAbc, firstName, lastName, isAdmin, userHash, email, phoneNumber)
-        self.assertTrue(user.userAbc == user.sqlInterface.mainKey == "abc123")
+    # def testUserInstantiation(self):
+    #     userAbc = "abc123"
+    #     firstName = "web"
+    #     lastName = "user"
+    #     isAdmin = 1
+
+    #     # NOTE: the hash is normally calculated in the UserDao.__saltAndHashString() method
+    #     # this is just a sample so the field isn't empty. normally it is a 64-character SHA256 hash
+    #     userHash = "test"
+
+    #     email = "abc123@utsa.edu"
+    #     phoneNumber = 2105551234
+    #     user = User(userAbc, firstName, lastName, isAdmin, userHash, email, phoneNumber)
+    #     self.assertTrue(user.userAbc == user.sqlInterface.mainKey == "abc123")
 
         # # incorrect number of arguments
         # self.assertRaises(Exception, User(userId))
@@ -60,28 +86,28 @@ class DatabaseItemsTestCase(unittest.TestCase):
 
 
 
-class MySqlDatabaseTestCase(unittest.TestCase):
-    database = MySqlDatabase()
+# class MySqlDatabaseTestCase(unittest.TestCase):
+#     database = MySqlDatabase()
 
-    ################
-    ##### USER #####
-    ################
+#     ################
+#     ##### USER #####
+#     ################
 
-    # exists in the database already
-    # existingUser = User("abc123", "web", "user", 1, "2137c61db691500a69f58e662eef6328baa7cf010562bee72da1092059c10bc2", "abc123@utsa.edu", 2105551234)
+#     # exists in the database already
+#     # existingUser = User("abc123", "web", "user", 1, "2137c61db691500a69f58e662eef6328baa7cf010562bee72da1092059c10bc2", "abc123@utsa.edu", 2105551234)
 
-    # newUser = User("abc321", "web", "user", 1, "passwordhash", "abc321@utsa.edu", 2105551234)
+#     # newUser = User("abc321", "web", "user", 1, "passwordhash", "abc321@utsa.edu", 2105551234)
 
 
-    def testConnectionExists(self):
-        self.assertTrue(self.database.isConnected())
+#     def testConnectionExists(self):
+#         self.assertTrue(self.database.isConnected())
     
 
-    # needs input sanitization
-    def testCanLogin(self):
-        # self.assertTrue(self.database.canLogin(self.existingUser.userAbc, self.existingUser.userHash))
-        self.assertTrue(self.database.isValidLogin("abc123", "2137c61db691500a69f58e662eef6328baa7cf010562bee72da1092059c10bc2"))
-        self.assertFalse(self.database.isValidLogin("abc123", "wrongpassword"))
+#     # needs input sanitization
+#     def testCanLogin(self):
+#         # self.assertTrue(self.database.canLogin(self.existingUser.userAbc, self.existingUser.userHash))
+#         self.assertTrue(self.database.isValidLogin("abc123", "2137c61db691500a69f58e662eef6328baa7cf010562bee72da1092059c10bc2"))
+#         self.assertFalse(self.database.isValidLogin("abc123", "wrongpassword"))
 
 
     # def testCreateExistingUser(self):

@@ -1,5 +1,5 @@
-from inventory_item_attributes import InventoryItemAttributes
-from abstract_database import Database
+from .inventory_item_attributes import InventoryItemAttributes
+# from abstract_database import Database
 
 
 class ValidationError(Exception): ...
@@ -24,12 +24,10 @@ class AttributeValidator():
         title = attributes.getProperty("title")
         errorList = []
         if title:  # necessary so that length comparisons don't raise an exception
-            if title == "":
-                errorList.append("Empty title")
             if len(title) > 45:
                 errorList.append("Title length exceeds 45 characters")
         else:
-            raise ValidationError("Title is a required property for Book entities")
+            errorList.append("Title is a required property for Book entities")
         if errorList:
             errorsDict["title"] = errorList
 
@@ -37,12 +35,10 @@ class AttributeValidator():
         author = attributes.getProperty("author")
         errorList = []
         if author:
-            if author == "":
-                errorList.append("Empty author")
             if len(author) > 45:
                 errorList.append("Author length exceeds 45 characters")
         else:
-            raise ValidationError("Author is a required property of Book entities")
+            errorList.append("Author is a required property of Book entities")
         if errorList:
             errorsDict["author"] = errorList
 
@@ -50,14 +46,12 @@ class AttributeValidator():
         isbn: str = attributes.getProperty("isbn")
         errorList = []
         if isbn:
-            if isbn == "":
-                errorList.append("Empty ISBN")
             if len(isbn) != 10 and len(isbn) != 13:
                 errorList.append("ISBN must be either 10 characters (pre-2007) or 13 characters")
             if not isbn.isdecimal():
                 errorList.append("ISBN must only be numbers")
         else:
-            raise ValidationError("ISBN is a required property of Book entities")
+            errorList.append("ISBN is a required property of Book entities")
         if errorList:
             errorsDict["isbn"] = errorList
 
@@ -108,7 +102,7 @@ class AttributeValidator():
         #     if not self.database.isValidDeviceType(deviceType):
         #         errorList.append(f"Not a valid device type: {deviceType}")
         # else:
-        #     raise ValidationError("Device type is a required property of Device entities")
+        #     errorList.append("Device type is a required property of Device entities")
         # if errorList:
         #     errorsDict["deviceType"] = errorList
 
@@ -119,7 +113,7 @@ class AttributeValidator():
             if len(manufacturer) > 45:
                 errorList.append("Manufacturer exceeds 45 characters")
         else:
-            raise ValidationError("Manufacturer is a required property of Device entities")
+            errorList.append("Manufacturer is a required property of Device entities")
         if errorList:
             errorsDict["manufacturer"] = errorList
 
@@ -174,14 +168,12 @@ class AttributeValidator():
         cableLength = attributes.getProperty("cableLength")
         errorList = []
         if cableLength:
-            if cableLength == "":
-                errorList.append("Cable length is empty")
             if not isFloat(cableLength):
                 errorList.append("Cable length must be an integer or floating point number")
             if len(cableLength) > 5:
                 errorList.append("Cable length exceeds 5 characters (example max: 99.25 or 100.5 feet)")
         else:
-            raise ValidationError("Cable length is a required property of IO_Cable entities")
+            errorList.append("Cable length is a required property of IO_Cable entities")
         if errorList:
             errorsDict["cableLength"] = errorList
 
@@ -240,7 +232,7 @@ class AttributeValidator():
             if len(manufacturer) > 45:
                 errorList.append("Manufacturer exceeds 45 characters")
         else:
-            raise ValidationError("Manufacturer is a required property of Device entities")
+            errorList.append("Manufacturer is a required property of Device entities")
         if errorList:
             errorsDict["manufacturer"] = errorList
 

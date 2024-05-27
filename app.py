@@ -3,8 +3,8 @@ from flask_session import Session
 import datetime
 
 from database.database_mysql import MySqlDatabase
-from database.user_dao import UserDao, User
-from database.record_dao import RecordDao, Record
+from database.user import User
+from database.record import Record
 from database.exceptions import DatabaseConnectionError
 
 # Jinja2 template engine notes (processes HTML pages for dynamic display)
@@ -33,8 +33,8 @@ app.config.from_object(__name__)  # reads the above variables into the app's con
 Session(app)  # attach the session settings to the running flask application
 
 database = MySqlDatabase()
-userDao = UserDao(database)
-recordDao = RecordDao(database)
+# userDao = UserDao(database)
+# recordDao = RecordDao(database)
 unallowedCharacters = ["/", ";"]
 
 
@@ -60,20 +60,20 @@ def login():
         notification = None
 
         # gatekeepers
-        if userId is None or userPassword is None:
+        if not userId or not userPassword:
             notification = "Missing username or password"
         elif not inputIsSanitary(userId, 6):
             notification = f"Username max length is 6 characters, and the following characters are unallowed: {unallowedCharacters}"
         elif not inputIsSanitary(userPassword, 20):
             notification = f"Password max length is 20 characters, and the following characters are unallowed: {unallowedCharacters}"
-        elif not userDao.isValidLogin(userId, userPassword):
+        elif not database.isValidLogin(userId, userPassword):
             notification = "Invalid login credentials"
         
-        if notification != None:
+        if notification:
             return render_template("login.html", notification=notification)
         
         # if we made it past the gatekeepers, do work
-        user = userDao.getUserByAbc(userId)
+        user = database.readUserAbc(userId)
         session["user"] = user
         return redirect("/dashboard")
 

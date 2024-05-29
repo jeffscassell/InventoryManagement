@@ -1,8 +1,10 @@
+import re
+
 from .inventory_item_attributes import InventoryItemAttributes
 # from abstract_database import Database
 
 
-class ValidationError(Exception): ...
+# class ValidationError(Exception): ...
 
 class AttributeValidator():
     """ A helper class with static methods for validating the attributes of individual
@@ -17,6 +19,15 @@ class AttributeValidator():
 
     @staticmethod
     def validateBook(attributes: InventoryItemAttributes) -> dict[str, list]:
+
+        def formatIsbn10(isbn: str) -> str:
+            """ Add dashes to a valid ISBN-10 string. """
+            return f"{isbn[:1]}-{isbn[1:4]}-{isbn[4:9]}-{isbn[9]}"
+        
+        def formatIsbn13(isbn: str) -> str:
+            """ Add dashes to a valid ISBN-13 string. """
+            return f"{isbn[:3]}-{isbn[3:4]}-{isbn[4:7]}-{isbn[7:12]}-{isbn[12]}"
+
         errorsDict = {}
 
         ### REQUIRED ###
@@ -46,10 +57,21 @@ class AttributeValidator():
         isbn: str = attributes.getProperty("isbn")
         errorList = []
         if isbn:
-            if len(isbn) != 10 and len(isbn) != 13:
-                errorList.append("ISBN must be either 10 characters (pre-2007) or 13 characters")
-            if not isbn.isdecimal():
-                errorList.append("ISBN must only be numbers")
+            isbn = isbn.replace("-", "")
+            isbn = isbn.replace(" ", "")
+            # isbn10Pattern = re.compile(r'\b(\d{1,5}[- ]?)?(\d{1,7}[- ]?)?(\d{1,7}[- ]?)?[\dX]\b')
+            # isbn13Pattern = re.compile(r'\b(97[89][- ]?)?(\d{1,5}[- ]?)?(\d{1,7}[- ]?)?(\d{1,7}[- ]?)?\d\b')
+            isbn10PatternWithoutSeparation = re.compile(r'\b\d{9}[\dX]\b')
+            isbn13PatternWithoutSeparation = re.compile(r'\b97[89]\d{10}\b')
+            # isbn10PatternWithSpaces = re.compile(r'\b\d{1,5} \d{1,7} \d{1,7} [\dX]\b')
+            # isbn13PatternWithSpaces = re.compile(r'\b97[89] \d{1,5} \d{1,7} \d{1,7} \d\b')
+
+            if isbn10PatternWithoutSeparation.fullmatch(isbn):
+                attributes.setProperty("isbn", formatIsbn10(isbn))
+            elif isbn13PatternWithoutSeparation.fullmatch(isbn):
+                attributes.setProperty("isbn", formatIsbn13(isbn))
+            else:
+                errorList.append("Not a valid ISBN")
         else:
             errorList.append("ISBN is a required property of Book entities")
         if errorList:
@@ -95,16 +117,18 @@ class AttributeValidator():
         errorsDict = {}
 
         ### REQUIRED ###
-        # device type (should be done dynamically by the database)
-        # deviceType = attributes.getProperty("deviceType")
-        # errorList = []
-        # if deviceType:
-        #     if not self.database.isValidDeviceType(deviceType):
-        #         errorList.append(f"Not a valid device type: {deviceType}")
-        # else:
-        #     errorList.append("Device type is a required property of Device entities")
-        # if errorList:
-        #     errorsDict["deviceType"] = errorList
+        # device type -- does not need much validation because it is populated from the database
+        deviceType = attributes.getProperty("deviceType")
+        errorList = []
+        if deviceType:
+            if len(deviceType) > 45:
+                errorList.append("Device type exceeds 45 characters")
+            # if not self.database.isValidDeviceType(deviceType):
+            #     errorList.append(f"Not a valid device type: {deviceType}")
+        else:
+            errorList.append("Device type is a required property of Device entities")
+        if errorList:
+            errorsDict["deviceType"] = errorList
 
         # manufacturer
         manufacturer = attributes.getProperty("manufacturer")
@@ -147,46 +171,101 @@ class AttributeValidator():
             if errorList:
                 errorsDict["version"] = errorList
 
-        # serial number -- should be removed: we don't care about the device's already-existing serial number, do we?
+        # serial number -- should we remove?
+        serialNumber = attributes.getProperty("serialNumber")
+        if serialNumber:
+            errorList = []
+            if len(serialNumber) > 32:
+                errorList.append("Serial number exceeds 32 characters")
+            if errorList:
+                errorsDict["serialNumber"] = errorList
+        
+        # IPv4 address
+        ipv4 = attributes.getProperty("ipv4")
+        if ipv4:
+            errorList = []
+            ipv4Pattern = re.compile(
+                r'\b(?:(?:2[0-5]{2}|1\d{2}|[1-9]?\d)\.){3}(?:2[0-5]{2}|1\d{2}|[1-9]?\d)\b'
+            )
+            if not ipv4Pattern.fullmatch(ipv4):
+                errorList.append("Not a valid IPv4 address")
+            if errorList:
+                errorsDict["ipv4"] = errorList
+
+        # IPv6 address
+        ipv6 = attributes.getProperty("ipv6")
+        if ipv6:
+            errorList = []
+            ipv6Pattern = re.compile(
+                r'('
+                r'([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|'  # 1:2:3:4:5:6:7:8
+                r'([0-9a-fA-F]{1,4}:){1,7}:|'  # 1:: up to 7::
+                r'([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|'  # 1::8, 1:2:3:4:5:6::8
+                r'([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|'  # 1::7:8, 1:2:3:4:5::7:8
+                r'([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|'  # 1::6:7:8, 1:2:3:4::6:7:8
+                r'([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|'  # 1::5:6:7:8, 1:2:3::5:6:7:8
+                r'([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|'  # 1::4:5:6:7:8, 1:2::4:5:6:7:8
+                r'[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|'  # 1::3:4:5:6:7:8, 1::2:3:4:5:6:7:8
+                r':((:[0-9a-fA-F]{1,4}){1,7}|:)|'  # ::2:3:4:5:6:7:8, ::
+                r'fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|'  # fe80::7:8%eth0, fe80::7:8%1 (link-local IPv6 addresses with zone index)
+                r'::(ffff(:0{1,4}){0,1}:){0,1}'
+                r'((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}'
+                r'(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|'  # ::255.255.255.255, ::ffff:255.255.255.255, ::ffff:0:255.255.255.255
+                r'([0-9a-fA-F]{1,4}:){1,4}:'
+                r'((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}'
+                r'(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])'  # 2001:db8:3:4::192.0.2.33, 64:ff9b::192.0.2.33
+                r')'
+            )
+            if not ipv6Pattern.fullmatch(ipv6):
+                errorList.append("Not a valid IPv6 address")
+            if errorList:
+                errorsDict["ipv6"] = errorList
+
+        # MAC address
+        mac = attributes.getProperty("mac")
+        if mac:
+            errorList = []
+            macPattern = re.compile(
+                r'\b([0-9A-Fa-f]{2}([-:])(?:[0-9A-Fa-f]{2}\2){4}[0-9A-Fa-f]{2})\b|\b([0-9A-Fa-f]{4}\.[0-9A-Fa-f]{4}\.[0-9A-Fa-f]{4})\b'
+            )
+            if not macPattern.fullmatch(mac):
+                errorList.append("Not a valid MAC address")
+            if errorList:
+                errorsDict["mac"] = errorList
+
         return errorsDict
     
 
     @staticmethod
     def validateIO_Cable(attributes: InventoryItemAttributes) -> dict[str, list]:
-
-        def isFloat(var: str) -> bool:
-            try:
-                float(var)
-                return True
-            except ValueError:
-                return False
-        
         errorsDict = {}
 
         ### REQUIRED ###
-        # cable length in feet
-        cableLength = attributes.getProperty("cableLength")
+        # cable length in inches
+        cableLength: str = attributes.getProperty("cableLength")
         errorList = []
         if cableLength:
-            if not isFloat(cableLength):
-                errorList.append("Cable length must be an integer or floating point number")
-            if len(cableLength) > 5:
-                errorList.append("Cable length exceeds 5 characters (example max: 99.25 or 100.5 feet)")
+            if not cableLength.isdecimal():
+                errorList.append("Cable length must be an integer (only decimal numbers)")
+            if len(cableLength) > 3:
+                errorList.append("Cable length exceeds 3 digits (example max: 999 inches)")
         else:
             errorList.append("Cable length is a required property of IO_Cable entities")
         if errorList:
             errorsDict["cableLength"] = errorList
 
         # cable type (should be performed dynamically by the database)
-        # cableType = attributes.getProperty("cableType")
-        # errorList = []
-        # if cableType:
-        #     if not self.database.isValidIO_CableType(cableType):
-        #         errorList.append(f"Not a valid cable type: {cableType}")
-        # else:
-        #     raise ValidationError("Cable type is a required property of IO_Cable entities")
-        # if errorList:
-        #     errorsDict["cableType"] = errorList
+        cableType = attributes.getProperty("cableType")
+        errorList = []
+        if cableType:
+            # if not self.database.isValidIO_CableType(cableType):
+            #     errorList.append(f"Not a valid cable type: {cableType}")
+            if len(cableType) > 45:
+                errorList.append("Cable type exceeds 45 characters")
+        else:
+            errorList.append("Cable type is a required property of IO_Cable entities")
+        if errorList:
+            errorsDict["cableType"] = errorList
 
         ### OPTIONAL ###
         # cable version
@@ -197,6 +276,8 @@ class AttributeValidator():
                 errorList.append("Cable version exceeds 32 characters")
             if errorList:
                 errorsDict["cableVersion"] = errorList
+
+        return errorsDict
     
 
     @staticmethod
@@ -205,15 +286,17 @@ class AttributeValidator():
         
         ### REQUIRED ###
         # equipment type
-        # equipmentType = attributes.getProperty("equipmentType")
-        # errorList = []
-        # if equipmentType:
-        #     if not self.database.isValidEquipmentType(equipmentType):
-        #         errorList.append(f"Not a valid equipment type: {equipmentType}")
-        # else:
-        #     raise ValidationError("Equipment type is a required property of Equipment entities")
-        # if errorList:
-        #     errorsDict["equipmentType"] = errorList
+        equipmentType = attributes.getProperty("equipmentType")
+        errorList = []
+        if equipmentType:
+            if len(equipmentType) > 45:
+                errorList.append("Equipment type exceeds 45 characters")
+            # if not self.database.isValidEquipmentType(equipmentType):
+            #     errorList.append(f"Not a valid equipment type: {equipmentType}")
+        else:
+            errorList.append("Equipment type is a required property of Equipment entities")
+        if errorList:
+            errorsDict["equipmentType"] = errorList
 
         ### OPTIONAL ###
         # description
@@ -227,12 +310,10 @@ class AttributeValidator():
 
         # manufacturer
         manufacturer = attributes.getProperty("manufacturer")
-        errorList = []
         if manufacturer:
+            errorList = []
             if len(manufacturer) > 45:
                 errorList.append("Manufacturer exceeds 45 characters")
-        else:
-            errorList.append("Manufacturer is a required property of Device entities")
         if errorList:
             errorsDict["manufacturer"] = errorList
 
@@ -241,7 +322,7 @@ class AttributeValidator():
 
     # @staticmethod
     # def validate(attributes: InventoryItemAttributes) -> dict[str, list]:
-    #     """ Validate attributes based on their key names; the disadvantage is that their cannot be duplicate key names (attribute names). """
+    #     """ Validate attributes based on their key names; the disadvantage is that their cannot be duplicate key names (attribute names; e.g., version). """
 
     #     for key, value in attributes.getProperties().items():
     #         ...

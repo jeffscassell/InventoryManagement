@@ -23,16 +23,154 @@ class AttributeValidatorTestCase(unittest.TestCase):
             "pageCount": "211"
         }
         bookAttributes = InventoryItemAttributes(bookProperties)
-        validationErrors = AttributeValidator.validateBook(bookAttributes)
-        assert(len(validationErrors) == 0)
+        errorsDict = AttributeValidator.validateBook(bookAttributes)
+        assert(len(errorsDict) == 0)
 
+        # required book properties
         bookAttributes.setProperty("title", "")
         assert(len(AttributeValidator.validateBook(bookAttributes)) == 1)
+        bookAttributes.setProperty("title", "Linux Basics for Hackers")
+        assert(len(AttributeValidator.validateBook(bookAttributes)) == 0)
+
+        bookAttributes.setProperty("author", "")
+        assert(len(AttributeValidator.validateBook(bookAttributes)) == 1)
+        bookAttributes.setProperty("author", "OccupyTheWeb")
+        assert(len(AttributeValidator.validateBook(bookAttributes)) == 0)
+
+        bookAttributes.setProperty("isbn", "123456789")  # 9 digits
+        assert(len(AttributeValidator.validateBook(bookAttributes)) == 1)
+        bookAttributes.setProperty("isbn", "12345678901234")  # 14 digits
+        assert(len(AttributeValidator.validateBook(bookAttributes)) == 1)
+        bookAttributes.setProperty("isbn", "1234567890")  # 10 digits
+        assert(len(AttributeValidator.validateBook(bookAttributes)) == 0)
+        bookAttributes.setProperty("isbn", "9751593278557")  # 13 digits but invalid
+        assert(len(AttributeValidator.validateBook(bookAttributes)) == 1)
+        bookAttributes.setProperty("isbn", "9781593278557")  # 13 digits and valid
+        assert(len(AttributeValidator.validateBook(bookAttributes)) == 0)
+        bookAttributes.setProperty("isbn", "978 1 59 327855 7")  # 13 digits with spaces
+        assert(len(AttributeValidator.validateBook(bookAttributes)) == 0)
+        bookAttributes.setProperty("isbn", "978-1-59-327855-7")  # 13 digits with dashes
+        assert(len(AttributeValidator.validateBook(bookAttributes)) == 0)
+
+        # optional book properties
+        bookAttributes.setProperty("edition", "")
+        assert(len(AttributeValidator.validateBook(bookAttributes)) == 0)
+
+        bookAttributes.setProperty("publishYear", "")
+        assert(len(AttributeValidator.validateBook(bookAttributes)) == 0)
+
+        bookAttributes.setProperty("pageCount", "")
+        assert(len(AttributeValidator.validateBook(bookAttributes)) == 0)
+
+        # random non-book property
+        # TODO should this raise an error?
+        bookAttributes.setProperty("unknown", "something extra")
+        assert(len(AttributeValidator.validateBook(bookAttributes)) == 0)
+
 
     def testValidateDevice(self):
         deviceProperties = {
-            ""
+            "deviceType": "Camera",
+            "manufacturer": "YI",
+            "model": "1080p Home Camera",
+            "modelYear": "1999",
+            "version": "v1.2",
+            "serialNumber": "0045-1911-01",
+            "ipv4": "192.168.0.1",
+            "ipv6": "fe80::1",
+            "mac": "00-1a-2b-3c-4d-5e"
         }
+        deviceAttributes = InventoryItemAttributes(deviceProperties)
+        errorsDict = AttributeValidator.validateDevice(deviceAttributes)
+        assert(len(errorsDict) == 0)
+
+        # required
+        deviceAttributes.setProperty("deviceType", "")
+        assert(len(AttributeValidator.validateDevice(deviceAttributes)) == 1)
+        deviceAttributes.setProperty("deviceType", "anything")
+        assert(len(AttributeValidator.validateDevice(deviceAttributes)) == 0)
+
+        deviceAttributes.setProperty("manufacturer", "")
+        assert(len(AttributeValidator.validateDevice(deviceAttributes)) == 1)
+        deviceAttributes.setProperty("manufacturer", "anything")
+        assert(len(AttributeValidator.validateDevice(deviceAttributes)) == 0)
+
+        # optional
+        deviceAttributes.setProperty("model", "")
+        assert(len(AttributeValidator.validateDevice(deviceAttributes)) == 0)
+
+        deviceAttributes.setProperty("modelYear", "")
+        assert(len(AttributeValidator.validateDevice(deviceAttributes)) == 0)
+
+        deviceAttributes.setProperty("version", "")
+        assert(len(AttributeValidator.validateDevice(deviceAttributes)) == 0)
+
+        deviceAttributes.setProperty("serialNumber", "")
+        assert(len(AttributeValidator.validateDevice(deviceAttributes)) == 0)
+
+        deviceAttributes.setProperty("ipv4", "192.")
+        assert(len(AttributeValidator.validateDevice(deviceAttributes)) == 1)
+        deviceAttributes.setProperty("ipv4", "")
+        assert(len(AttributeValidator.validateDevice(deviceAttributes)) == 0)
+        
+        deviceAttributes.setProperty("ipv6", "5554:001a::5001")
+        assert(len(AttributeValidator.validateDevice(deviceAttributes)) == 0)
+        deviceAttributes.setProperty("ipv6", "")
+        assert(len(AttributeValidator.validateDevice(deviceAttributes)) == 0)
+
+        deviceAttributes.setProperty("mac", "00-00-00-00-00")  # 5 octets, not 6
+        assert(len(AttributeValidator.validateDevice(deviceAttributes)) == 1)
+        deviceAttributes.setProperty("mac", "")
+        assert(len(AttributeValidator.validateDevice(deviceAttributes)) == 0)
+
+
+    def testValidateIO_Cable(self):
+        IO_CableProperties = {
+            "cableLength": "96",
+            "cableType": "ethernet",
+            "cableVersion": "cat6"
+        }
+        cableAttributes = InventoryItemAttributes(IO_CableProperties)
+        errorsDict = AttributeValidator.validateIO_Cable(cableAttributes)
+        assert(len(errorsDict) == 0)
+
+        # required
+        cableAttributes.setProperty("cableLength", "")
+        assert(len(AttributeValidator.validateIO_Cable(cableAttributes)) == 1)
+        cableAttributes.setProperty("cableLength", "12")
+        assert(len(AttributeValidator.validateIO_Cable(cableAttributes)) == 0)
+
+        cableAttributes.setProperty("cableType", "")
+        assert(len(AttributeValidator.validateIO_Cable(cableAttributes)) == 1)
+        cableAttributes.setProperty("cableType", "power")
+        assert(len(AttributeValidator.validateIO_Cable(cableAttributes)) == 0)
+        
+        # optional
+        cableAttributes.setProperty("cableVersion", "")
+        assert(len(AttributeValidator.validateIO_Cable(cableAttributes)) == 0)
+
+
+    def testValidateEquipment(self):
+        equipmentProperties = {
+            "equipmentType": "IoT CTF",
+            "description": "For use in the IoT lab's CTF event",
+            "manufacturer": "Winnie the Pooh"
+        }
+        equipmentAttributes = InventoryItemAttributes(equipmentProperties)
+        errorsDict = AttributeValidator.validateEquipment(equipmentAttributes)
+        assert(len(errorsDict) == 0)
+
+        equipmentAttributes.setProperty("equipmentType", "")
+        assert(len(AttributeValidator.validateEquipment(equipmentAttributes)) == 1)
+        equipmentAttributes.setProperty("equipmentType", "IoT CTF Kit")
+        assert(len(AttributeValidator.validateEquipment(equipmentAttributes)) == 0)
+
+        equipmentAttributes.setProperty("description", "")
+        assert(len(AttributeValidator.validateEquipment(equipmentAttributes)) == 0)
+
+        equipmentAttributes.setProperty("manufacturer", "")
+        assert(len(AttributeValidator.validateEquipment(equipmentAttributes)) == 0)
+
 
 # class DatabaseItemsTestCase(unittest.TestCase):
 

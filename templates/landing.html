@@ -74,7 +74,7 @@
                     <th>Date Checked Out</th>
                     <th>Days Left</th>
                 </tr>
-            {% for record in listOfAlmostOverdueRecords|length > 0 %}
+            {% for record in listOfAlmostOverdueRecords %}
                 <tr>
                     <td>{{ record.inventoryDisplayName }}</td>
                     <td>{{ record.inventoryTable }}</td>

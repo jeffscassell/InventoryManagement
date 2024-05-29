@@ -144,18 +144,34 @@ class MySqlDatabase(Database):
         pass
 
 
-    def __createInventoryEntry(self, databaseItem: DatabaseItem) -> str:
-        inventorySerial = databaseItem.sqlInterface.inventorySerial
+    def __createInventoryItemEntry(self, databaseItem: DatabaseItem) -> str: 
+        inventorySerial = self.__getNewInventorySerial()
+        self.__createInventoryItem_InventoryEntry(
+            inventorySerial, 
+            databaseItem.sqlInterface.inventoryTypeTableName,
+            databaseItem.sqlInterface.inventoryDisplayName, 
+            databaseItem.sqlInterface.isBroken
+            )
+        self.__createInventoryItem_Values(
+            databaseItem.sqlInterface.columnValuesList, 
+            inventorySerial 
+            )
+        
+
+    def __createInventoryItem_InventoryEntry(self, inventorySerial: str, inventoryTypeTableName: str, inventoryDisplayName: str, inventoryIsBroken: bool) -> str:
         inventoryTypeId = self.__readInventoryTypeIdByTableName(inventoryTypeTableName)
         sql = f"INSERT INTO inventory (inventory_serial, inventory_displayName, inventory_isBroken, inventory_type_id) VALUES ( %s, %s, %s, %s ))"
         data = [inventorySerial, inventoryDisplayName, inventoryIsBroken, inventoryTypeId]
         self.__sendQuery(sql,data)
-        if self.__rowsAffected < 1:
-            inventorySerial = None
+        # if self.__rowsAffected < 1:
+        #     inventorySerial = None
         return inventorySerial
 
+    def __createInventoryItem_Values(self, columnValues: list, subTableValues: dict, inventorySerial: str):
 
-    def __createSubTableEntries(subTableValues: dict): pass
+        sql = f""
+        
+    
 
 
     ### READ Inventory Items ###

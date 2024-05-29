@@ -40,10 +40,33 @@ unallowedCharacters = ["/", ";"]
 
 @app.route("/")
 def main():
-    if "user" not in session:
-        return render_template("login.html")
-    else:
-        return redirect("/dashboard")
+    return render_template("add_inventory.html")
+
+    # DISABLED WHILE DEVELOPING CRITICAL PATH
+    # if "user" not in session:
+    #     return render_template("login.html")
+    # else:
+    #     return redirect("/dashboard")
+
+
+@app.route("/add/book", methods=["GET", "POST"])
+def addBook():
+    ...
+
+
+@app.route("/add/device", methods=["GET", "POST"])
+def addDevice():
+    ...
+
+
+@app.route("/add/io_cable", methods=["GET", "POST"])
+def addIO_Cable():
+    ...
+
+
+@app.route("/add/equipment", methods=["GET", "POST"])
+def addEquipment():
+    ...
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -85,11 +108,11 @@ def dashboard():
     user: User = session["user"]
         
     if databaseIsConnected():
-        session["listOfUserRecords"] = recordDao.readCurrentRecordsOfUser(user)
+        session["listOfUserRecords"] = database.readCurrentRecordsOfUser(user)
 
         if user.isAdmin:
-            session["listOfOverdueRecords"] = recordDao.readAllOverdue()
-            session["listOfAlmostOverdueRecords"] = recordDao.readOverdueInNumDays(5)
+            session["listOfOverdueRecords"] = database.readAllOverdue()
+            session["listOfAlmostOverdueRecords"] = database.readOverdueInNumDays(5)
     else:
         if "listOfUserRecords" not in session:
             session["listOfUserRecords"] = []

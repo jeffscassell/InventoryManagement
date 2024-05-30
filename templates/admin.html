@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>IoT Cybersecurity and Forensics Lab - Admin</title>
+        
+    </head>
+    <body>
+        <div>
+        <nav>
+            <ul>
+                <li><a href="">Home</a></li>
+                <li><a href="">Inventory</a></li>
+                <li class="active"><a href="">Admin</a></li>
+                <li><a href="">History</a></li>
+                <li><a href="">Logout</a></li>
+            </ul>
+        </nav>
+        </div>
+        <div class="d-flex flex-column flex-shrink-0 p-3 bg-light" style=""width: 280px>
+            <span class="fs-4">Admin Tools</span>
+            <hr>
+            <ul class="nav nav-pills flex-column mb-auto">
+                {% set sideNavDict= {
+                    'addInventory': 
+                    '<li class="nav-item">Add Inventory</li>
+                    <li>Check-in Inventory</li>
+                    <li>Edit Inventory</li>
+                    <li>Delete Inventory</li>
+                    <li>Retire Inventory</li>
+                    <li>Manage Users</li>',
+                    'checkInInventory': 
+                    '<li>Add Inventory</li>
+                    <li class="nav-item">Check-in Inventory</li>
+                    <li>Edit Inventory</li>
+                    <li>Delete Inventory</li>
+                    <li>Retire Inventory</li>
+                    <li>Manage Users</li>',
+                    'editInventory': 
+                    '<li>Add Inventory</li>
+                    <li>Check-in Inventory</li>
+                    <li class="nav-item">Edit Inventory</li>
+                    <li>Delete Inventory</li>
+                    <li>Retire Inventory</li>
+                    <li>Manage Users</li>',
+                    'deleteInventory': 
+                    '<li>Add Inventory</li>
+                    <li>Check-in Inventory</li>
+                    <li>Edit Inventory</li>
+                    <li class="nav-item">Delete Inventory</li>
+                    <li>Retire Inventory</li>
+                    <li>Manage Users</li>',
+                    'retireInventory': 
+                    '<li>Add Inventory</li>
+                    <li>Check-in Inventory</li>
+                    <li>Edit Inventory</li>
+                    <li>Delete Inventory</li>
+                    <li class="nav-item">Retire Inventory</li>
+                    <li>Manage Users</li>',
+                    'manageInventory': 
+                    '<li>Add Inventory</li>
+                    <li>Check-in Inventory</li>
+                    <li>Edit Inventory</li>
+                    <li>Delete Inventory</li>
+                    <li>Retire Inventory</li>
+                    <li class="nav-item">Manage Users</li>'
+                }%}
+                {{ sideNavDict.get(adminSubPage, 
+                '<li>Add Inventory</li>
+                <li class="nav-item">Check-in Inventory</li>
+                <li>Edit Inventory</li>
+                <li>Delete Inventory</li>
+                <li>Retire Inventory</li>
+                <li>Manage Users</li>'
+                )|safe }}
+            </ul>
+        </div>
+        
+    </body>
+</html>

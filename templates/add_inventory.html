@@ -182,19 +182,26 @@
                 {% endfor %}
             </select>
             
-            {% set dataTypeInputsDict= {
-                'string':'',
-                'type':'',
-                '':'',
+            {% set formTypeInputsDict= {
+                'inputField':'<input name="{{inventoryAttribute.name}}" type="text" class="form-control" id="{{inventoryAttribute.id}}"',
+                'dropdown':'',
+                'textfield':'<text>{{ }}</text>',
+                'date':''
                 '':''
             }%}
             <form>
+            <div class="form-group">
             {% for inventoryAttribute in inventoryAttributes %}
-            {{ dataTypeInputsDict.get(inventoryAttribute.type, 
+                <div>
+                <span>{{inventoryAttribute.name}}</span>
+                {{ dataTypeInputsDict.get(inventoryAttribute.type, 
                 ''
                 )|safe }}
+                </div>
             {% endfor %}
+                
             </form>
+            </div>
         </div>
         </div>
         </div>

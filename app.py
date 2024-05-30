@@ -41,7 +41,8 @@ unallowedCharacters = ["/", ";"]
 
 @app.route("/")
 def main():
-    inventoryTypes = [{'value':"Equipment"},{'value': "Book"},{'value': "I/O Cable"},{'value': "Device"}]
+    inventoryTypes = MockDatabase.getInventoryTypes()
+    inventoryAttributes = MockDatabase.getInventoryAttributesByInventoryType(request.form.get("selectedInventoryType"))
     return render_template("add_inventory.html", inventoryTypes=inventoryTypes)
 
     # DISABLED WHILE DEVELOPING CRITICAL PATH

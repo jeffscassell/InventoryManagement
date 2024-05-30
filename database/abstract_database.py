@@ -1,5 +1,8 @@
 from abc import ABC, abstractmethod
+
 from .user import User
+from .inventory_item import InventoryItem
+
 
 class Database(ABC):
     """ Generic Database abstract base class. """
@@ -27,6 +30,12 @@ class Database(ABC):
 
     @abstractmethod
     def getNewInventorySerial() -> str: ...
+    @abstractmethod
+    def readInventoryTypes() -> list[str]: ...
+    @abstractmethod
+    def readInventoryTypeAttributes(inventoryType: str) -> dict[str, list]: ...
+    @abstractmethod
+    def readInventoryItem(inventorySerial: str) -> InventoryItem: ...
 
     # @abstractmethod
     # def create() -> int: ...

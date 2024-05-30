@@ -3,6 +3,7 @@ from flask_session import Session
 import datetime
 
 #from database.database_mysql import MySqlDatabase
+from database.attribute_validator import AttributeValidator
 from database.database_mock import MockDatabase
 from database.user import User
 from database.record import Record
@@ -39,9 +40,9 @@ database = MockDatabase()
 unallowedCharacters = ["/", ";"]
 
 
-@app.route("/")
+@app.route("/", methods=["GET", "POST"])
 def main():
-    inventoryTypes = [{'value':"Equipment"},{'value': "Book"},{'value': "I/O Cable"},{'value': "Device"}]
+    inventoryTypes = database.readInventoryTypes()
     return render_template("add_inventory.html", inventoryTypes=inventoryTypes)
 
     # DISABLED WHILE DEVELOPING CRITICAL PATH
@@ -51,8 +52,28 @@ def main():
     #     return redirect("/dashboard")
 
 
+@app.route("/get/inventory_type_attributes/<inventoryType>", methods=["GET", "POST"])
+def getInventoryTypeAttributes(inventoryType):
+    if request.method == "POST":
+        # get inventory type attributes
+        inventoryTypeAttributes = database.readInventoryTypeAttributes(request.form.get("inventoryType"))
+
+        # render the page
+        ...
+
+
 @app.route("/add/book", methods=["GET", "POST"])
 def addBook():
+    # convert JSON to InventoryItemAttributes
+
+    # validate
+
+    # if validation errors, return to page and populate page's fields, report errors
+
+    # if no errors, create inventory item in database
+
+    # return to same page, empty the fields, report success
+
     ...
 
 

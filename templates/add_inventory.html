@@ -30,175 +30,192 @@
             
         </nav>
         <div class="container-fluid">
-        <div class="row">
-        <div class="col-md-3 sidebar">
-            <div class="d-flex flex-column flex-shrink-0 p-3 bg-light" style="width: 280px">
-            <span class="fs-4">Admin Tools</span>
-            <hr>
-            <ul class="nav nav-pills flex-column mb-auto">
-                {% set sideNavDict= {
-                    'addInventory': 
-                    '<li>
-                        <a href="#" class="nav-link active"><span class="nav-item">Add Inventory</span></a>
-                    </li>
-                    <li>
-                        <a href="#" class="nav-link"><span class="nav-item">Check-in Inventory</span></a>
-                    </li>
-                    <li>
-                        <a href="#" class="nav-link"><span class="nav-item">Edit Inventory</span></a>
-                    </li>
-                    <li>
-                        <a href="#" class="nav-link"><span class="nav-item">Delete Inventory</span></a>
-                    </li>
-                    <li>
-                        <a href="#" class="nav-link"><span class="nav-item">Retire Inventory</span></a>
-                    </li>
-                    <li>
-                        <a href="#" class="nav-link"><span class="nav-item">Manage Users</span></a>
-                    </li>',
-                    'checkInInventory': 
-                    '<li>
-                        <a href="#" class="nav-link"><span class="nav-item">Add Inventory</span></a>
-                    </li>
-                    <li>
-                        <a href="#" class="nav-link active"><span class="nav-item">Check-in Inventory</span></a>
-                    </li>
-                    <li>
-                        <a href="#" class="nav-link"><span class="nav-item">Edit Inventory</span></a>
-                    </li>
-                    <li>
-                        <a href="#" class="nav-link"><span class="nav-item">Delete Inventory</span></a>
-                    </li>
-                    <li>
-                        <a href="#" class="nav-link"><span class="nav-item">Retire Inventory</span></a>
-                    </li>
-                    <li>
-                        <a href="#" class="nav-link"><span class="nav-item">Manage Users</span></a>
-                    </li>',
-                    'editInventory': 
-                    '<li>
-                        <a href="#" class="nav-link"><span class="nav-item">Add Inventory</span></a>
-                    </li>
-                    <li>
-                        <a href="#" class="nav-link"><span class="nav-item">Check-in Inventory</span></a>
-                    </li>
-                    <li>
-                        <a href="#" class="nav-link active"><span class="nav-item">Edit Inventory</span></a>
-                    </li>
-                    <li>
-                        <a href="#" class="nav-link"><span class="nav-item">Delete Inventory</span></a>
-                    </li>
-                    <li>
-                        <a href="#" class="nav-link"><span class="nav-item">Retire Inventory</span></a>
-                    </li>
-                    <li>
-                        <a href="#" class="nav-link"><span class="nav-item">Manage Users</span></a>
-                    </li>',
-                    'deleteInventory': 
-                    '<li>
-                        <a href="#" class="nav-link"><span class="nav-item">Add Inventory</span></a>
-                    </li>
-                    <li>
-                        <a href="#" class="nav-link"><span class="nav-item">Check-in Inventory</span></a>
-                    </li>
-                    <li>
-                        <a href="#" class="nav-link"><span class="nav-item">Edit Inventory</span></a>
-                    </li>
-                    <li>
-                        <a href="#" class="nav-link active"><span class="nav-item">Delete Inventory</span></a>
-                    </li>
-                    <li>
-                        <a href="#" class="nav-link"><span class="nav-item">Retire Inventory</span></a>
-                    </li>
-                    <li>
-                        <a href="#" class="nav-link"><span class="nav-item">Manage Users</span></a>
-                    </li>',
-                    'retireInventory': 
-                    '<li>
-                        <a href="#" class="nav-link"><span class="nav-item">Add Inventory</span></a>
-                    </li>
-                    <li>
-                        <a href="#" class="nav-link"><span class="nav-item">Check-in Inventory</span></a>
-                    </li>
-                    <li>
-                        <a href="#" class="nav-link"><span class="nav-item">Edit Inventory</span></a>
-                    </li>
-                    <li>
-                        <a href="#" class="nav-link"><span class="nav-item">Delete Inventory</span></a>
-                    </li>
-                    <li>
-                        <a href="#" class="nav-link active"><span class="nav-item">Retire Inventory</span></a>
-                    </li>
-                    <li>
-                        <a href="#" class="nav-link"><span class="nav-item">Manage Users</span></a>
-                    </li>',
-                    'manageInventory': 
-                    '<li>
-                        <a href="#" class="nav-link"><span class="nav-item">Add Inventory</span></a>
-                    </li>
-                    <li>
-                        <a href="#" class="nav-link"><span class="nav-item">Check-in Inventory</span></a>
-                    </li>
-                    <li>
-                        <a href="#" class="nav-link"><span class="nav-item">Edit Inventory</span></a>
-                    </li>
-                    <li>
-                        <a href="#" class="nav-link"><span class="nav-item">Delete Inventory</span></a>
-                    </li>
-                    <li>
-                        <a href="#" class="nav-link"><span class="nav-item">Retire Inventory</span></a>
-                    </li>
-                    <li>
-                        <a href="#" class="nav-link active"><span class="nav-item">Manage Users</span></a>
-                    </li>'
-                }%}
-                {{ sideNavDict.get(adminSubPage, 
-                '<li>
-                    <a href="#" class="nav-link active"><span class="nav-item">Add Inventory</span></a>
-                </li>
-                <li>
-                    <a href="#" class="nav-link"><span>Check-in Inventory</span></a>
-                </li>
-                <li>
-                    <a href="#" class="nav-link"><span>Edit Inventory</span></a>
-                </li>
-                <li>
-                    <a href="#" class="nav-link"><span>Delete Inventory</span></a>
-                </li>
-                <li>
-                    <a href="#" class="nav-link"><span>Retire Inventory</span></a>
-                </li>
-                <li>
-                    <a href="#" class="nav-link"><span>Manage Users</span></a>
-                </li>'
-                )|safe }}
-            </ul>
+            <div class="row">
+                <div class="col-md-3 sidebar">
+                    <div class="d-flex flex-column flex-shrink-0 p-3 bg-light" style="width: 280px">
+                        <span class="fs-4">Admin Tools</span>
+                        <hr>
+                        <ul class="nav nav-pills flex-column mb-auto">
+                            {% set sideNavDict= {
+                                'addInventory': 
+                                '<li>
+                                    <a href="#" class="nav-link active"><span class="nav-item">Add Inventory</span></a>
+                                </li>
+                                <li>
+                                    <a href="#" class="nav-link"><span class="nav-item">Check-in Inventory</span></a>
+                                </li>
+                                <li>
+                                    <a href="#" class="nav-link"><span class="nav-item">Edit Inventory</span></a>
+                                </li>
+                                <li>
+                                    <a href="#" class="nav-link"><span class="nav-item">Delete Inventory</span></a>
+                                </li>
+                                <li>
+                                    <a href="#" class="nav-link"><span class="nav-item">Retire Inventory</span></a>
+                                </li>
+                                <li>
+                                    <a href="#" class="nav-link"><span class="nav-item">Manage Users</span></a>
+                                </li>',
+                                'checkInInventory': 
+                                '<li>
+                                    <a href="#" class="nav-link"><span class="nav-item">Add Inventory</span></a>
+                                </li>
+                                <li>
+                                    <a href="#" class="nav-link active"><span class="nav-item">Check-in Inventory</span></a>
+                                </li>
+                                <li>
+                                    <a href="#" class="nav-link"><span class="nav-item">Edit Inventory</span></a>
+                                </li>
+                                <li>
+                                    <a href="#" class="nav-link"><span class="nav-item">Delete Inventory</span></a>
+                                </li>
+                                <li>
+                                    <a href="#" class="nav-link"><span class="nav-item">Retire Inventory</span></a>
+                                </li>
+                                <li>
+                                    <a href="#" class="nav-link"><span class="nav-item">Manage Users</span></a>
+                                </li>',
+                                'editInventory': 
+                                '<li>
+                                    <a href="#" class="nav-link"><span class="nav-item">Add Inventory</span></a>
+                                </li>
+                                <li>
+                                    <a href="#" class="nav-link"><span class="nav-item">Check-in Inventory</span></a>
+                                </li>
+                                <li>
+                                    <a href="#" class="nav-link active"><span class="nav-item">Edit Inventory</span></a>
+                                </li>
+                                <li>
+                                    <a href="#" class="nav-link"><span class="nav-item">Delete Inventory</span></a>
+                                </li>
+                                <li>
+                                    <a href="#" class="nav-link"><span class="nav-item">Retire Inventory</span></a>
+                                </li>
+                                <li>
+                                    <a href="#" class="nav-link"><span class="nav-item">Manage Users</span></a>
+                                </li>',
+                                'deleteInventory': 
+                                '<li>
+                                    <a href="#" class="nav-link"><span class="nav-item">Add Inventory</span></a>
+                                </li>
+                                <li>
+                                    <a href="#" class="nav-link"><span class="nav-item">Check-in Inventory</span></a>
+                                </li>
+                                <li>
+                                    <a href="#" class="nav-link"><span class="nav-item">Edit Inventory</span></a>
+                                </li>
+                                <li>
+                                    <a href="#" class="nav-link active"><span class="nav-item">Delete Inventory</span></a>
+                                </li>
+                                <li>
+                                    <a href="#" class="nav-link"><span class="nav-item">Retire Inventory</span></a>
+                                </li>
+                                <li>
+                                    <a href="#" class="nav-link"><span class="nav-item">Manage Users</span></a>
+                                </li>',
+                                'retireInventory': 
+                                '<li>
+                                    <a href="#" class="nav-link"><span class="nav-item">Add Inventory</span></a>
+                                </li>
+                                <li>
+                                    <a href="#" class="nav-link"><span class="nav-item">Check-in Inventory</span></a>
+                                </li>
+                                <li>
+                                    <a href="#" class="nav-link"><span class="nav-item">Edit Inventory</span></a>
+                                </li>
+                                <li>
+                                    <a href="#" class="nav-link"><span class="nav-item">Delete Inventory</span></a>
+                                </li>
+                                <li>
+                                    <a href="#" class="nav-link active"><span class="nav-item">Retire Inventory</span></a>
+                                </li>
+                                <li>
+                                    <a href="#" class="nav-link"><span class="nav-item">Manage Users</span></a>
+                                </li>',
+                                'manageInventory': 
+                                '<li>
+                                    <a href="#" class="nav-link"><span class="nav-item">Add Inventory</span></a>
+                                </li>
+                                <li>
+                                    <a href="#" class="nav-link"><span class="nav-item">Check-in Inventory</span></a>
+                                </li>
+                                <li>
+                                    <a href="#" class="nav-link"><span class="nav-item">Edit Inventory</span></a>
+                                </li>
+                                <li>
+                                    <a href="#" class="nav-link"><span class="nav-item">Delete Inventory</span></a>
+                                </li>
+                                <li>
+                                    <a href="#" class="nav-link"><span class="nav-item">Retire Inventory</span></a>
+                                </li>
+                                <li>
+                                    <a href="#" class="nav-link active"><span class="nav-item">Manage Users</span></a>
+                                </li>'
+                            }%}
+                            {{ sideNavDict.get(adminSubPage, 
+                            '<li>
+                                <a href="#" class="nav-link active"><span class="nav-item">Add Inventory</span></a>
+                            </li>
+                            <li>
+                                <a href="#" class="nav-link"><span>Check-in Inventory</span></a>
+                            </li>
+                            <li>
+                                <a href="#" class="nav-link"><span>Edit Inventory</span></a>
+                            </li>
+                            <li>
+                                <a href="#" class="nav-link"><span>Delete Inventory</span></a>
+                            </li>
+                            <li>
+                                <a href="#" class="nav-link"><span>Retire Inventory</span></a>
+                            </li>
+                            <li>
+                                <a href="#" class="nav-link"><span>Manage Users</span></a>
+                            </li>'
+                            )|safe }}
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-9">
+                    <form id="dropdownForm">
+                        <label for="options">Choose an inventory type:</label>
+                        <select class="form-select" id="inventoryTypeOption" onchange="submitForm()">
+                            {% for inventoryType in inventoryTypes %}
+                                <option value="{{ inventoryType }}"> {{ inventoryType }}</option>
+                            {% endfor %}
+                        </select>
+                    </form>
+            
+                    {% set dataTypeInputsDict= {
+                        'string':'',
+                        'type':'',
+                        '':'',
+                        '':''
+                    }%}
+
+                    <form>
+                    {% for inventoryAttribute in inventoryAttributes %}
+                        {{ dataTypeInputsDict.get(inventoryAttribute.type, 
+                            ''
+                            )|safe }}
+                    {% endfor %}
+                    </form>
+                </div>
             </div>
         </div>
-        <div class="col-md-9">
-            <select class="form-select">
-                {% for inventoryType in inventoryTypes %}
-                    <option value="{{ inventoryType.value }}"> {{inventoryType.value}}</option>
-                {% endfor %}
-            </select>
-            
-            {% set dataTypeInputsDict= {
-                'string':'',
-                'type':'',
-                '':'',
-                '':''
-            }%}
-            <form>
-            {% for inventoryAttribute in inventoryAttributes %}
-            {{ dataTypeInputsDict.get(inventoryAttribute.type, 
-                ''
-                )|safe }}
-            {% endfor %}
-            </form>
-        </div>
-        </div>
-        </div>
         <script src="/staticFiles/bootstrap/js/bootstrap.bundle.min.js"></script>
+        <script>
+            function submitForm(){
+                form = document.getElementById("dropdownForm")
+                formData = new FormData(form)
+                selectedOption = formData.get("options")
+
+                fetch("/inventory_attributes", {
+                    method: "POST",
+                    body: JSON.stringify({ option: selectedOption }),
+                    headers: { "Content-Type": "application/json" }
+                })
+            }
+        </script>
 
     </body>
 </html>

@@ -1,9 +1,8 @@
-from ..deprecated.abstract_database_item import DatabaseItem
-from ..deprecated.database_interface_mysql import MySqlDatabaseInterface
+
 from .user import User
 import datetime
 
-class Record(DatabaseItem):
+class Record():
     """ A single record for a single piece of equipment for a single user. """
 
     recordId: int
@@ -43,33 +42,6 @@ class Record(DatabaseItem):
         self.inventoryTable = inventoryTable
         self.userAbc = userAbc
 
-        self.updateSqlInterface()
-        super().__init__(self.sqlInterface)
-
-    def updateSqlInterface(self):
-        table = "records"
-        primaryKeyName = "recordId"
-        primaryKey = self.recordId
-        columnsList = (
-            "recordId",
-            "dateCheckedOut",
-            "dateDue",
-            "dateCheckedIn",
-            "inventorySerial",
-            "inventoryDisplayName",
-            "inventoryTable",
-            "userId"
-        )
-        valuesList = (
-            self.recordId,
-            self.dateCheckedOut,
-            self.dateDue,
-            self.dateCheckedIn,
-            self.inventorySerial,
-            self.inventoryDisplayName,
-            self.userAbc
-        )
-        self.sqlInterface = MySqlDatabaseInterface(table, primaryKeyName, primaryKey, columnsList, valuesList)
-
+    
     def setUser(user: User) -> None:
         pass

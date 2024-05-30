@@ -2,7 +2,8 @@ from flask import Flask, redirect, url_for, render_template, request, session, m
 from flask_session import Session
 import datetime
 
-from database.database_mysql import MySqlDatabase
+#from database.database_mysql import MySqlDatabase
+from database.database_mock import MockDatabase
 from database.user import User
 from database.record import Record
 from database.exceptions import DatabaseConnectionError
@@ -32,7 +33,7 @@ PERMANENT_SESSION_LIFETIME = 1800  # sessions last 30 minutes, or 1,800 seconds
 app.config.from_object(__name__)  # reads the above variables into the app's config from this file
 Session(app)  # attach the session settings to the running flask application
 
-database = MySqlDatabase()
+database = MockDatabase()
 # userDao = UserDao(database)
 # recordDao = RecordDao(database)
 unallowedCharacters = ["/", ";"]
@@ -40,7 +41,8 @@ unallowedCharacters = ["/", ";"]
 
 @app.route("/")
 def main():
-    return render_template("add_inventory.html")
+    inventoryTypes = [{'value':"Equipment"},{'value': "Book"},{'value': "I/O Cable"},{'value': "Device"}]
+    return render_template("add_inventory.html", inventoryTypes=inventoryTypes)
 
     # DISABLED WHILE DEVELOPING CRITICAL PATH
     # if "user" not in session:
@@ -162,10 +164,11 @@ def admin():
     if not user.isAdmin:
         return redirect("/")
 
+    adminSubPage = request.args.get("adminSubPage", default="checkInInventory")
     # use different buttons for showing all users, all inventory, etc.
     # records will be the only thing that an admin can't delete
 
-    response = make_response(render_template("admin.html"))
+    response = make_response(render_template("admin.html", adminSubPage=adminSubPage))
     disableCaching(response)
     return response
 

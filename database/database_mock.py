@@ -18,5 +18,8 @@ class MockDatabase(Database):
     
     def readUserAbc(userAbc: str) -> User: ...
     def readAllUsers() -> list[User]: ...
+    def readCurrentRecordsOfUserAbc(): pass
+    def readRecord(): pass
+    def readRecordsOverdueInNumDays(): pass
 
     

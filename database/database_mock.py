@@ -1,3 +1,4 @@
+from database.inventory_item import InventoryItem
 from .abstract_database import Database
 from .user import User
 from .inventory_item_attributes import InventoryItemAttributes
@@ -17,12 +18,14 @@ class MockDatabase(Database):
     def getNewInventorySerial() -> str:
         return "ICF1000"
     
-    def readInventoryTypes(self) -> list[str]:
-        return ["Book", "Device", "IO Cable", "Equipment"]
+    def readInventoryItem(inventorySerial: str) -> InventoryItem: ...
+
+    def readInventoryTypes(self) -> dict[str, str]:
+        return {"BOOK": "Book", "DEVICE": "Device", "IO_CABLE": "IO Cable", "EQUIPMENT": "Equipment"}
     
     def readInventoryTypeAttributes(inventoryType: str) -> dict[str, list]:
         match inventoryType:
-            case "book":
+            case "BOOK":
                 return {
                     "title": ["Title", 1, "inputField"],
                     "author": ["Author", 1, "inputField"],
@@ -31,11 +34,11 @@ class MockDatabase(Database):
                     "publishYear": ["Publishing Year", 0, "inputField"],
                     "pageCount": ["Page Count", 0, "inputField"]
                 }
-            case "device":
+            case "DEVICE":
                 ...
-            case "io_cable":
+            case "IO_CABLE":
                 ...
-            case "equipment":
+            case "EQUIPMENT":
                 ...
             case _:
                 ...
@@ -53,5 +56,5 @@ class MockDatabase(Database):
 class Book():
     properties: dict
 
-    def getDisplayName(self):
-        return self.properties["title"]
+    def getDisplayKey(self):
+        return "title"

@@ -176,16 +176,17 @@
                     </div>
                 </div>
                 <div class="col-md-9">
-                    <form id="dropdownForm">
+                    <form id="inventoryTypeForm">
                         <label for="options">Choose an inventory type:</label>
-                        <select class="form-select" id="inventoryTypeOption" onchange="submitForm()">
-                            {% for inventoryType in inventoryTypes %}
-                                <option value="{{ inventoryType }}"> {{ inventoryType }}</option>
+                        <select class="form-select" id="inventoryTypeSelection">
+                            <option value=""></option>
+                            {% for key, value in inventoryTypes.items() %}
+                                <option value="{{ key }}"> {{ value }}</option>
                             {% endfor %}
                         </select>
                     </form>
             
-                    {% set dataTypeInputsDict= {
+                    <!-- {% set dataTypeInputsDict= {
                         'string':'',
                         'type':'',
                         '':'',
@@ -198,23 +199,29 @@
                             ''
                             )|safe }}
                     {% endfor %}
-                    </form>
+                    </form> -->
                 </div>
             </div>
         </div>
         <script src="/staticFiles/bootstrap/js/bootstrap.bundle.min.js"></script>
         <script>
-            function submitForm(){
-                form = document.getElementById("dropdownForm")
+            function postData(){
+                form = document.getElementById("inventoryTypeForm")
                 formData = new FormData(form)
                 selectedOption = formData.get("options")
 
-                fetch("/inventory_attributes", {
+                fetch("/get/inventory_type_attributes", {
                     method: "POST",
                     body: JSON.stringify({ option: selectedOption }),
                     headers: { "Content-Type": "application/json" }
                 })
+                .then(response => response.json())
             }
+        </script>
+        <script>
+            document.getElementById("inventoryTypeSelection").addEventListener("change", function(){
+                alert(this.value);
+            })
         </script>
 
     </body>

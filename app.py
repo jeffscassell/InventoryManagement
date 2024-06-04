@@ -35,12 +35,10 @@ app.config.from_object(__name__)  # reads the above variables into the app's con
 Session(app)  # attach the session settings to the running flask application
 
 database = MockDatabase()
-# userDao = UserDao(database)
-# recordDao = RecordDao(database)
 unallowedCharacters = ["/", ";"]
 
 
-@app.route("/", methods=["GET", "POST"])
+@app.route("/")
 def main():
     inventoryTypes = database.readInventoryTypes()
     return render_template("add_inventory.html", inventoryTypes=inventoryTypes)
@@ -52,14 +50,17 @@ def main():
     #     return redirect("/dashboard")
 
 
-@app.route("/get/inventory_type_attributes/<inventoryType>", methods=["GET", "POST"])
-def getInventoryTypeAttributes(inventoryType):
+@app.route("/get/inventory_type_attributes", methods=["POST"])
+def getInventoryTypeAttributes():
     if request.method == "POST":
-        # get inventory type attributes
-        inventoryTypeAttributes = database.readInventoryTypeAttributes(request.form.get("inventoryType"))
+        data = request.get_json()
+        inventoryType = data.get("inventoryType")
 
-        # render the page
-        ...
+        # get inventory type attributes
+        if inventoryType:
+            return database.readInventoryTypeAttributes(inventoryType)
+        else:
+            raise Exception("No inventory type was selected to retrieve its attributes")
 
 
 @app.route("/add/book", methods=["GET", "POST"])

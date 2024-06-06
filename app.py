@@ -1,4 +1,4 @@
-from flask import Flask, redirect, url_for, render_template, request, session, make_response, Response
+from flask import Flask, jsonify, redirect, url_for, render_template, request, session, make_response, Response
 from flask_session import Session
 import datetime
 
@@ -40,8 +40,9 @@ unallowedCharacters = ["/", ";"]
 
 @app.route("/")
 def main():
+    adminNavigationOptions = database.readAdminNavigationOptions()
     inventoryTypes = database.readInventoryTypes()
-    return render_template("add_inventory.html", inventoryTypes=inventoryTypes)
+    return render_template("add_inventory.html", inventoryTypes=inventoryTypes, adminNavigationOptions=adminNavigationOptions)
 
     # DISABLED WHILE DEVELOPING CRITICAL PATH
     # if "user" not in session:
@@ -58,7 +59,7 @@ def getInventoryTypeAttributes():
 
         # get inventory type attributes
         if inventoryType:
-            return database.readInventoryTypeAttributes(inventoryType)
+            return jsonify(database.readInventoryTypeAttributes(inventoryType))
         else:
             raise Exception("No inventory type was selected to retrieve its attributes")
 

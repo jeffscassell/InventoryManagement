@@ -1,0 +1,6 @@
+{% for listItem in inventoryAttribute.listItems %}
+    <div>
+        <input type="checkbox" id="{{listItem.id}}" name="{{inventoryAttribute.name}}" value="listItem.value">
+        <label for="{{listItem.id}}">{{ listItem.label }}</label>
+    </div>
+{% endfor %}

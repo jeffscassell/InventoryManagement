@@ -1,12 +1,12 @@
-import { useState } from 'react'
-import Admin from './components/Admin'
+// import { useState } from 'react'
+// import Admin from './components/Admin'
+import AddInventoryForm from './components/AddInventoryForm'
 
 function App() {
-  const [count, setCount] = useState(0)
 
   return (
     <>
-      <Admin />
+      <AddInventoryForm />
     </>
   )
 }

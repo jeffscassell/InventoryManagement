@@ -2,24 +2,14 @@ import Checklist from "./Checklist";
 import Dropdown from "./Dropdown";
 import InputField from "./InputField";
 import TextArea from "./TextArea";
-import { useState, useEffect, ReactNode } from "react";
+import { useState, useEffect } from "react";
 
 interface InventoryTypeAttribute  {
     displayName: string;
     isRequired: boolean;
     formType: string;
-    formTypeSubData?: null;
+    formTypeSubData?: string[];
 }
-
-
-const bookAttributes: InventoryTypeAttribute[] = [
-    {displayName: "title", isRequired: true, formType: "inputField"},
-    {displayName: "Author", isRequired: true, formType: "dropdown"},
-    {displayName: "Book Edition", isRequired: false, formType: "inputField"},
-    {displayName: "ISBN (10 or 13)", isRequired: true, formType: "inputField"},
-    {displayName: "Publishing Year", isRequired: false, formType: "inputField"},
-    {displayName: "Page Count", isRequired: false, formType: "inputField"}
-]
 
 interface InventoryType {
     key: string,
@@ -38,11 +28,23 @@ const AddInventoryForm = () => {
     const handleTypeSelection = (event: React.ChangeEvent<HTMLSelectElement>) => {
         setTypeSelection(event.currentTarget.value);
 
-        
-        setAttributeFormElements(bookAttributes);
-    }
+        // fetch selected inventory type attributes
+        const bookAttributes: InventoryTypeAttribute[] = [
+            {displayName: "Title", isRequired: true, formType: "inputField"},
+            {displayName: "Author", isRequired: true, formType: "dropdown", formTypeSubData: ["Dan Abnett", "OccupyTheWeb", "Glen Cook", "Brandon Sanderson"]},
+            {displayName: "Book Edition", isRequired: false, formType: "inputField"},
+            {displayName: "ISBN (10 or 13)", isRequired: true, formType: "inputField"},
+            {displayName: "Publishing Year", isRequired: false, formType: "inputField"},
+            {displayName: "Page Count", isRequired: false, formType: "inputField"}
+        ]
+        if (event.currentTarget.value === "BOOK") {
+            setAttributeFormElements(bookAttributes);
+        } else {
+            setAttributeFormElements([]);
+        };
+    };
 
-    const fetchInventoryAttributes = async (selectedType: string) => {
+    const fetchInventoryTypeAttributes = async (selectedType: string) => {
         const response = await fetch("/api/get/inventoryTypeAttributes", {
             method: "POST",
             body: JSON.stringify({ inventoryType: selectedType }),
@@ -51,31 +53,10 @@ const AddInventoryForm = () => {
         const data = await response.json();
         return data;
     }
-        
-    // const selection: string = event.currentTarget.value;
-
-    // const fieldsArray = inventoryTypeAttributes.map( attribute => {
-    //     switch (attribute.formType) {
-    //         case 'inputField':
-    //             return <InputField></InputField>
-    //             break;
-    //         case 'dropdown':
-    //             return <Dropdown></Dropdown>
-    //             break;
-    //         case 'checklist':
-    //             return <Checklist></Checklist>
-    //             break;
-    //         case 'textArea':
-    //             return <TextArea></TextArea>
-    //             break;
-    //         default:
-    //             return <label>Hello</label>
-    //     }
-    // })
-    // setAttributeFormElements(fieldsArray);
 
     const [typeSelection, setTypeSelection] = useState<string>("");
     const [attributeFormElements, setAttributeFormElements] = useState<InventoryTypeAttribute[]>([]);
+
 
     // useEffect(() => {
     //     const fetchInventoryTypes = async () => {
@@ -87,39 +68,34 @@ const AddInventoryForm = () => {
     //     fetchInventoryTypes();
     // }, [])
 
-    // const [inventoryTypes, setInventoryTypes] = useState(inventoryTypes);
 
-    // const [attributesForm, setAttributesForm] = useState([]);
-
-    // const setAttributesForm = () => {
-        
-    // }
-
-
+    // TODO: fix warnings about ids/keys
     return (
         <>
-            <form>
+            <form id="selectionForm">
                 <label className="label">Choose an inventory type:</label>
                 <select value={typeSelection} onChange={handleTypeSelection}>
                     <option value="default" key="0">Select an inventory type</option>
                     {inventoryTypes.map((inventoryType, index) => <option value={inventoryType.key} key={index + 1}>{inventoryType.displayName}</option>)};
                 </select>
             </form>
-            
-            <form id="attributesForm">
-                {attributeFormElements.map( attribute => {
+
+            <br />
+
+            <form id="elementsForm">
+                {attributeFormElements.map(( attribute ) => {
                     switch (attribute.formType) {
                     case 'inputField':
-                        return <><InputField></InputField><br></br></>
+                        return <><InputField displayName={attribute.displayName} /><br /></>
                         break;
                     case 'dropdown':
-                        return <><Dropdown></Dropdown><br></br></>
+                        return <><Dropdown options={attribute.formTypeSubData ? attribute.formTypeSubData : []} displayName={attribute.displayName} /><br /></>
                         break;
                     case 'checklist':
-                        return <><Checklist></Checklist><br></br></>
+                        return <><Checklist /><br /></>
                         break;
                     case 'textArea':
-                        return <><TextArea></TextArea><br></br></>
+                        return <><TextArea /><br /></>
                         break;
                     default:
                         return <label>Hello</label>

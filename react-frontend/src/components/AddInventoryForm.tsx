@@ -1,8 +1,4 @@
-import Checklist from "./Checklist";
-import Dropdown from "./Dropdown";
-import InputField from "./InputField";
-import TextArea from "./TextArea";
-import { useState, useEffect } from "react";
+import React from "react";
 
 interface InventoryTypeAttribute  {
     displayName: string;
@@ -22,8 +18,10 @@ const inventoryTypes: InventoryType[] = [
     {key: "IO_CABLE", displayName: "IO Cable"},
     {key: "EQUIPMENT", displayName: "Equipment"}
 ]
+// select a type of inventory to be added
+// retrieve that inventory's type attributes
 
-const AddInventoryForm = () => {
+export default function AddInventoryForm() {
 
     const handleTypeSelection = (event: React.ChangeEvent<HTMLSelectElement>) => {
         setTypeSelection(event.currentTarget.value);
@@ -54,11 +52,14 @@ const AddInventoryForm = () => {
         return data;
     }
 
-    const [typeSelection, setTypeSelection] = useState<string>("");
-    const [attributeFormElements, setAttributeFormElements] = useState<InventoryTypeAttribute[]>([]);
+    const [typeSelection, setTypeSelection] = React.useState<string>("");
+    const [attributeFormElements, setAttributeFormElements] = React.useState<InventoryTypeAttribute[]>([]);
 
+    const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+        //
+    }
 
-    // useEffect(() => {
+    // React.useEffect(() => {
     //     const fetchInventoryTypes = async () => {
     //         const response = await fetch("/api/get/inventoryTypes");
     //         const data = await response.json();
@@ -69,24 +70,26 @@ const AddInventoryForm = () => {
     // }, [])
 
 
-    // TODO: fix warnings about ids/keys
     return (
         <>
             <form id="selectionForm">
                 <label className="label">Choose an inventory type:</label>
                 <select value={typeSelection} onChange={handleTypeSelection}>
-                    <option value="default" key="0">Select an inventory type</option>
+                    <option value="default">Select an inventory type</option>
                     {inventoryTypes.map((inventoryType, index) => <option value={inventoryType.key} key={index + 1}>{inventoryType.displayName}</option>)};
                 </select>
             </form>
 
             <br />
 
-            <form id="elementsForm">
-                {attributeFormElements.map(( attribute ) => {
+            <form id="elementsForm" onSubmit={handleSubmit}>
+                {attributeFormElements.map(( attribute, index ) => {
+
+                    const [input, setInput] = React.useState<string>("");
+
                     switch (attribute.formType) {
                     case 'inputField':
-                        return <><InputField displayName={attribute.displayName} /><br /></>
+                        return <><InputField displayName={attribute.displayName} key={index} /><br /></>
                         break;
                     case 'dropdown':
                         return <><Dropdown options={attribute.formTypeSubData ? attribute.formTypeSubData : []} displayName={attribute.displayName} /><br /></>
@@ -102,9 +105,8 @@ const AddInventoryForm = () => {
                     }
                 })
                 }
+                <button type="submit">Submit</button>
             </form>
         </>
     )
 }
-
-export default AddInventoryForm;

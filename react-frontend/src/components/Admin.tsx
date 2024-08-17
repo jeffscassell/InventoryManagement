@@ -1,11 +1,9 @@
 import AddInventoryForm from './AddInventoryForm';
 
-function Admin() {
+export default function Admin() {
     return (
         <>
             <AddInventoryForm />
         </>
     )
 }
-
-export default Admin;

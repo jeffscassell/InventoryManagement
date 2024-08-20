@@ -1,12 +1,12 @@
-// import { useState } from 'react'
+import React from 'react'
 // import Admin from './components/Admin'
-import AddInventoryForm from './components/AddInventoryForm'
+import AddBook from './components/addInventory/AddBook'
 
 function App() {
 
   return (
     <>
-      <AddInventoryForm />
+      <AddBook />
     </>
   )
 }

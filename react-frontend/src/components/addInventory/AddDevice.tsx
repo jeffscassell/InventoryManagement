@@ -96,7 +96,7 @@ export default function AddDevice () {
                     ...oldFormData,
                     addresses: 
                         oldFormData.addresses.map((address, loc) =>
-                            loc === index ? {name: name, value: value} : address
+                            loc === index ? {name: address.name, value: value} : address
                         )
                 }
             } else

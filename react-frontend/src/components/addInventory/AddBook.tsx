@@ -124,7 +124,7 @@ export default function AddBook() {
                 <br />
 
                 {/* TODO add storage location selection */}
-
+                
                 <Footer
                     formData={formData}
                     setFormData={setFormData}

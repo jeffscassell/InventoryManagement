@@ -24,12 +24,26 @@ export default function AddIO_Cable() {
     
     React.useEffect(() => {
         if (formData.cableType === "USB")
-            setRequiredFields([formData.cableType, formData.usbConnectorA, formData.usbConnectorB, formData.length])
+            setRequiredFields([formData.cableType, formData.length, formData.usbConnectorA, formData.usbConnectorB])
         else {
             setRequiredFields([formData.cableType, formData.length])
+
+            // TODO check if this is necessary during API implementation
+            // clear the USB end connection inputs (in case this interferes with API processing down the line)
             if (formData.usbConnectorA || formData.usbConnectorB)
                 setFormData(oldFormData => ({...oldFormData, usbConnectorA: "", usbConnectorB: ""}))
         }
+
+        // if (formData.cableType === "USB")
+        //     requiredFields = [formData.cableType, formData.length, formData.usbConnectorA, formData.usbConnectorB]
+        // else {
+        //     requiredFields = [formData.cableType, formData.length]
+
+        //     // TODO check if this is necessary during API implementation
+        //     // clear the USB end connection inputs (in case this interferes with API processing down the line)
+        //     if (formData.usbConnectorA || formData.usbConnectorB)
+        //         setFormData(oldFormData => ({...oldFormData, usbConnectorA: "", usbConnectorB: ""}))
+        // }
     }, [formData.cableType, formData.length, formData.usbConnectorA, formData.usbConnectorB])
     
     // React.useEffect(() => {
@@ -143,7 +157,7 @@ export default function AddIO_Cable() {
                 <br />
 
                 {/* TODO add storage location selection */}
-
+                
                 <Footer
                     formData={formData}
                     setFormData={setFormData}

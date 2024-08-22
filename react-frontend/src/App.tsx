@@ -12,6 +12,10 @@ function App() {
       <AddBook />
       <hr />
       <AddIO_Cable />
+      <hr />
+      <AddEquipment />
+      <hr />
+      <AddDevice />
     </>
   )
 }

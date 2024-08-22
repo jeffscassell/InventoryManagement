@@ -60,7 +60,7 @@ export default function AddDevice () {
         ]
     }
     const manufacturers = ["Yi Home", "Corsair", "Lg", "Smthng"]
-    const deviceTypes = ["", "", "", ""]
+    const deviceTypes = ["Camera", "Printer", "LightHub", "Thermostat"]
     // const addresses = ["Ipv4","Ipv6","MAC"]
     // const addressAttributes = {} as { [key: string]: string}
     // addresses.map((address) => {

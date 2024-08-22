@@ -23,7 +23,7 @@ interface FormData {
 
 export default function AddDevice () {
     const manufacturers =["Yi Home", "Corsair", "Lg", "Smthng"]
-    const deviceTypes = ["","","",""]
+    const deviceTypes = ["Camera","IoT","Amazon","Google"]
     const addresses = ["Ipv4","Ipv6","MAC"]
     const addressAttributes = {} as { [key: string]: string}
     addresses.map((address) => {
@@ -74,10 +74,12 @@ export default function AddDevice () {
             // query manufacturers from API
     // }, [])
     
-    function handleOnChange(event: React.FormEvent<HTMLInputElement>, index?: number, typeName?: string) {
+    console.log(formData)
+
+    function handleOnChange(event: React.FormEvent<HTMLInputElement> | React.FormEvent<HTMLTextAreaElement>, index?: number, typeName?: string) {
         const {name, value, checked} = event.currentTarget
         setFormData(oldFormData => {
-            if (typeName === "features") {
+            if (typeName === "features" ) {
 
                 return {
                     ...oldFormData,
@@ -214,26 +216,23 @@ export default function AddDevice () {
             <br />
             <br />
             
-            <label htmlFor={id+"-type"}>Type</label>
+            <label htmlFor={id+"-deviceType"}>Type</label>
             <br />
             <input 
                 type="search"
                 className="form--input required"
-                name="type"
+                name="deviceType"
                 value={formData.deviceType}
                 onChange={handleOnChange}
-                id={id+"-type"}
-                list={id+"typeDatalist"}
+                id={id+"-deviceType"}
+                list={id+"deviceTypeDatalist"}
             />
             <br />
-            <datalist>
+            <datalist id={id+"deviceTypeDatalist"}>
                 {deviceTypes.map((deviceType, index) => <option value={deviceType} key={index} />)}
             </datalist>
             <br />
-            <br />
-            
-            <label htmlFor={id+"-features"}>Active Features</label>
-            <br />
+            <h5>Active Features</h5>
             <div className="check-list required">
             {formData.features.map((feature,index) => {
                 return (
@@ -243,19 +242,18 @@ export default function AddDevice () {
                             className="check-list-item required"
                             name={feature.name}
                             checked={feature.checked} 
-                            key={feature.name} 
+                            key={index + feature.name} 
                             onChange={(featuresChangeEvent) => handleOnChange(featuresChangeEvent, index, "features")} 
                             id={id + feature.name}
                         />
-                        <label key={feature.name} htmlFor={id + feature.name}>{feature.name}</label>
+                        <label key={index+feature.name+"Label"} htmlFor={id + feature.name}>{feature.name}</label>
                         <br />
                     </>)
                 })
             }
             </div>
             <br />
-            
-            <label htmlFor={id+"-addresses"}>Addresses</label>
+            <h5>Addresses</h5>
             <br />
             <div className="address-list required">
                 {formData.addresses.map((address, index) =>

@@ -9,7 +9,7 @@ function App() {
 
   return (
     <>
-      <AddDevice />
+      <AddIO_Cable />
     </>
   )
 }

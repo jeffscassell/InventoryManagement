@@ -61,7 +61,7 @@ export default function AddBook() {
 
         // prevent submitting if required fields are empty
         if (!formData.title || !formData.author || !formData.isbn){
-             alert("Required fields are missing")
+            alert("Required fields are missing")
             return
         }
 
@@ -85,6 +85,7 @@ export default function AddBook() {
     return(
         <form className="form" onSubmit={handleSubmit}>
             <label htmlFor={id+"-title"}>Title</label>
+            <br />
             <input
                 type="text"
                 className="form--input required"
@@ -93,8 +94,9 @@ export default function AddBook() {
                 onChange={handleOnChange}
                 id={id+"-title"}
             />
-            
+            <br />
             <label htmlFor={id+"-author"}>Author</label>
+            <br />
             <input
                 type="search"
                 className="form--input required"
@@ -105,10 +107,11 @@ export default function AddBook() {
                 list={id+"-authorDatalist"}
             />
             <datalist id={id+"-authorDatalist"}>
-               {authors.map((author, index) => <option value={author} key={index} />)}
+                {authors.map((author, index) => <option value={author} key={index} />)}
             </datalist>
-            
+            <br />
             <label htmlFor={id+"-bookEdition"}>Book Edition</label>
+            <br />
             <input
                 type="text"
                 className="form--input"
@@ -117,8 +120,9 @@ export default function AddBook() {
                 onChange={handleOnChange}
                 id={id+"-bookEdition"}
             />
-            
+            <br />
             <label htmlFor={id+"-isbn"}>ISBN </label>
+            <br />
             <input
                 type="text"
                 className="form--input required"
@@ -127,8 +131,9 @@ export default function AddBook() {
                 onChange={handleOnChange}
                 id={id+"-isbn"}
             />
-
+            <br />
             <label htmlFor={id+"-publishingYear"}>Publishing Year </label>
+            <br />
             <input
                 type="text"
                 className="form--input"
@@ -137,8 +142,9 @@ export default function AddBook() {
                 onChange={handleOnChange}
                 id={id+"-publishingYear"}
             />
-
+            <br />
             <label htmlFor={id+"-pageCount"}>Page Count </label>
+            <br />
             <input
                 type="text"
                 className="form--input"
@@ -147,7 +153,7 @@ export default function AddBook() {
                 onChange={handleOnChange}
                 id={id+"-pageCount"}
             />
-
+            <br />
             <button>Add to Inventory</button>
         </form>
     )

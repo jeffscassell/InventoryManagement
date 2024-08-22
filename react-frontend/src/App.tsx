@@ -7,6 +7,8 @@ function App() {
 
   return (
     <>
+      <AddBook />
+      <hr />
       <AddIO_Cable />
     </>
   )

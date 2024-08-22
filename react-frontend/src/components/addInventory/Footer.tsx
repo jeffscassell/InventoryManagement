@@ -36,7 +36,7 @@ export default function Footer(props: props){
         })
 
         if (isMissingRequired){
-            alert("Required fields are missing")
+            alert("Required field(s) are missing")
             return
         }
 

@@ -16,7 +16,7 @@ export default function AddBook() {
     const [formData, setFormData] = React.useState(startingState)
     const requiredFields = [formData.title, formData.author, formData.isbn]
 
-    const [authors, setAuthors] = React.useState<string[]>(["Dan Abnett", "OccupyTheWeb", "Glen Cook", "Brandon Sanderson"])
+    let authors = ["Dan Abnett", "OccupyTheWeb", "Glen Cook", "Brandon Sanderson"]
     const id = React.useId()
 
 
@@ -27,11 +27,11 @@ export default function AddBook() {
     // }, [])
 
     function handleOnChange(event: React.FormEvent<HTMLInputElement>) {
-        const {name, value, checked, type} = event.currentTarget
+        const {name, value} = event.currentTarget
         setFormData(oldFormData => {
             return {
                 ...oldFormData,
-                [name]: type === "checkbox" ? checked : value
+                [name]: value
             }
         })
     }

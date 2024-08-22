@@ -1,4 +1,7 @@
 import React from "react"
+import Footer from "./Footer"
+
+
 
 interface Address {
     name: string,
@@ -22,15 +25,7 @@ interface FormData {
 }
 
 export default function AddDevice () {
-    const manufacturers =["Yi Home", "Corsair", "Lg", "Smthng"]
-    const deviceTypes = ["Camera","IoT","Amazon","Google"]
-    const addresses = ["Ipv4","Ipv6","MAC"]
-    const addressAttributes = {} as { [key: string]: string}
-    addresses.map((address) => {
-        addressAttributes[address] = ""
-    })
-    const id = React.useId()
-    const [formData, setFormData] = React.useState<FormData>({
+    const startingState = {
         deviceName: "",
         model: "",
         modelYear: "",
@@ -48,39 +43,46 @@ export default function AddDevice () {
                 checked: false
             }, {
                 name: "feature2",
-                checked: false}
+                checked: false
+            }
         ],
         addresses: [
             {
                 name: "Ipv4",
                 value: ""
-            },
-            {
+            }, {
                 name: "Ipv6",
                 value: ""
-            },
-            {
+            }, {
                 name: "MAC",
                 value: ""
             }
         ]
     }
-    )
+    const manufacturers = ["Yi Home", "Corsair", "Lg", "Smthng"]
+    const deviceTypes = ["", "", "", ""]
+    // const addresses = ["Ipv4","Ipv6","MAC"]
+    // const addressAttributes = {} as { [key: string]: string}
+    // addresses.map((address) => {
+    //     addressAttributes[address] = ""
+    // })
+    const id = React.useId()
+    const [formData, setFormData] = React.useState<FormData>(startingState)
+    const requiredFields = [formData.deviceName, formData.manufacturer, formData.deviceType]
 
 
     
     // React.useEffect(() => {
-            // query device types from API
-            // query manufacturers from API
+            // fetch device types from API
+            // fetch manufacturers from API
+            // fetch features from API
     // }, [])
     
-    console.log(formData)
-
-    function handleOnChange(event: React.FormEvent<HTMLInputElement> | React.FormEvent<HTMLTextAreaElement>, index?: number, typeName?: string) {
+    function handleChange(event: React.FormEvent<HTMLInputElement> | React.FormEvent<HTMLTextAreaElement>, index?: number, typeName?: string) {
         const {name, value, checked} = event.currentTarget
-        setFormData(oldFormData => {
-            if (typeName === "features" ) {
 
+        setFormData(oldFormData => {
+            if (typeName === "features") {
                 return {
                     ...oldFormData,
                     features: 
@@ -89,19 +91,15 @@ export default function AddDevice () {
                         )
                     
                 }
-            }
-            else if (typeName === "addresses") {
-
-                return{
+            } else if (typeName === "addresses") {
+                return {
                     ...oldFormData,
                     addresses: 
                         oldFormData.addresses.map((address, loc) =>
                             loc === index ? {name: name, value: value} : address
                         )
-                    
                 }
-            }
-            else
+            } else
                 return {
                     ...oldFormData,
                     [name]: value
@@ -109,17 +107,9 @@ export default function AddDevice () {
         })
     }
 
-    function handleSubmit(event: React.FormEvent<HTMLFormElement>){
-        event.preventDefault()
-        if(!formData.manufacturer || !formData.deviceType || !formData.deviceName)
-        {
-            alert("Required fields are missing")
-            return
-        }
-    }
 
-    return(
-        <form className="form" onSubmit={handleSubmit}>
+    return (
+        <form className="form">
             <label htmlFor={id+"-deviceName"}>Device Name</label>
             <br />
             <input 
@@ -127,7 +117,7 @@ export default function AddDevice () {
                 className="form--input required"
                 name="deviceName"
                 value={formData.deviceName}
-                onChange={handleOnChange}
+                onChange={handleChange}
                 id={id+"-deviceName"}
             />
             <br />
@@ -140,7 +130,7 @@ export default function AddDevice () {
                 className="form--input required"
                 name="model"
                 value={formData.model}
-                onChange={handleOnChange}
+                onChange={handleChange}
                 id={id+"-model"}
             />
             <br />
@@ -153,7 +143,7 @@ export default function AddDevice () {
                 className="form--input required"
                 name="modelYear"
                 value={formData.modelYear}
-                onChange={handleOnChange}
+                onChange={handleChange}
                 id={id+"-modelYear"}
             />
             <br />
@@ -166,7 +156,7 @@ export default function AddDevice () {
                 className="form--input required"
                 name="version"
                 value={formData.version}
-                onChange={handleOnChange}
+                onChange={handleChange}
                 id={id+"-version"}
             />
             <br />
@@ -179,7 +169,7 @@ export default function AddDevice () {
                 className="form--input required"
                 name="serialNumber"
                 value={formData.serialNumber}
-                onChange={handleOnChange}
+                onChange={handleChange}
                 id={id+"-serialNumber"}
             />
             <br />
@@ -191,7 +181,7 @@ export default function AddDevice () {
                 className="form--input required"
                 name="notes"
                 value={formData.notes}
-                onChange={handleOnChange}
+                onChange={handleChange}
                 id={id+"-notes"}
                 
             />
@@ -205,11 +195,10 @@ export default function AddDevice () {
                 className="form--input required"
                 name="manufacturer"
                 value={formData.manufacturer}
-                onChange={handleOnChange}
+                onChange={handleChange}
                 id={id+"-manufacturer"}
                 list={id+"manufacturerDatalist"}
             />
-            <br />
             <datalist id={id+"manufacturerDatalist"}>
                 {manufacturers.map((manufacturer, index) => <option value={manufacturer} key={index} />)}
             </datalist>
@@ -223,7 +212,7 @@ export default function AddDevice () {
                 className="form--input required"
                 name="deviceType"
                 value={formData.deviceType}
-                onChange={handleOnChange}
+                onChange={handleChange}
                 id={id+"-deviceType"}
                 list={id+"deviceTypeDatalist"}
             />
@@ -243,7 +232,7 @@ export default function AddDevice () {
                             name={feature.name}
                             checked={feature.checked} 
                             key={index + feature.name} 
-                            onChange={(featuresChangeEvent) => handleOnChange(featuresChangeEvent, index, "features")} 
+                            onChange={(featuresChangeEvent) => handleChange(featuresChangeEvent, index, "features")} 
                             id={id + feature.name}
                         />
                         <label key={index+feature.name+"Label"} htmlFor={id + feature.name}>{feature.name}</label>
@@ -265,7 +254,7 @@ export default function AddDevice () {
                         className="address-list-item required"
                         name="addresses"
                         value={address.value}
-                        onChange={(addressChangeEvent) => handleOnChange(addressChangeEvent,index, "addresses")}
+                        onChange={(addressChangeEvent) => handleChange(addressChangeEvent,index, "addresses")}
                         id={id+address.name}
                         key={index+address.name}
                     />
@@ -273,7 +262,13 @@ export default function AddDevice () {
                 <br />
                 </>)}
             </div>
-            <button>Add to Inventory</button>
+
+            <Footer
+                formData={formData}
+                setFormData={setFormData}
+                startingState={startingState}
+                requiredFields={requiredFields}
+            />
         </form>
     )
 }

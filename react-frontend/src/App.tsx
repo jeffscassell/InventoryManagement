@@ -9,7 +9,13 @@ function App() {
 
   return (
     <>
+      <AddBook />
+      <hr />
       <AddIO_Cable />
+      <hr />
+      <AddEquipment />
+      <hr />
+      <AddDevice />
     </>
   )
 }

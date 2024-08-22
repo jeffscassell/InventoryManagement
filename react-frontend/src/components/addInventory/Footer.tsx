@@ -28,6 +28,7 @@ export default function Footer(props: props){
     }
 
     function handleSubmit(){
+        console.log(props.requiredFields)
         // prevent submitting if required fields are empty
         let isMissingRequired
         props.requiredFields.forEach(field => {
@@ -36,7 +37,7 @@ export default function Footer(props: props){
         })
 
         if (isMissingRequired){
-            alert("Required fields are missing")
+            alert("Required field(s) are missing")
             return
         }
 

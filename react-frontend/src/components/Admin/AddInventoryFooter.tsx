@@ -9,7 +9,7 @@ interface props {
     requiredFields: Array<String>
 }
 
-export default function Footer(props: props){
+export default function AddInventoryFooter(props: props){
     
     const [inventorySerial, setInventorySerial] = React.useState("")
     const [isSubmitDisabled, setIsSubmitDisabled] = React.useState(false)

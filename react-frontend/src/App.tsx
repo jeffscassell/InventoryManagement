@@ -1,9 +1,9 @@
 import React from 'react'
 // import Admin from './components/Admin'
-import AddBook from './components/addInventory/AddBook'
-import AddIO_Cable from './components/addInventory/AddIO_Cable'
-import AddDevice from './components/addInventory/AddDevice'
-import AddEquipment from './components/addInventory/AddEquipment'
+import AddBook from './pages/Admin/AddInventory/AddBook'
+import AddIO_Cable from './pages/Admin/AddInventory/AddIO_Cable'
+import AddDevice from './pages/Admin/AddInventory/AddDevice'
+import AddEquipment from './pages/Admin/AddInventory/AddEquipment'
 
 function App() {
 

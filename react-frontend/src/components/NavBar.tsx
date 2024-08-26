@@ -1,18 +1,16 @@
-import React from "react"
-import NavButton from "./NavButton.tsx"
+import React from 'react'
+import { Link } from "react-router-dom"
 
 
-// insert expected props template
 
 export default function NavBar() {
-    // check if user is logged in
-
-    const [isLoggedIn, setIsLoggedIn] = React.useState<boolean>(false)
-
     return (
-        <div className="NavBar">
-            <NavButton value="Dashboard" />
-            <NavButton value="" />
+        <div className="nav-bar">
+            <Link to="/">Home</Link>
+            <Link to="/inventory">Inventory</Link>
+            <Link to="/admin">Admin</Link>
+            <Link to="/history">History</Link>
+            <Link to="/logout">Logout</Link>
         </div>
     )
 }

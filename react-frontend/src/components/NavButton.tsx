@@ -5,5 +5,9 @@ interface NavButtonProps {
 }
 
 export default function NavButton(props: NavButtonProps) {
-
+    return (
+        <>
+            //
+        </>
+    )
 }

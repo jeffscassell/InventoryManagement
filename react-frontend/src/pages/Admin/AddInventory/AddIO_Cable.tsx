@@ -1,5 +1,5 @@
 import React from "react"
-import Footer from "./Footer"
+import AddInventoryFooter from "../../../components/Admin/AddInventoryFooter"
 
 
 
@@ -14,7 +14,6 @@ export default function AddIO_Cable() {
         usbConnectorB: ""
     }
     const [formData, setFormData] = React.useState(startingState)
-    // let requiredFields = [formData.cableType, formData.length]
     const [requiredFields, setRequiredFields] = React.useState([formData.cableType, formData.length])
     
     const cableTypes = ["Ethernet", "Power", "USB", "Lightning", "Thunderbolt"]
@@ -33,17 +32,6 @@ export default function AddIO_Cable() {
             if (formData.usbConnectorA || formData.usbConnectorB)
                 setFormData(oldFormData => ({...oldFormData, usbConnectorA: "", usbConnectorB: ""}))
         }
-
-        // if (formData.cableType === "USB")
-        //     requiredFields = [formData.cableType, formData.length, formData.usbConnectorA, formData.usbConnectorB]
-        // else {
-        //     requiredFields = [formData.cableType, formData.length]
-
-        //     // TODO check if this is necessary during API implementation
-        //     // clear the USB end connection inputs (in case this interferes with API processing down the line)
-        //     if (formData.usbConnectorA || formData.usbConnectorB)
-        //         setFormData(oldFormData => ({...oldFormData, usbConnectorA: "", usbConnectorB: ""}))
-        // }
     }, [formData.cableType, formData.length, formData.usbConnectorA, formData.usbConnectorB])
     
     // React.useEffect(() => {
@@ -158,7 +146,7 @@ export default function AddIO_Cable() {
 
                 {/* TODO add storage location selection */}
                 
-                <Footer
+                <AddInventoryFooter
                     formData={formData}
                     setFormData={setFormData}
                     startingState={startingState}

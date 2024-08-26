@@ -1,5 +1,5 @@
 import React from "react"
-import Footer from "./Footer"
+import AddInventoryFooter from "../../../components/Admin/AddInventoryFooter"
 
 
 
@@ -95,7 +95,7 @@ export default function AddEquipment() {
 
                 {/* TODO add storage location selection */}
 
-                <Footer
+                <AddInventoryFooter
                     formData={formData}
                     setFormData={setFormData}
                     startingState={startingState}

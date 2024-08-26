@@ -1,5 +1,5 @@
 import React from "react"
-import Footer from "./Footer"
+import AddInventoryFooter from "../../../components/Admin/AddInventoryFooter"
 
 
 
@@ -89,16 +89,16 @@ export default function AddDevice () {
                         oldFormData.features.map((feature, loc) =>
                             loc === index ? {name: name, checked: checked} : feature
                         )
-                    
                 }
-            } else if (typeName === "addresses") {
-                return {
-                    ...oldFormData,
-                    addresses: 
-                        oldFormData.addresses.map((address, loc) =>
-                            loc === index ? {name: address.name, value: value} : address
-                        )
-                }
+            } else
+                if (typeName === "addresses") {
+                    return {
+                        ...oldFormData,
+                        addresses: 
+                            oldFormData.addresses.map((address, loc) =>
+                                loc === index ? {name: address.name, value: value} : address
+                            )
+                    }
             } else
                 return {
                     ...oldFormData,
@@ -216,11 +216,12 @@ export default function AddDevice () {
                 id={id+"-deviceType"}
                 list={id+"deviceTypeDatalist"}
             />
-            <br />
             <datalist id={id+"deviceTypeDatalist"}>
                 {deviceTypes.map((deviceType, index) => <option value={deviceType} key={index} />)}
             </datalist>
             <br />
+            <br />
+
             <h5>Active Features</h5>
             <div className="check-list required">
             {formData.features.map((feature,index) => {
@@ -242,6 +243,7 @@ export default function AddDevice () {
             }
             </div>
             <br />
+
             <h5>Addresses</h5>
             <br />
             <div className="address-list required">
@@ -263,7 +265,7 @@ export default function AddDevice () {
                 </>)}
             </div>
 
-            <Footer
+            <AddInventoryFooter
                 formData={formData}
                 setFormData={setFormData}
                 startingState={startingState}

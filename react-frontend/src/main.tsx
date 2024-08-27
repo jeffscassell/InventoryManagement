@@ -5,7 +5,6 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 
 import Layout from './components/Layout.tsx'
 import Home from './pages/Home.tsx'
-import Inventory from './pages/Inventory.tsx'
 import History from './pages/History.tsx'
 import Logout from './pages/Logout.tsx'
 
@@ -19,6 +18,12 @@ import EditInventory from './pages/Admin/EditInventory.tsx'
 import DeleteInventory from './pages/Admin/DeleteInventory.tsx'
 import RetireInventory from './pages/Admin/RetireInventory.tsx'
 import ManageUsers from './pages/Admin/ManageUsers.tsx'
+import BookTable from './pages/SearchInventory/BookTable.tsx'
+import DeviceTable from './pages/SearchInventory/DeviceTable.tsx'
+import IO_CableTable from './pages/SearchInventory/IO_CableTable.tsx'
+import EquipmentTable from './pages/SearchInventory/EquipmentTable.tsx'
+import InventoryLayout from './components/InventoryLayout.tsx'
+import Inventory from './pages/SearchInventory/Inventory.tsx'
 
 
 
@@ -28,7 +33,13 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
       <Routes>
         <Route path="/" element={<Layout />}>
           <Route index element={<Home />} />
-          <Route path="inventory" element={<Inventory />} />
+          <Route path="inventory" element={<InventoryLayout />} >
+            <Route index element={<Inventory />} />
+            <Route path="book-table" element={<BookTable />}/>
+            <Route path="device-table" element={<DeviceTable />}/>
+            <Route path="io-cable-table" element={<IO_CableTable />}/>
+            <Route path="equipment-table" element={<EquipmentTable />}/>
+          </Route>
           <Route path="history" element={<History />} />
           <Route path="logout" element={<Logout />} />
           <Route path="admin" element={<AdminLayout />}>

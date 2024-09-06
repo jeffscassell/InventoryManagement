@@ -6,7 +6,6 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 // MAIN APP
 import Layout from './components/Layout.tsx'
 import Home from './pages/Home.tsx'
-import Inventory from './pages/Inventory.tsx'
 import History from './pages/History.tsx'
 import Login from './pages/Login.tsx'
 import Logout from './pages/Logout.tsx'
@@ -33,6 +32,12 @@ import DeleteInventory from './pages/Admin/DeleteInventory.tsx'
 import RetireInventory from './pages/Admin/RetireInventory.tsx'
 
 import ManageUsers from './pages/Admin/ManageUsers.tsx'
+import BookTable from './pages/SearchInventory/BookTable.tsx'
+import DeviceTable from './pages/SearchInventory/DeviceTable.tsx'
+import IO_CableTable from './pages/SearchInventory/IO_CableTable.tsx'
+import EquipmentTable from './pages/SearchInventory/EquipmentTable.tsx'
+import InventoryLayout from './components/InventoryLayout.tsx'
+import Inventory from './pages/SearchInventory/Inventory.tsx'
 
 
 

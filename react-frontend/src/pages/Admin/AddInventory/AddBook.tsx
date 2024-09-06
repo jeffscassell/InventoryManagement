@@ -28,6 +28,7 @@ export default function AddBook() {
 
     function handleOnChange(event: React.FormEvent<HTMLInputElement>) {
         const {name, value} = event.currentTarget
+
         setFormData(oldFormData => {
             return {
                 ...oldFormData,

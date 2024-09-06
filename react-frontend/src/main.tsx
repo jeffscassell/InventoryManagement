@@ -3,21 +3,35 @@ import ReactDOM from 'react-dom/client'
 import 'bootstrap/dist/css/bootstrap.css'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 
+// MAIN APP
 import Layout from './components/Layout.tsx'
 import Home from './pages/Home.tsx'
 import Inventory from './pages/Inventory.tsx'
 import History from './pages/History.tsx'
+import Login from './pages/Login.tsx'
 import Logout from './pages/Logout.tsx'
+import Signup from './pages/Signup.tsx'
+import Profile from './pages/Profile.tsx'
 
+// AUTHORIZATION
+import LoginRequired from './components/LoginRequired.tsx'
+import AdminRequired from './components/AdminRequired.tsx'
+
+// ADMIN
 import AdminLayout from './components/AdminLayout.tsx'
+
+// adding inventory
 import AddBook from './pages/Admin/AddInventory/AddBook.tsx'
 import AddDevice from './pages/Admin/AddInventory/AddDevice.tsx'
 import AddEquipment from './pages/Admin/AddInventory/AddEquipment.tsx'
 import AddIO_Cable from './pages/Admin/AddInventory/AddIO_Cable.tsx'
+
+// managing inventory
 import CheckInInventory from './pages/Admin/CheckInInventory.tsx'
 import EditInventory from './pages/Admin/EditInventory.tsx'
 import DeleteInventory from './pages/Admin/DeleteInventory.tsx'
 import RetireInventory from './pages/Admin/RetireInventory.tsx'
+
 import ManageUsers from './pages/Admin/ManageUsers.tsx'
 
 
@@ -27,21 +41,31 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Layout />}>
-          <Route index element={<Home />} />
-          <Route path="inventory" element={<Inventory />} />
-          <Route path="history" element={<History />} />
+          <Route path="login" element={<Login />} />
+          <Route path="signup" element={<Signup />} />
           <Route path="logout" element={<Logout />} />
-          <Route path="admin" element={<AdminLayout />}>
-            <Route index element={<CheckInInventory />} />
-            <Route path="add-book" element={<AddBook />} />
-            <Route path="add-device" element={<AddDevice />} />
-            <Route path="add-equipment" element={<AddEquipment />} />
-            <Route path="add-io-cable" element={<AddIO_Cable />} />
-            
-            <Route path="edit-inventory" element={<EditInventory />} />
-            <Route path="delete-inventory" element={<DeleteInventory />} />
-            <Route path="retire-inventory" element={<RetireInventory />} />
-            <Route path="manage-users" element={<ManageUsers />} />
+
+          <Route element={<LoginRequired />}>
+            <Route index element={<Home />} />
+            <Route path="history" element={<History />} />
+            <Route path="profile" element={<Profile />} />
+            <Route path="inventory" element={<Inventory />} />
+
+            <Route element={<AdminRequired />}>
+              <Route path="admin" element={<AdminLayout />}>
+                <Route index element={<CheckInInventory />} />
+                <Route path="add-book" element={<AddBook />} />
+                <Route path="add-device" element={<AddDevice />} />
+                <Route path="add-equipment" element={<AddEquipment />} />
+                <Route path="add-io-cable" element={<AddIO_Cable />} />
+
+                <Route path="edit-inventory" element={<EditInventory />} />
+                <Route path="delete-inventory" element={<DeleteInventory />} />
+                <Route path="retire-inventory" element={<RetireInventory />} />
+
+                <Route path="manage-users" element={<ManageUsers />} />
+              </Route>
+            </Route>
           </Route>
         </Route>
       </Routes>

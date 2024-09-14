@@ -1,13 +1,17 @@
 import React from 'react'
 import { Navigate, Outlet } from 'react-router-dom'
 
+import { AuthContext } from './AuthProvider'
+
 
 
 export default function LoginRequired() {
 
-    const isLoggedIn = true
+    const { authorization } = React.useContext(AuthContext)
 
-    if (!isLoggedIn)
+
+    
+    if (!authorization)
         return <Navigate to="/login" />
 
     return <Outlet />

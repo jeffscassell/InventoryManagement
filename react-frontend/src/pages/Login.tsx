@@ -1,14 +1,15 @@
 import React from 'react'
+import { Navigate } from "react-router-dom"
+
+import { AuthContext } from '../components/AuthProvider'
 import Email from '../components/inputs/Email'
 import Password from '../components/inputs/Password'
-import { Navigate } from 'react-router-dom'
 
 
 
 export default function Login() {
 
-    // TODO replace with real check
-    const isLoggedIn = true
+    const { authorization, setAuthorization } = React.useContext(AuthContext)
 
     const [formData, setFormData] = React.useState({
         email: "",
@@ -17,38 +18,44 @@ export default function Login() {
 
 
 
+    function handleSubmit(event) {
+        event.preventDefault()
+
+        // post data to API
+        // if success
+        //      setAuthorization
+        //      navitate to /
+        // else, report error
+
+        // temporary for development testing
+        console.log(formData)
+        if (formData.email === "abc123@utsa.edu" && formData.password === "abc123")
+            setAuthorization({email: formData.email, password: formData.password})
+
+    }
+
     function handleChange(event: React.FormEvent<HTMLInputElement>) {
         const { name, value } = event.currentTarget
 
         setFormData(oldFormData => ({ ...oldFormData, [name]: value }))
     }
 
-    function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-        event.preventDefault()
+    // input validation
+    React.useEffect(() => {
+        // TODO implement validation
+    }, [formData.email, formData.password])
 
-        // attempt to login to API
-        // if success, navigate to home
-        // else, display error(s)
-        console.log(formData)
+
+
+    if (authorization) {
+        return <Navigate to="/" replace />
     }
 
-
-
-    if (isLoggedIn)
-        return <Navigate to="/" replace />
-
-
-
     return (
-        <div className="login">
+        <div>
             <form onSubmit={handleSubmit}>
-                <Email id="email" value={formData.email} label="Email" handleChange={handleChange} />
-                <br />
-
-                <Password id="password" value={formData.password} label="Password" handleChange={handleChange} />
-                <br />
-                <br />
-
+                <Email id="email" value={formData.email} label="Email" required={true} handleChange={handleChange} />
+                <Password id="password" value={formData.password} label="Password" required={true} handleChange={handleChange} />
                 <button>Login</button>
             </form>
         </div >

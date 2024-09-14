@@ -12,6 +12,13 @@ import Logout from './pages/Logout.tsx'
 import Signup from './pages/Signup.tsx'
 import Profile from './pages/Profile.tsx'
 
+import InventoryLayout from './components/InventoryLayout.tsx'
+import Inventory from './pages/SearchInventory/Inventory.tsx'
+import BookTable from './pages/SearchInventory/BookTable.tsx'
+import DeviceTable from './pages/SearchInventory/DeviceTable.tsx'
+import IO_CableTable from './pages/SearchInventory/IO_CableTable.tsx'
+import EquipmentTable from './pages/SearchInventory/EquipmentTable.tsx'
+
 // AUTHORIZATION
 import LoginRequired from './components/LoginRequired.tsx'
 import AdminRequired from './components/AdminRequired.tsx'
@@ -32,12 +39,6 @@ import DeleteInventory from './pages/Admin/DeleteInventory.tsx'
 import RetireInventory from './pages/Admin/RetireInventory.tsx'
 
 import ManageUsers from './pages/Admin/ManageUsers.tsx'
-import BookTable from './pages/SearchInventory/BookTable.tsx'
-import DeviceTable from './pages/SearchInventory/DeviceTable.tsx'
-import IO_CableTable from './pages/SearchInventory/IO_CableTable.tsx'
-import EquipmentTable from './pages/SearchInventory/EquipmentTable.tsx'
-import InventoryLayout from './components/InventoryLayout.tsx'
-import Inventory from './pages/SearchInventory/Inventory.tsx'
 
 
 

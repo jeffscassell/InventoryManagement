@@ -3,14 +3,21 @@ import React from 'react'
 
 
 interface Props {
-    id: string,
-    label: string,
-    value: string,
-    required: boolean,
-    handleChange: React.ChangeEventHandler
+  id: string,
+  label: string,
+  value: string,
+  handleChange: React.ChangeEventHandler,
+  required?: boolean,
+  autoComplete?: string
 }
 
 export default function Text(props: Props) {
+
+  const { required, autoComplete } = {
+    required: false,
+    autoComplete: "on",
+    ...props
+}
     
   return (
     <div className="form--text">
@@ -18,11 +25,11 @@ export default function Text(props: Props) {
                 <br />
                 <input
                     type="text"
-                    required={props.required}
-                    className=""
+                    required={required}
                     name={props.id}
                     value={props.value}
                     onChange={props.handleChange}
+                    autoComplete={autoComplete}
                     id={props.id}
                 />
     </div>

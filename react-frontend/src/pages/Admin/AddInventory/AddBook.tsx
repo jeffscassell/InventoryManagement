@@ -125,6 +125,7 @@ export default function AddBook() {
                 <br />
 
                 {/* TODO add storage location selection */}
+                {/* TODO add quantity selection, and modify returned serial field to include additional serials */}
                 
                 <AddInventoryFooter
                     formData={formData}

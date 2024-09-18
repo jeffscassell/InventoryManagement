@@ -15,12 +15,12 @@ export default function AddIO_Cable() {
     }
     const [formData, setFormData] = React.useState(startingState)
     const [requiredFields, setRequiredFields] = React.useState([formData.cableType, formData.length])
-    
+
     const cableTypes = ["Ethernet", "Power", "USB", "Lightning", "Thunderbolt"]
     const usbConnectors = ["USB-A", "USB-B", "USB-C", "Mini", "Micro"]
-    
-    
-    
+
+
+
     React.useEffect(() => {
         if (formData.cableType === "USB")
             setRequiredFields([formData.cableType, formData.length, formData.usbConnectorA, formData.usbConnectorB])
@@ -30,18 +30,18 @@ export default function AddIO_Cable() {
             // TODO check if this is necessary during API implementation
             // clear the USB end connection inputs (in case this interferes with API processing down the line)
             if (formData.usbConnectorA || formData.usbConnectorB)
-                setFormData(oldFormData => ({...oldFormData, usbConnectorA: "", usbConnectorB: ""}))
+                setFormData(oldFormData => ({ ...oldFormData, usbConnectorA: "", usbConnectorB: "" }))
         }
     }, [formData.cableType, formData.length, formData.usbConnectorA, formData.usbConnectorB])
-    
+
     // React.useEffect(() => {
-        //     // retrieve cable types from API
-        // }, [])
+    //     // retrieve cable types from API
+    // }, [])
     // }
-        
+
     function handleChange(event: React.FormEvent<HTMLInputElement> | React.FormEvent<HTMLSelectElement> | React.FormEvent<HTMLTextAreaElement>) {
-        const {name, value} = event.currentTarget
-        
+        const { name, value } = event.currentTarget
+
         setFormData(oldFormData => {
             return {
                 ...oldFormData,
@@ -82,11 +82,11 @@ export default function AddIO_Cable() {
                             className="form--input required"
                         >
                             <option value="">-- Choose --</option>
-                                {usbConnectors.map(type => <option value={type} key={type}>{type}</option>)}
+                            {usbConnectors.map(type => <option value={type} key={type}>{type}</option>)}
                         </select>
                         <br />
                         <br />
-                        
+
                         <label htmlFor="usbConnectorB">USB End Connection</label>
                         <br />
                         <select
@@ -97,7 +97,7 @@ export default function AddIO_Cable() {
                             className="form--input required"
                         >
                             <option value="">-- Choose --</option>
-                                {usbConnectors.map(type => <option value={type} key={type}>{type}</option>)}
+                            {usbConnectors.map(type => <option value={type} key={type}>{type}</option>)}
                         </select>
                         <br />
                         <br />
@@ -129,7 +129,7 @@ export default function AddIO_Cable() {
                 />
                 <br />
                 <br />
-                
+
                 <label htmlFor="description">Description</label>
                 <br />
                 <textarea
@@ -145,7 +145,8 @@ export default function AddIO_Cable() {
                 <br />
 
                 {/* TODO add storage location selection */}
-                
+                {/* TODO add quantity selection, and modify returned serial field to include additional serials */}
+
                 <AddInventoryFooter
                     formData={formData}
                     setFormData={setFormData}

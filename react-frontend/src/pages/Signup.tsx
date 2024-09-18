@@ -1,4 +1,6 @@
 import React from 'react'
+import { useNavigate } from 'react-router-dom'
+
 import Text from '../components/inputs/Text'
 import Email from '../components/inputs/Email'
 import Password from '../components/inputs/Password'
@@ -25,10 +27,15 @@ export default function Signup() {
         matchPassword: ""
     }
     const [errors, setErrors] = React.useState(errorsStartingState)
+    const [feedback, setFeedback] = React.useState("")
+    
     const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]{1,}\.[a-zA-Z0-9._%+-]{1,}@(utsa|my.utsa).edu$/
     const NAME_REGEX = /^[a-zA-Z' -]{2,}$/
     const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{10,}$/
     const PHONE_REGEX = /^\d{3}[-. ]?\d{3}[-. ]?\d{4}$/
+
+    const SIGNUP_URL = "/api/signup"
+    const navigate = useNavigate()
 
 
 
@@ -43,16 +50,40 @@ export default function Signup() {
         })
     }
 
-    function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault()
 
-        // if any errors, don't submit
+        // if any errors, stop
         if (errors.email || errors.firstName || errors.lastName || errors.phone || errors.password || errors.matchPassword)
             return
 
-        // TODO submit to API
-        // TODO if success, navigate to login page
-        // TODO else, display error(s)
+        // submit to API
+        // try {
+        //     const response = await axios.post(
+        //         SIGNUP_URL,
+        //         JSON.stringify({
+        //             email: formData.email,
+        //             firstName: formData.firstName,
+        //             lastName: formData.lastName,
+        //             phone: formData.phone,
+        //             password: formData.password
+        //         }),
+        //         {
+        //             headers: { "Content-Type": "application/json" },
+        //             withCredentials: true  // use the JWT http-only cookie
+        //         }
+        //     )
+
+        //     // if we made it this far without any errors, continue to login page
+        //     navigate("/login")
+        // } catch (error) {
+        //     if (!error?.response)
+        //         setFeedback("No response from server")
+        //     else if (error.response?.status === 409)
+        //         setFeedback("Email is already registered")
+        //     else
+        //         setFeedback("Sign-up failed, unknown error")
+        // }
 
         console.log(formData)
     }

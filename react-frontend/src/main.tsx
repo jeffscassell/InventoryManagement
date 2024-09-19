@@ -43,40 +43,40 @@ import ManageUsers from './pages/Admin/ManageUsers.tsx'
 
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
-    <React.StrictMode>
-        <AuthorizationProvider>
-            <BrowserRouter>
-                <Routes>
-                    <Route path="/" element={<Layout />}>
-                        <Route path="login" element={<Login />} />
-                        <Route path="signup" element={<Signup />} />
-                        <Route path="logout" element={<Logout />} />
+   <React.StrictMode>
+      <AuthorizationProvider>
+         <BrowserRouter>
+            <Routes>
+               <Route path="/" element={<Layout />}>
+                  <Route path="login" element={<Login />} />
+                  <Route path="signup" element={<Signup />} />
+                  <Route path="logout" element={<Logout />} />
 
-                        <Route element={<AuthorizationRequired />}>
-                            <Route index element={<Home />} />
-                            <Route path="history" element={<History />} />
-                            <Route path="profile" element={<Profile />} />
-                            <Route path="inventory" element={<Inventory />} />
+                  <Route element={<AuthorizationRequired />}>
+                     <Route index element={<Home />} />
+                     <Route path="history" element={<History />} />
+                     <Route path="profile" element={<Profile />} />
+                     <Route path="inventory" element={<Inventory />} />
 
-                            <Route element={<AuthorizationRequired adminRequired={true} />}>
-                                <Route path="admin" element={<AdminLayout />}>
-                                    <Route index element={<CheckInInventory />} />
-                                    <Route path="add-book" element={<AddBook />} />
-                                    <Route path="add-device" element={<AddDevice />} />
-                                    <Route path="add-equipment" element={<AddEquipment />} />
-                                    <Route path="add-io-cable" element={<AddIO_Cable />} />
+                     <Route element={<AuthorizationRequired adminRequired={true} />}>
+                        <Route path="admin" element={<AdminLayout />}>
+                           <Route index element={<CheckInInventory />} />
+                           <Route path="add-book" element={<AddBook />} />
+                           <Route path="add-device" element={<AddDevice />} />
+                           <Route path="add-equipment" element={<AddEquipment />} />
+                           <Route path="add-io-cable" element={<AddIO_Cable />} />
 
-                                    <Route path="edit-inventory" element={<EditInventory />} />
-                                    <Route path="delete-inventory" element={<DeleteInventory />} />
-                                    <Route path="retire-inventory" element={<RetireInventory />} />
+                           <Route path="edit-inventory" element={<EditInventory />} />
+                           <Route path="delete-inventory" element={<DeleteInventory />} />
+                           <Route path="retire-inventory" element={<RetireInventory />} />
 
-                                    <Route path="manage-users" element={<ManageUsers />} />
-                                </Route>
-                            </Route>
+                           <Route path="manage-users" element={<ManageUsers />} />
                         </Route>
-                    </Route>
-                </Routes>
-            </BrowserRouter>
-        </AuthorizationProvider>
-    </React.StrictMode>
+                     </Route>
+                  </Route>
+               </Route>
+            </Routes>
+         </BrowserRouter>
+      </AuthorizationProvider>
+   </React.StrictMode>
 )

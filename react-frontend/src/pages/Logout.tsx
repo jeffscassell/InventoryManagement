@@ -1,19 +1,25 @@
 import React from 'react'
 import { Navigate } from 'react-router-dom'
 
-import { AuthorizationContext } from '../components/AuthorizationProvider'
-
+import useAuthorization from '../hooks/useAuthorization'
+// import useLogout from '../hooks/useLogout'
 
 
 export default function Logout() {
 
-    const { setAuthorization } = React.useContext(AuthorizationContext)
-
-    // TODO implement with API
-    // TODO fix infinite nesting update loop
+    const { setAuthorization } = useAuthorization()
+    // const logout = useLogout()
 
     // necessary to useEffect so that state can update correctly (avoid conflict with AuthorizationProvider component)
     React.useEffect(() => {
+        
+        // async function doLogout() {
+        //     await logout()
+        // }
+
+        // doLogout()
+
+        // TODO remove after development
         setAuthorization({ email: "", firstName: "", lastName: "", phone: "", accessToken: "" })
     }, [])
 

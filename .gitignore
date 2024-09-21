@@ -8,3 +8,7 @@ flask_session/
 MySQL Server.bat
 __pycache__
 ~$*
+.env
+Lib/
+Scripts/
+pyvenv.cfg

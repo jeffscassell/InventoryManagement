@@ -50,6 +50,7 @@ export default function AddBook() {
                     name="title"
                     value={formData.title}
                     onChange={handleOnChange}
+                    required
                     id={id+"-title"}
                 />
                 <br />
@@ -63,6 +64,7 @@ export default function AddBook() {
                     name="author"
                     value={formData.author}
                     onChange={handleOnChange}
+                    required
                     id={id+"-author"}
                     list={id+"-authorDatalist"}
                 />
@@ -85,7 +87,7 @@ export default function AddBook() {
                 <br />
                 <br />
                 
-                <label htmlFor={id+"-isbn"}>ISBN </label>
+                <label htmlFor={id+"-isbn"}>ISBN</label>
                 <br />
                 <input
                     type="text"
@@ -93,12 +95,13 @@ export default function AddBook() {
                     name="isbn"
                     value={formData.isbn}
                     onChange={handleOnChange}
+                    required
                     id={id+"-isbn"}
                 />
                 <br />
                 <br />
 
-                <label htmlFor={id+"-publishingYear"}>Publishing Year </label>
+                <label htmlFor={id+"-publishingYear"}>Publishing Year</label>
                 <br />
                 <input
                     type="text"
@@ -111,7 +114,7 @@ export default function AddBook() {
                 <br />
                 <br />
 
-                <label htmlFor={id+"-pageCount"}>Page Count </label>
+                <label htmlFor={id+"-pageCount"}>Page Count</label>
                 <br />
                 <input
                     type="text"

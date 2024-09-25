@@ -1,11 +1,20 @@
-export interface AuthorizationObject {
-    email: string,  // TODO in place of username -- bad practice?
-    firstName: string,
-    lastName: string,
-    phone: string,
+export interface User {
+    email: string,
     accessToken: string
 }
 
-export interface JwtToken {
+export interface AccessToken {
+    firstName: string,
+    lastName: string,
+    phone: string,
     isAdmin: boolean
+}
+
+export interface Record {
+    recordId: number,
+    name: string,
+    inventorySerial: string,
+    dateCheckedOut: Date,
+    dateDue: Date,
+    dateCheckedIn: Date | null
 }

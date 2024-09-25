@@ -2,7 +2,8 @@ import { NavLink } from "react-router-dom"
 import { jwtDecode } from 'jwt-decode'
 
 import useAuthorization from '../hooks/useAuthorization'
-import { JwtToken } from '../types'
+import { AccessToken } from '../types'
+import Banner from "./Banner"
 
 
 
@@ -13,25 +14,28 @@ export default function NavBar() {
     
     let isAdmin
     if (isLoggedIn){
-        const accessToken: JwtToken = jwtDecode(authorization.accessToken)
+        const accessToken: AccessToken = jwtDecode(authorization.accessToken)
         isAdmin = accessToken.isAdmin
     } else
         isAdmin = false
 
     
 
+    // TODO remove dashes after CSS update
     return (
         <div className="nav-bar">
+            <Banner />
+            
             {isLoggedIn ?
             <>
-                <NavLink to="/">Home</NavLink>
-                <NavLink to="/inventory">Inventory</NavLink>
-                {isAdmin && <NavLink to="/admin">Admin</NavLink>}
-                <NavLink to="/history">History</NavLink>
+                <NavLink to="/">Home</NavLink>--
+                <NavLink to="/inventory">Inventory</NavLink>--
+                {isAdmin && <NavLink to="/admin">Admin</NavLink>}--
+                <NavLink to="/history">History</NavLink>--
                 <NavLink to="/logout">Logout</NavLink>
             </> :
             <>
-                <NavLink to="/login">Log In</NavLink>
+                <NavLink to="/login">Log In</NavLink>--
                 <NavLink to="/signup">Sign Up</NavLink>
             </>
             }

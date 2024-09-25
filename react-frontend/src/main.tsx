@@ -11,6 +11,8 @@ import Login from './pages/Login.tsx'
 import Logout from './pages/Logout.tsx'
 import Signup from './pages/Signup.tsx'
 import Profile from './pages/Profile.tsx'
+import RecordDetail from './pages/RecordDetail.tsx'
+import ItemDetail from './pages/ItemDetail.tsx'
 
 import InventoryLayout from './components/InventoryLayout.tsx'
 import Inventory from './pages/SearchInventory/Inventory.tsx'
@@ -56,6 +58,8 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
                      <Route index element={<Home />} />
                      <Route path="history" element={<History />} />
                      <Route path="profile" element={<Profile />} />
+                     <Route path="record/:id" element={<RecordDetail />} />
+                     <Route path="item/:id" element={<ItemDetail />} />
                      <Route path="inventory" element={<Inventory />} />
 
                      <Route element={<AuthorizationRequired adminRequired={true} />}>

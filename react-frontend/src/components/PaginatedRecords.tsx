@@ -1,23 +1,29 @@
-import React from "react"
+import {  useNavigate, useSearchParams } from "react-router-dom"
+
+import { Record } from "../types"
+import { TimeUtilities as utils } from "../utils"
 
 
-
-interface Record {
-    name: string,
-    inventorySerial: string,
-    dateCheckedOut: Date,
-    dateDue: Date,
-    dateCheckedIn: Date | null
-}
 
 interface Props {
     data: Record[],
-    rowsPerPage: number
+    rowsPerPage: number,
+    hideCheckedIn?: boolean
 }
 
 export default function PaginatedRecords(props: Props) {
-    // State for current page
-    const [currentPage, setCurrentPage] = React.useState(1)
+
+    // option to hide the Date Checked In column, for use by the Home component
+    // default is to show the column if prop isn't provided
+    const { hideCheckedIn } = {
+        hideCheckedIn: false,
+        ...props
+    }
+
+    const [searchParameters, setSearchParameters] = useSearchParams()
+
+    const navigate = useNavigate()
+    const currentPage = Number(searchParameters.get("page")) || 1
 
     // Calculate the total number of pages
     const totalPages = Math.ceil(props.data.length / props.rowsPerPage)
@@ -32,45 +38,16 @@ export default function PaginatedRecords(props: Props) {
     // Function to handle page change
     const handlePageChange = (pageNumber: number) => {
         if (pageNumber >= 1 && pageNumber <= totalPages) {
-            setCurrentPage(pageNumber)
+            setSearchParameters( oldParams => {
+                return {...oldParams,
+                    page: String(pageNumber)
+                }
+            })
         }
     }
 
-    function getDaysRemaing(dueDate: Date): number {
-        const sampleCurrentDate = new Date("2024-09-21 12:00")
-        return Math.ceil((dueDate.getTime() - sampleCurrentDate.getTime()) / 1000 / 60 / 60 / 24)
-    }
-
-    function getDayName(dayNumber: number): string {
-        let dayName = ""
-        switch (dayNumber){
-            case 0:
-                dayName = "Sun"
-                break
-            case 1:
-                dayName = "Mon"
-                break
-            case 2:
-                dayName = "Tue"
-                break
-            case 3:
-                dayName = "Wed"
-                break
-            case 4:
-                dayName = "Thu"
-                break
-            case 5:
-                dayName = "Fri"
-                break
-            case 6:
-                dayName = "Sat"
-                break
-        }
-        return dayName
-    }
-
-    function getTimeStamp(date: Date): string {
-        return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()} (${getDayName(date.getDay())}) ${date.getHours()}:${date.getMinutes()}`
+    function handleRowClick(recordId: number) {
+        navigate(`/record/${recordId}`)
     }
 
 
@@ -84,18 +61,23 @@ export default function PaginatedRecords(props: Props) {
                         <th>Name</th>
                         <th>Date Checked Out</th>
                         <th>Date Due</th>
-                        <th>Date Checked In</th>
+                        {!hideCheckedIn && <th>Date Checked In</th>}
                         <th>Days Remaining</th>
                     </tr>
                 </thead>
                 <tbody>
                     {currentData.map((record, index) => (
-                        <tr key={index} className={!record.dateCheckedIn && getDaysRemaing(record.dateDue) < 0 ? "overdue" : ""}>
+                        <tr
+                            key={index}
+                            className={!record.dateCheckedIn && utils.getDaysRemaing(record.dateDue) < 0 ? "overdue" : ""}
+                            style={{ cursor: "pointer"}}
+                            onMouseUp={() => handleRowClick(record.recordId)}
+                        >
                             <td>{record.name}</td>
-                            <td>{getTimeStamp(record.dateCheckedOut)}</td>
-                            <td>{getTimeStamp(record.dateDue)}</td>
-                            <td>{record.dateCheckedIn ? getTimeStamp(record.dateCheckedIn) : ""}</td>
-                            <td>{record.dateCheckedIn ? "" : getDaysRemaing(record.dateDue)}</td>
+                            <td>{utils.getTimeStamp(record.dateCheckedOut)}</td>
+                            <td>{utils.getTimeStamp(record.dateDue)}</td>
+                            {!hideCheckedIn && <td>{record.dateCheckedIn ? utils.getTimeStamp(record.dateCheckedIn) : ""}</td>}
+                            <td>{record.dateCheckedIn ? "" : utils.getDaysRemaing(record.dateDue)}</td>
                         </tr>
                     ))}
                 </tbody>

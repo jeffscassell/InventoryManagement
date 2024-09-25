@@ -5,6 +5,9 @@ import Email from '../components/inputs/Email'
 import Password from '../components/inputs/Password'
 import useAuthorization from '../hooks/useAuthorization'
 
+// TODO remove after development
+import { sampleAdmin, sampleUser } from '../sampleUser'
+
 
 
 export default function Login() {
@@ -58,15 +61,11 @@ export default function Login() {
         //         setFeedback("Login failed")
         // }
 
-        // temporary for development testing
-        const adminToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc0FkbWluIjp0cnVlLCJpYXQiOjE3MjY2MDIwNTV9.3hhk0eM9bN7079eUiTuMHabGKDtr8N3PHPSEms9dzyc"
-        const userToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc0FkbWluIjpmYWxzZSwiaWF0IjoxNzI2NjAyMDI5fQ.QxtXso0w9e6VhbAy5Rdwn035tde49TjLHCRADgxo3lg"
-
-        if (formData.email === "abc123@utsa.edu" && formData.password === "abc123")
-            setAuthorization({email: formData.email, firstName: "Bob", lastName: "Dole", phone: "210.555.1234", accessToken: adminToken})
-
+        // TODO remove after development
+        if (formData.email === "tyler.durden@utsa.edu" && formData.password === "abc123")
+            setAuthorization(sampleAdmin)
         if (formData.email === "john.smith@utsa.edu" && formData.password === "password")
-            setAuthorization({email: formData.email, firstName: "John", lastName: "Smith", phone: "", accessToken: userToken})
+            setAuthorization(sampleUser)
 
     }
 
@@ -77,13 +76,27 @@ export default function Login() {
     }
 
     // input validation
-    React.useEffect(() => {
-        // TODO implement form validation
-    }, [formData.email, formData.password])
+    // React.useEffect(() => {
+    //     // TODO implement form validation
+    // }, [formData.email, formData.password])
+
+    // TODO remove after development
+    function fillAdmin() {
+        setFormData({
+            email: "tyler.durden@utsa.edu",
+            password: "abc123"
+        })
+    }
+
+    function fillUser() {
+        setFormData({
+            email: "john.smith@utsa.edu",
+            password: "password"
+        })
+    }
 
 
 
-    // TODO best practice way to handle this?
     // if user is already authenticated, redirect to home page
     if (authorization?.email) {
         return <Navigate to="/" replace />
@@ -95,8 +108,15 @@ export default function Login() {
             <form onSubmit={handleSubmit}>
                 <Email id="email" value={formData.email} label="Email" required={true} handleChange={handleChange} />
                 <Password id="password" value={formData.password} label="Password" required={true} handleChange={handleChange} />
+                <br />
                 <button>Login</button>
             </form>
+
+            {/* TODO remove after development */}
+            <br />
+            <br />
+            <button onMouseUp={fillAdmin}>Fill Admin Details</button>
+            <button onMouseUp={fillUser}>Fill User Details</button>
         </div >
     )
 }

@@ -3,7 +3,11 @@ import ReactDOM from 'react-dom/client'
 import 'bootstrap/dist/css/bootstrap.css'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 
+
+
+//=========
 // MAIN APP
+//=========
 import Layout from './components/Layout.tsx'
 import Home from './pages/Home.tsx'
 import History from './pages/History.tsx'
@@ -25,7 +29,9 @@ import EquipmentTable from './pages/SearchInventory/EquipmentTable.tsx'
 import { AuthorizationProvider } from './components/AuthorizationProvider.tsx'
 import AuthorizationRequired from './components/AuthorizationRequired.tsx'
 
+//======
 // ADMIN
+//======
 import AdminLayout from './components/AdminLayout.tsx'
 
 // adding inventory

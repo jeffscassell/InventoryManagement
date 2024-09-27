@@ -48,10 +48,10 @@ export default function AddDevice() {
         ],
         addresses: [
             {
-                name: "Ipv4",
+                name: "IPv4",
                 value: ""
             }, {
-                name: "Ipv6",
+                name: "IPv6",
                 value: ""
             }, {
                 name: "MAC",
@@ -66,7 +66,6 @@ export default function AddDevice() {
     // addresses.map((address) => {
     //     addressAttributes[address] = ""
     // })
-    const id = React.useId()
     const [formData, setFormData] = React.useState<FormData>(startingState)
     const requiredFields = [formData.deviceName, formData.manufacturer, formData.deviceType]
 
@@ -78,20 +77,24 @@ export default function AddDevice() {
     // fetch features from API
     // }, [])
 
-    function handleChange(event: React.FormEvent<HTMLInputElement> | React.FormEvent<HTMLTextAreaElement>, index?: number, typeName?: string) {
-        const { name, value, checked } = event.currentTarget
+    function handleChange(
+        event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+        index?: number,
+        typeName?: string
+    ) {
+        if (event.target instanceof HTMLInputElement) {
+            const { name, value, checked } = event.target
 
-        setFormData(oldFormData => {
-            if (typeName === "features") {
-                return {
-                    ...oldFormData,
-                    features:
-                        oldFormData.features.map((feature, loc) =>
-                            loc === index ? { name: name, checked: checked } : feature
-                        )
-                }
-            } else
-                if (typeName === "addresses") {
+            setFormData(oldFormData => {
+                if (typeName === "features") {
+                    return {
+                        ...oldFormData,
+                        features:
+                            oldFormData.features.map((feature, loc) =>
+                                loc === index ? { name: name, checked: checked } : feature
+                            )
+                    }
+                } else if (typeName === "addresses") {
                     return {
                         ...oldFormData,
                         addresses:
@@ -104,13 +107,23 @@ export default function AddDevice() {
                         ...oldFormData,
                         [name]: value
                     }
-        })
+            })
+        } else {
+            const { name, value } = event.target
+
+            setFormData(oldFormData => {
+                return {
+                    ...oldFormData,
+                    [name]: value
+                }
+            })
+        }
     }
 
 
     return (
         <form className="form">
-            <label htmlFor={id + "-deviceName"}>Device Name</label>
+            <label htmlFor={"deviceName"}>Device Name</label>
             <br />
             <input
                 type="text"
@@ -118,12 +131,12 @@ export default function AddDevice() {
                 name="deviceName"
                 value={formData.deviceName}
                 onChange={handleChange}
-                id={id + "-deviceName"}
+                id={"deviceName"}
             />
             <br />
             <br />
 
-            <label htmlFor={id + "-model"}>Model</label>
+            <label htmlFor={"model"}>Model</label>
             <br />
             <input
                 type="text"
@@ -131,12 +144,12 @@ export default function AddDevice() {
                 name="model"
                 value={formData.model}
                 onChange={handleChange}
-                id={id + "-model"}
+                id={"model"}
             />
             <br />
             <br />
 
-            <label htmlFor={id + "-modelYear"}>Year</label>
+            <label htmlFor={"modelYear"}>Year</label>
             <br />
             <input
                 type="text"
@@ -144,12 +157,12 @@ export default function AddDevice() {
                 name="modelYear"
                 value={formData.modelYear}
                 onChange={handleChange}
-                id={id + "-modelYear"}
+                id={"modelYear"}
             />
             <br />
             <br />
 
-            <label htmlFor={id + "-version"}>Version</label>
+            <label htmlFor={"version"}>Version</label>
             <br />
             <input
                 type="text"
@@ -157,12 +170,12 @@ export default function AddDevice() {
                 name="version"
                 value={formData.version}
                 onChange={handleChange}
-                id={id + "-version"}
+                id={"version"}
             />
             <br />
             <br />
 
-            <label htmlFor={id + "-serialNumber"}>Serial Number</label>
+            <label htmlFor={"serialNumber"}>Serial Number</label>
             <br />
             <input
                 type="text"
@@ -170,25 +183,24 @@ export default function AddDevice() {
                 name="serialNumber"
                 value={formData.serialNumber}
                 onChange={handleChange}
-                id={id + "-serialNumber"}
+                id={"serialNumber"}
             />
             <br />
             <br />
 
-            <label htmlFor={id + "-notes"}>Notes</label>
+            <label htmlFor={"notes"}>Notes</label>
             <br />
             <textarea
                 className="form--input required"
                 name="notes"
                 value={formData.notes}
                 onChange={handleChange}
-                id={id + "-notes"}
-
+                id={"notes"}
             />
             <br />
             <br />
 
-            <label htmlFor={id + "-manufacturer"}>Manufacturer</label>
+            <label htmlFor={"manufacturer"}>Manufacturer</label>
             <br />
             <input
                 type="search"
@@ -196,16 +208,16 @@ export default function AddDevice() {
                 name="manufacturer"
                 value={formData.manufacturer}
                 onChange={handleChange}
-                id={id + "-manufacturer"}
-                list={id + "manufacturerDatalist"}
+                id={"manufacturer"}
+                list={"manufacturerDatalist"}
             />
-            <datalist id={id + "manufacturerDatalist"}>
-                {manufacturers.map((manufacturer, index) => <option value={manufacturer} key={index} />)}
+            <datalist id={"manufacturerDatalist"}>
+                {manufacturers.map((manufacturer) => <option value={manufacturer} key={manufacturer} />)}
             </datalist>
             <br />
             <br />
 
-            <label htmlFor={id + "-deviceType"}>Type</label>
+            <label htmlFor={"deviceType"}>Type</label>
             <br />
             <input
                 type="search"
@@ -213,11 +225,11 @@ export default function AddDevice() {
                 name="deviceType"
                 value={formData.deviceType}
                 onChange={handleChange}
-                id={id + "-deviceType"}
-                list={id + "deviceTypeDatalist"}
+                id={"deviceType"}
+                list={"deviceTypeDatalist"}
             />
-            <datalist id={id + "deviceTypeDatalist"}>
-                {deviceTypes.map((deviceType, index) => <option value={deviceType} key={index} />)}
+            <datalist id={"deviceTypeDatalist"}>
+                {deviceTypes.map((deviceType) => <option value={deviceType} key={deviceType} />)}
             </datalist>
             <br />
             <br />
@@ -226,21 +238,20 @@ export default function AddDevice() {
             <div className="check-list required">
                 {formData.features.map((feature, index) => {
                     return (
-                        <>
+                        <div key={feature.name}>
+                            <label htmlFor={feature.name}>{feature.name}</label>
                             <input
                                 type="checkbox"
                                 className="check-list-item required"
                                 name={feature.name}
                                 checked={feature.checked}
-                                key={index + feature.name}
                                 onChange={(featuresChangeEvent) => handleChange(featuresChangeEvent, index, "features")}
-                                id={id + feature.name}
+                                id={feature.name}
                             />
-                            <label key={index + feature.name + "Label"} htmlFor={id + feature.name}>{feature.name}</label>
                             <br />
-                        </>)
-                })
-                }
+                        </div>
+                    )
+                })}
             </div>
             <br />
 
@@ -248,19 +259,19 @@ export default function AddDevice() {
             <br />
             <div className="address-list required">
                 {formData.addresses.map((address, index) =>
-                    <>
-                        <label key={index + address.name + "Label"} htmlFor={id + address.name}>{address.name} : </label>
+                    <div key={address.name}>
+                        <label htmlFor={address.name}>{address.name} : </label>
                         <input
                             type="text"
                             className="address-list-item required"
                             name="addresses"
                             value={address.value}
                             onChange={(addressChangeEvent) => handleChange(addressChangeEvent, index, "addresses")}
-                            id={id + address.name}
-                            key={index + address.name}
+                            id={address.name}
                         />
                         <br />
-                    </>)}
+                    </div>
+                )}
             </div>
 
             {/* TODO add storage location selection */}

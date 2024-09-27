@@ -30,7 +30,7 @@ export default function NavBar() {
             <>
                 <NavLink to="/">Home</NavLink>--
                 <NavLink to="/inventory">Inventory</NavLink>--
-                {isAdmin && <NavLink to="/admin">Admin</NavLink>}--
+                {isAdmin && <><NavLink to="/admin">Admin</NavLink>--</>}
                 <NavLink to="/history">History</NavLink>--
                 <NavLink to="/logout">Logout</NavLink>
             </> :

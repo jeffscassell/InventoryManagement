@@ -6,7 +6,7 @@ import Password from '../components/inputs/Password'
 import useAuthorization from '../hooks/useAuthorization'
 
 // TODO remove after development
-import { sampleAdmin, sampleUser } from '../sampleUser'
+import { users } from '../sampleUsers'
 
 
 
@@ -63,9 +63,9 @@ export default function Login() {
 
         // TODO remove after development
         if (formData.email === "tyler.durden@utsa.edu" && formData.password === "abc123")
-            setAuthorization(sampleAdmin)
+            setAuthorization(users[0])
         if (formData.email === "john.smith@utsa.edu" && formData.password === "password")
-            setAuthorization(sampleUser)
+            setAuthorization(users[1])
 
     }
 
@@ -97,9 +97,9 @@ export default function Login() {
 
 
 
-    // if user is already authenticated, redirect to home page
+    // if user is already authenticated, redirect
     if (authorization?.email) {
-        return <Navigate to="/" replace />
+        return <Navigate to={previousUrl} replace />
     }
 
     return (

@@ -11,7 +11,7 @@ export default function RecordDetail() {
 
     const parameters = useParams()
 
-    //! non-number manual input could cause a crash?
+    //! could non-number manual input cause a crash?
     const recordId = Number(parameters.id)  // found in URL -- /record/:id
     const [record, setRecord] = React.useState<Record>()
 

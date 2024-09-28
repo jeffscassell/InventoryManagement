@@ -20,7 +20,7 @@ export default function Logout() {
         // doLogout()
 
         // TODO remove after development
-        setAuthorization({ email: "", firstName: "", lastName: "", phone: "", accessToken: "" })
+        setAuthorization({ email: "", accessToken: "" })
     }, [])
 
 

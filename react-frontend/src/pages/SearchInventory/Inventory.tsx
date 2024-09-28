@@ -1,6 +1,8 @@
 import React from 'react'
-import DataTable, { TableColumn } from 'react-data-table-component'
-
+import {AgGridReact} from 'ag-grid-react'
+import 'ag-grid-community/styles/ag-grid.css'
+import 'ag-grid-community/styles/ag-theme-alpine.css'
+import { ColDef, RowClickedEvent } from 'ag-grid-community'
 
 interface InventoryItem {
     inventory_Serial: string,
@@ -10,40 +12,75 @@ interface InventoryItem {
 }
 
 export default function Inventory() {
-    const [filterData, setFilterData] = React.useState(
-        {
-            number: 10,
-            search: "",
+  
+  const [search, setSearch] = React.useState('')
+  const columns: ColDef<InventoryItem>[] = [
+    { headerName: 'Inventory Serial', field: 'inventory_Serial', flex: 2, sortable: true },
+    { headerName: 'Item Name', field: 'inventory_displayName', flex: 1, sortable: true },
+    { headerName: 'Inventory Type', field: 'inventory_type_displayName', flex: 1, sortable: true },
+    { headerName: 'Location', field: 'inventory_location', flex: 1, sortable: false }
+  ]
+  const inventoryData: InventoryItem[] = 
+    [...Array(10)].map( (value ,index) => {
+      return {
+        inventory_Serial: "ICF-100" + index,
+        inventory_displayName: "Item " + (index + 1),
+        inventory_type_displayName: "Inventory",
+        inventory_location: "Npb 2.260"
+      }
+    })
+    const [filteredData, setFilteredData] = React.useState<InventoryItem[]>(inventoryData)
 
-        }
-    )
+  function handleRowClicked(event: RowClickedEvent<InventoryItem>) {
+    if (event.data){
+      console.log('Inventory Serial:', event.data?.inventory_Serial)
+    }
+    else{
+      console.log('No Data Available for this row')
+    }
+  }
 
 
 
-    const columns: TableColumn<InventoryItem>[] = [
-        { name: 'Inventory Serial', selector: (row: InventoryItem) => row.inventory_Serial, sortable: true },
-        { name: 'Item Name', selector: (row: InventoryItem) => row.inventory_displayName, sortable: true },
-        { name: 'Inventory Type', selector: (row: InventoryItem) => row.inventory_type_displayName, sortable: true },
-        { name: 'Location', selector: (row: InventoryItem) => row.inventory_location, sortable: false }
-    ]
 
-    const inventoryData: InventoryItem[] =
-        [...Array(filterData.number)].map((value, index) => {
-            return {
-                inventory_Serial: "ICF-100" + index,
-                inventory_displayName: "Item " + (index + 1),
-                inventory_type_displayName: "Inventory",
-                inventory_location: "Npb 2.260"
-            }
-        })
+  React.useEffect(()=>
+  {
+    const result = inventoryData.filter((inventoryItem)=>{
+      return (
+        inventoryItem.inventory_displayName.toLowerCase().match(search.toLowerCase()) ||
+        inventoryItem.inventory_type_displayName.toLowerCase().match(search.toLowerCase()) ||
+        inventoryItem.inventory_Serial.toLowerCase().match(search.toLowerCase()) ||
+        inventoryItem.inventory_location.toLowerCase().match(search.toLowerCase())
+      )
+    })
+    setFilteredData(result)
+  },[search])
 
-    return (
-        <>
-            <div className="inventory">Inventory</div>
-            <DataTable
-                columns={columns}
-                data={inventoryData}
-            />
-        </>
-    )
+
+
+
+  return (
+    < div style={{width: '100%'}}>
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+    <div className="inventory" >Inventory Items</div>
+      <input 
+      className="search-bar"
+      type="text"
+      placeholder="Search"
+      value={search}
+      onChange={(searchEvent)=>(setSearch(searchEvent.target.value))}
+      style={{ padding: '5px', width: '200px'}}
+      />
+      </div>
+      <div className="ag-theme-alpine" style={{ height: 400, width: '100%' }}>
+      <AgGridReact
+        pagination={true}
+        paginationPageSize={10}
+        columnDefs={columns}
+        rowData={filteredData}
+        onRowClicked={handleRowClicked}
+      />
+      </div>
+    </div>
+  )
 }

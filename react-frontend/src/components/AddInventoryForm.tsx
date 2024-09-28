@@ -39,7 +39,7 @@ export default function AddInventoryForm() {
             setAttributeFormElements(bookAttributes);
         } else {
             setAttributeFormElements([]);
-        };
+        }
     };
 
     const fetchInventoryTypeAttributes = async (selectedType: string) => {
@@ -72,14 +72,14 @@ export default function AddInventoryForm() {
 
     return (
         <>
-            <form id="selectionForm">
-                <label className="label">Choose an inventory type:</label>
+            <Form>
+                <Form.Label>Choose an inventory type:</Form.Label>
                 <select value={typeSelection} onChange={handleTypeSelection}>
                     <option value="default">Select an inventory type</option>
                     {inventoryTypes.map((inventoryType, index) => <option value={inventoryType.key} key={index + 1}>{inventoryType.displayName}</option>)};
                 </select>
-            </form>
-
+            </Form>
+            
             <br />
 
             <form id="elementsForm" onSubmit={handleSubmit}>

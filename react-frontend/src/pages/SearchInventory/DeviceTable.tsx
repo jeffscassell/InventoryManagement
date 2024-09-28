@@ -1,6 +1,8 @@
 import React from 'react'
-import DataTable, { TableColumn } from 'react-data-table-component'
-
+import {AgGridReact} from 'ag-grid-react'
+import 'ag-grid-community/styles/ag-grid.css'
+import 'ag-grid-community/styles/ag-theme-alpine.css'
+import { ColDef, RowClickedEvent } from 'ag-grid-community'
 
 interface DeviceItem {
     inventory_Serial: string,
@@ -8,107 +10,88 @@ interface DeviceItem {
     device_model: string,
     device_modelYear: number,
     device_version: string,
-    device_serialNumber: string,
-    device_notes: string,
     device_manufacturer: string,
     device_type: string,
-    device_features: JSX.Element,
-    device_address: JSX.Element,
     inventory_location: string
 }
 
 export default function DeviceTable() {
-    const features = [
-        {
-            name: "feature 0",
-            checked: true
-        }, {
-            name: "feature 1",
-            checked: true
-        }, {
-            name: "feature 2",
-            checked: false
-        }
-    ]
-    const addresses = [
-        {
-            name: "Ipv4",
-            value: "185.107.80.231"
-        }, {
-            name: "Ipv6",
-            value: "2001:0DB8:AC10:FE01"
-        }, {
-            name: "MAC",
-            value: "A1:B4:C5:C1:DD:3E"
-        }
-    ]
-    const [filterData, setFilterData] = React.useState(
-    {
-        number: 10,
-        search: "",
-        
-    }
-    )
-
     
-    
-    const columns: TableColumn<DeviceItem>[] = [
-    { name: 'Inventory Serial', selector: (row: DeviceItem) => row.inventory_Serial, sortable: true },
-    { name: 'Device Name', selector: (row: DeviceItem) => row.device_name , sortable: true},
-    { name: 'Model', selector: (row: DeviceItem) => row.device_model , sortable: false},
-    { name: 'Year', selector: (row: DeviceItem) => row.device_modelYear , sortable: true},
-    { name: 'Version', selector: (row: DeviceItem) => row.device_version , sortable: false},
-    { name: 'Serial Number', selector: (row: DeviceItem) => row.device_serialNumber , sortable: false},
-    { name: 'Notes', selector: (row: DeviceItem) => row.device_notes , sortable: false},
-    { name: 'Manufacturer', selector: (row: DeviceItem) => row.device_manufacturer , sortable: true},
-    { name: 'Type', selector: (row: DeviceItem) => row.device_type , sortable: true},
-    { name: 'Features', cell: (row: DeviceItem) => row.device_features , sortable: false},
-    { name: 'Addresses', cell: (row: DeviceItem) => row.device_address , sortable: false},
-    { name: 'Location', selector: (row: DeviceItem) => row.inventory_location, sortable: false }
+    const [search, setSearch] = React.useState('')
+    const columns: ColDef<DeviceItem>[] = [
+        { headerName: 'Inventory Serial', field: 'inventory_Serial', flex: 2, sortable: true },
+        { headerName: 'Device Name', field: 'device_name' , flex: 1, sortable: true},
+        { headerName: 'Model', field: 'device_model' , flex: 1, sortable: false},
+        { headerName: 'Year', field: 'device_modelYear' , flex: 1, sortable: true},
+        { headerName: 'Version', field: 'device_version' , flex: 1, sortable: false},
+        { headerName: 'Manufacturer', field: 'device_manufacturer' , flex: 1, sortable: true},
+        { headerName: 'Type', field: 'device_type' , flex: 1, sortable: true},
+        { headerName: 'Location', field: 'inventory_location', flex: 1, sortable: false }
     ]
-
     const inventoryData: DeviceItem[] = 
-    [...Array(filterData.number)].map( (value ,index) => {
+    [...Array(10)].map( (value ,index) => {
         return {
         inventory_Serial: "ICF-100" + index,
-        device_name: "Device" + index,
+        device_name: "Device " + index,
         device_model: "xxxxxx",
         device_modelYear: 2000 + index,
         device_version: "X.x",
-        device_serialNumber: "" + index,
-        device_notes: "...",
         device_manufacturer: "Yi Home",
         device_type: "Camera",
-        device_features: (
-            <div>
-                {features.map((feature) => {
-                    return (
-                        feature.checked ? <p>{feature.name}</p> : <></>
-                    )
-                })}
-            </ div>
-        ),
-        device_address: (
-            <div>
-                {addresses.map((address) =>
-                {
-                    return (
-                        <p>{address.name} : {address.value}</p>
-                    )
-                })}
-            </ div>
-        ),
         inventory_location: "Npb 2.260"
         }
     })
+    
+    const [filteredData, setFilteredData] = React.useState<DeviceItem[]>(inventoryData)
 
+    function handleRowClicked(event: RowClickedEvent<DeviceItem>) {
+        if (event.data){
+            console.log('Inventory Serial:', event.data?.inventory_Serial)
+        }
+        else{
+            console.log('No Data Available for this row')
+        }
+    }
+
+    React.useEffect(()=>
+        {
+        const result = inventoryData.filter((inventoryItem)=>{
+            return ( 
+                inventoryItem.inventory_Serial.toLowerCase().match(search.toLowerCase()) ||
+                inventoryItem.device_name.toLowerCase().match(search.toLowerCase()) ||
+                inventoryItem.device_model.toLowerCase().match(search.toLowerCase()) ||
+                inventoryItem.device_modelYear.toString().match(search.toLowerCase()) ||
+                inventoryItem.device_version.toLowerCase().match(search.toLowerCase()) ||
+                inventoryItem.device_manufacturer.toLowerCase().match(search.toLowerCase()) ||
+                inventoryItem.device_type.toLowerCase().match(search.toLowerCase()) ||
+                inventoryItem.inventory_location.toLowerCase().match(search.toLowerCase())
+            )
+        })
+        setFilteredData(result)
+        },[search])
     return (
     <>
-    <div className="device-table">Devices</div>
-        <DataTable 
-        columns={columns}
-        data={inventoryData}
+    < div style={{width: '100%'}}>
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+        <div className="inventory" >Devices</div>
+        <input 
+        className="search-bar"
+        type="text"
+        placeholder="Search"
+        value={search}
+        onChange={(searchEvent)=>(setSearch(searchEvent.target.value))}
+        style={{ padding: '5px', width: '200px'}}
         />
+        </div>
+        <div className="ag-theme-alpine" style={{ height: 400, width: '100%' }}>
+            <AgGridReact 
+            columnDefs={columns}
+            rowData={filteredData}
+            pagination={true}
+            onRowClicked={handleRowClicked}
+            />
+        </div>
+    </div>
     </>
     )
 }

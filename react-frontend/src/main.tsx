@@ -47,6 +47,7 @@ import DeleteInventory from './pages/Admin/DeleteInventory.tsx'
 import RetireInventory from './pages/Admin/RetireInventory.tsx'
 
 import ManageUsers from './pages/Admin/ManageUsers.tsx'
+import InventoryItemTemplate from './pages/SearchInventory/InventoryItemTemplate.tsx'
 
 
 
@@ -66,7 +67,14 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
                      <Route path="profile" element={<Profile />} />
                      <Route path="record/:id" element={<RecordDetail />} />
                      <Route path="item/:id" element={<ItemDetail />} />
-                     <Route path="inventory" element={<Inventory />} />
+                     <Route path="inventory" element={<InventoryLayout />} >
+                        <Route index element={<Inventory />} />
+                        <Route path="book-table" element={<BookTable />}/>
+                        <Route path="device-table" element={<DeviceTable />}/>
+                        <Route path="io-cable-table" element={<IO_CableTable />}/>
+                        <Route path="equipment-table" element={<EquipmentTable />}/>
+                        <Route path="inventory-item-template" element={<InventoryItemTemplate />}/>
+                     </Route>
 
                      <Route element={<AuthorizationRequired adminRequired={true} />}>
                         <Route path="admin" element={<AdminLayout />}>

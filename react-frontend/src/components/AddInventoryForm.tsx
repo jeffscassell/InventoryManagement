@@ -1,4 +1,5 @@
 import React from "react";
+import { Form } from "react-bootstrap/Form";
 
 interface InventoryTypeAttribute  {
     displayName: string;
@@ -72,13 +73,13 @@ export default function AddInventoryForm() {
 
     return (
         <>
-            <Form>
-                <Form.Label>Choose an inventory type:</Form.Label>
+            <form id="selectionForm">
+                <label className="label">Choose an inventory type:</label>
                 <select value={typeSelection} onChange={handleTypeSelection}>
                     <option value="default">Select an inventory type</option>
                     {inventoryTypes.map((inventoryType, index) => <option value={inventoryType.key} key={index + 1}>{inventoryType.displayName}</option>)};
                 </select>
-            </Form>
+            </form>
             
             <br />
 

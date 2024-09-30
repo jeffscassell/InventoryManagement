@@ -1,25 +1,29 @@
 import React from 'react'
+import {  useNavigate } from "react-router-dom"
 import {AgGridReact} from 'ag-grid-react'
 import 'ag-grid-community/styles/ag-grid.css'
 import 'ag-grid-community/styles/ag-theme-alpine.css'
 import { ColDef, RowClickedEvent } from 'ag-grid-community'
+import { books } from '../../sampleItems'
 
-interface BookItem {
+export interface BookCols {
     inventory_Serial: string,
     book_title: string,
-    book_author: string,
-    book_edition: string,
-    book_publishYear: number,
-    book_pageCount: number,
+    book_author: string | string[],
+    book_edition: string | null,
+    book_publishYear: number | null,
+    book_pageCount: number | null,
     book_isbn: string,
     inventory_location: string
 }
 
 export default function BookTable() {
+    
+    const navigate = useNavigate()
+
     const [search, setSearch] = React.useState('')
     
-    
-    const columns: ColDef<BookItem>[] = [
+    const columns: ColDef<BookCols>[] = [
     { headerName: 'Inventory Serial', field: 'inventory_Serial', flex: 2 , sortable: true },
     { headerName: 'Book Title', field: 'book_title' , flex: 1 , sortable: true },
     { headerName: 'Book Author', field: 'book_author' , flex: 1 , sortable: true },
@@ -30,28 +34,29 @@ export default function BookTable() {
     { headerName: 'Location', field: 'inventory_location', flex: 1 , sortable: false }
     ]
 
-    const inventoryData: BookItem[] = 
-    [...Array(10)].map( (value ,index) => {
+    const inventoryData: BookCols[] = 
+    books.map( (book) => {
         return {
-        inventory_Serial: "ICF-100" + index,
-        book_title: "Book " + index,
-        book_author: "Author" + index,
-        book_edition: "Version" + index,
-        book_publishYear: 2002 + index,
-        book_pageCount: 165 + index,
-        book_isbn: "ISBN" + index,
+        inventory_Serial: book.inventory_Serial,
+        book_title: book.name,
+        book_author: book.author,
+        book_edition: book.edition,
+        book_publishYear: book.year,
+        book_pageCount: book.pageCount,
+        book_isbn: book.isbn,
         inventory_location: "Npb 2.260"
         }
     })
     
-    const [filteredData, setFilteredData] = React.useState<BookItem[]>(inventoryData)
+    const [filteredData, setFilteredData] = React.useState<BookCols[]>(inventoryData)
 
-    function handleRowClicked(event: RowClickedEvent<BookItem>) {
+    function handleRowClicked(event: RowClickedEvent<BookCols>) {
         if (event.data){
-            console.log('Inventory Serial:', event.data?.inventory_Serial)
+        console.log('Inventory Serial:', event.data?.inventory_Serial)
+        navigate(`/item/${event.data?.inventory_Serial}?type=Book`)
         }
         else{
-            console.log('No Data Available for this row')
+        console.log('No Data Available for this row')
         }
     }
 
@@ -61,10 +66,12 @@ export default function BookTable() {
             return(
                 inventoryItem.inventory_Serial.toLowerCase().match(search.toLowerCase()) ||
                 inventoryItem.book_title.toLowerCase().match(search.toLowerCase()) ||
-                inventoryItem.book_author.toLowerCase().match(search.toLowerCase()) ||
-                inventoryItem.book_edition.toLowerCase().match(search.toLowerCase()) ||
-                inventoryItem.book_publishYear.toString().match(search.toLowerCase()) ||
-                inventoryItem.book_pageCount.toString().match(search.toLowerCase()) ||
+                (Array.isArray(inventoryItem.book_author) ? 
+                inventoryItem.book_author.some(bookAuthor => bookAuthor.toLowerCase().match(search.toLowerCase())):
+                inventoryItem.book_author.toLowerCase().match(search.toLowerCase())) ||
+                (!inventoryItem.book_edition || inventoryItem.book_edition.toLowerCase().match(search.toLowerCase())) ||
+                (!inventoryItem.book_publishYear || inventoryItem.book_publishYear.toString().match(search.toLowerCase())) ||
+                (!inventoryItem.book_pageCount || inventoryItem.book_pageCount.toString().match(search.toLowerCase())) ||
                 inventoryItem.book_isbn.toLowerCase().match(search.toLowerCase()) ||
                 inventoryItem.inventory_location.toLowerCase().match(search.toLowerCase())
             ) 

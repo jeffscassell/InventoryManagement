@@ -1,39 +1,51 @@
 import React from 'react'
+import {  useNavigate } from "react-router-dom"
 import {AgGridReact} from 'ag-grid-react'
 import 'ag-grid-community/styles/ag-grid.css'
 import 'ag-grid-community/styles/ag-theme-alpine.css'
 import { ColDef, RowClickedEvent } from 'ag-grid-community'
-
-interface InventoryItem {
+import { inventory } from '../../sampleItems'
+import { ItemType } from '../ItemDetail'
+export interface InventoryCols {
     inventory_Serial: string,
     inventory_displayName: string,
     inventory_type_displayName: string,
     inventory_location: string
 }
 
+  
+
 export default function Inventory() {
   
+  const navigate = useNavigate()
+
   const [search, setSearch] = React.useState('')
-  const columns: ColDef<InventoryItem>[] = [
+  const columns: ColDef<InventoryCols>[] = [
     { headerName: 'Inventory Serial', field: 'inventory_Serial', flex: 2, sortable: true },
     { headerName: 'Item Name', field: 'inventory_displayName', flex: 1, sortable: true },
     { headerName: 'Inventory Type', field: 'inventory_type_displayName', flex: 1, sortable: true },
     { headerName: 'Location', field: 'inventory_location', flex: 1, sortable: false }
   ]
-  const inventoryData: InventoryItem[] = 
-    [...Array(10)].map( (value ,index) => {
-      return {
-        inventory_Serial: "ICF-100" + index,
-        inventory_displayName: "Item " + (index + 1),
-        inventory_type_displayName: "Inventory",
-        inventory_location: "Npb 2.260"
-      }
-    })
-    const [filteredData, setFilteredData] = React.useState<InventoryItem[]>(inventoryData)
 
-  function handleRowClicked(event: RowClickedEvent<InventoryItem>) {
+  const inventoryData: InventoryCols[] = 
+    Object.entries(inventory).flatMap(([type, items]) => {
+      return items.map((item: ItemType) => {
+        return {
+        inventory_Serial: item.inventory_Serial,
+        inventory_displayName: item.name,
+        inventory_type_displayName: type,
+        inventory_location: "Npb 2.260"
+        }
+      })
+    })
+    
+
+    const [filteredData, setFilteredData] = React.useState<InventoryCols[]>(inventoryData)
+
+  function handleRowClicked(event: RowClickedEvent<InventoryCols>) {
     if (event.data){
       console.log('Inventory Serial:', event.data?.inventory_Serial)
+      navigate(`/item/${event.data?.inventory_Serial}?type=${event.data?.inventory_type_displayName}`)
     }
     else{
       console.log('No Data Available for this row')

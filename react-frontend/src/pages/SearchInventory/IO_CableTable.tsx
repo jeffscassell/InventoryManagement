@@ -1,16 +1,17 @@
 import React from 'react'
+import {  useNavigate } from "react-router-dom"
 import {AgGridReact} from 'ag-grid-react'
 import 'ag-grid-community/styles/ag-grid.css'
 import 'ag-grid-community/styles/ag-theme-alpine.css'
 import { ColDef, RowClickedEvent } from 'ag-grid-community'
+import { cables } from '../../sampleItems'
 
-
-interface IO_CableItem {
+export interface IO_CableCols {
     inventory_Serial: string,
     cable_type: string,
-    cable_length: string,
-    cable_version: string,
-    cable_description: string,
+    cable_length: number,
+    cable_version: string | null,
+    cable_description: string | null,
     inventory_location: string
 }
 
@@ -19,7 +20,9 @@ export default function IO_CableTable() {
     const [search, setSearch] = React.useState('')
     
     
-    const columns: ColDef<IO_CableItem>[] = [
+    const navigate = useNavigate()
+    
+    const columns: ColDef<IO_CableCols>[] = [
     { headerName: 'Inventory Serial', field: 'inventory_Serial', sortable: true },
     { headerName: 'Type', field: 'cable_type' , sortable: true},
     { headerName: 'Length', field: 'cable_length', sortable: true},
@@ -28,35 +31,36 @@ export default function IO_CableTable() {
     { headerName: 'Location', field: 'inventory_location', sortable: false }
     ]
 
-    const inventoryData: IO_CableItem[] = 
-    [...Array(10)].map( (value ,index) => {
+    const inventoryData: IO_CableCols[] = 
+    cables.map( (cable) => {
         return {
-        inventory_Serial: "ICF-100" + index,
-        cable_type: "Ethernet " + index,
-        cable_length: 5.5 + "ft",
-        cable_version: "3.0",
-        cable_description: "...",
+        inventory_Serial: cable.inventory_Serial,
+        cable_type: cable.name,
+        cable_length: cable.length,
+        cable_version: cable.version,
+        cable_description: cable.description,
         inventory_location: "Npb 2.260"
         }
     })
     
-    function handleRowClicked(event: RowClickedEvent<IO_CableItem>) {
+    function handleRowClicked(event: RowClickedEvent<IO_CableCols>) {
         if (event.data){
-            console.log('Inventory Serial:', event.data?.inventory_Serial)
+        console.log('Inventory Serial:', event.data?.inventory_Serial)
+        navigate(`/item/${event.data?.inventory_Serial}?type=Cable`)
         }
         else{
-            console.log('No Data Available for this row')
+        console.log('No Data Available for this row')
         }
     }
 
-    const [filteredData, setFilteredData] = React.useState<IO_CableItem[]>(inventoryData)
+    const [filteredData, setFilteredData] = React.useState<IO_CableCols[]>(inventoryData)
     React.useEffect(()=>
         {
         const result = inventoryData.filter((inventoryItem)=>{
             return ( inventoryItem.inventory_Serial.toLowerCase().match(search.toLowerCase()) ||
             inventoryItem.cable_type.toLowerCase().match(search.toLowerCase()) ||
-            inventoryItem.cable_length.toLowerCase().match(search.toLowerCase()) ||
-            inventoryItem.cable_version.toLowerCase().match(search.toLowerCase()) ||
+            (!isNaN(Number(search)) && inventoryItem.cable_length === Number(search)) ||
+            (!inventoryItem.cable_version || inventoryItem.cable_version.toLowerCase().match(search.toLowerCase()) )||
             inventoryItem.inventory_location.toLowerCase().match(search.toLowerCase())
         )
         })

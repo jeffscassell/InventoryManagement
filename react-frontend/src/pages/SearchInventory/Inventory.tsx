@@ -6,13 +6,7 @@ import 'ag-grid-community/styles/ag-theme-alpine.css'
 import { ColDef, RowClickedEvent } from 'ag-grid-community'
 import { inventory } from '../../sampleItems'
 import { ItemType } from '../ItemDetail'
-export interface InventoryCols {
-    inventory_Serial: string,
-    inventory_displayName: string,
-    inventory_type_displayName: string,
-    inventory_location: string,
-    quantity: number
-}
+import { InventoryCols } from '../../types'
 
 
 export default function Inventory() {

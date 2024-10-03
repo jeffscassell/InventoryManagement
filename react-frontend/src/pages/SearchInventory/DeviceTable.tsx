@@ -5,17 +5,8 @@ import 'ag-grid-community/styles/ag-grid.css'
 import 'ag-grid-community/styles/ag-theme-alpine.css'
 import { ColDef, RowClickedEvent } from 'ag-grid-community'
 import { devices } from '../../sampleItems'
+import { DeviceCols } from '../../types'
 
-export interface DeviceCols {
-    inventory_Serial: string,
-    device_name: string,
-    device_model: string | null,
-    device_modelYear: number,
-    device_version: string | null,
-    device_manufacturer: string,
-    device_type: string,
-    inventory_location: string
-}
 
 export default function DeviceTable() {
     

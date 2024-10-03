@@ -68,8 +68,11 @@ export default function ItemDetail() {
                     })
                 break
         }
+        if(items != null)
+        {
         const foundItem = items.find(item => item.inventory_Serial === itemSerial)
         setItem(foundItem ? foundItem : initialState)
+        }
     },[searchParameters])
 
     const ItemElements= ({ itemData }: {itemData: ItemType}) => {

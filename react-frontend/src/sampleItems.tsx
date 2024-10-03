@@ -1,16 +1,7 @@
 import Inventory from "./pages/SearchInventory/Inventory"
+import { Book, Equipment, Device, IO_Cable} from "./types"
 
-export interface Book {
-    itemId: number,
-    inventory_Serial: string,
-    bookId: number,
-    name: string,
-    author: string | string[],
-    isbn: string,
-    edition: string | null,
-    year: number | null,
-    pageCount: number | null
-}
+
 
 export const books: Book[] = [
     {
@@ -56,16 +47,7 @@ export const books: Book[] = [
     }
 ]
 
-export interface Equipment {
-    itemId: number,
-    inventory_Serial: string,
-    equipmentId: number,
-    name: string,
-    manufacturer: string,
-    features: string[],
-    type: string,
-    description: string | null
-}
+
 
 export const equipment: Equipment[] = [
     {
@@ -98,27 +80,6 @@ export const equipment: Equipment[] = [
         description: "A laptop running Ubuntu 22.14 LTS."
     }
 ]
-
-interface Address {
-    type: string,
-    address: string
-}
-
-export interface Device {
-    itemId: number,
-    inventory_Serial: string,
-    deviceId: number,
-    name: string,
-    manufacturer: string,
-    type: string,
-    features: string[],
-    model: string | null,
-    modelYear: number,
-    version: string | null,
-    notes: string | null,
-    addresses: Address[] | null,
-    networkProtocols: string[] | null
-}
 
 export const devices: Device[] = [
     {
@@ -165,19 +126,6 @@ export const devices: Device[] = [
         networkProtocols: ["Wireless Interconnect"]
     }
 ]
-
-export interface IO_Cable {
-    itemId: number,
-    inventory_Serial: string,
-    cableId: number,
-    name: string,
-    version: string | null,
-    length: number,
-    usbConnections: string[] | null,
-    voltageOutput: number | null,
-    milliamperageOutput: number | null,
-    description: string | null
-}
 
 export const cables: IO_Cable[] = [
     {

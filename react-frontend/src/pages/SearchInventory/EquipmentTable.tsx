@@ -5,16 +5,9 @@ import 'ag-grid-community/styles/ag-grid.css'
 import 'ag-grid-community/styles/ag-theme-alpine.css'
 import { ColDef, RowClickedEvent } from 'ag-grid-community'
 import { equipment } from '../../sampleItems'
+import { EquipmentCols } from '../../types'
 
 
-export interface EquipmentCols {
-    inventory_Serial: string,
-    equipment_name: string,
-    equipment_description: string | null,
-    equipment_type: string,
-    equipment_manufacturer: string,
-    inventory_location: string
-}
 
 export default function EquipmentTable() {
 

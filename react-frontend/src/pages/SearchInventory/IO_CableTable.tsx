@@ -5,15 +5,8 @@ import 'ag-grid-community/styles/ag-grid.css'
 import 'ag-grid-community/styles/ag-theme-alpine.css'
 import { ColDef, RowClickedEvent } from 'ag-grid-community'
 import { cables } from '../../sampleItems'
+import { IO_CableCols } from '../../types'
 
-export interface IO_CableCols {
-    inventory_Serial: string,
-    cable_type: string,
-    cable_length: number,
-    cable_version: string | null,
-    cable_description: string | null,
-    inventory_location: string
-}
 
 export default function IO_CableTable() {
     

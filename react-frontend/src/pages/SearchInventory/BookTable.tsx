@@ -5,17 +5,8 @@ import 'ag-grid-community/styles/ag-grid.css'
 import 'ag-grid-community/styles/ag-theme-alpine.css'
 import { ColDef, RowClickedEvent } from 'ag-grid-community'
 import { books } from '../../sampleItems'
+import { BookCols } from '../../types'
 
-export interface BookCols {
-    inventory_Serial: string,
-    book_title: string,
-    book_author: string | string[],
-    book_edition: string | null,
-    book_publishYear: number | null,
-    book_pageCount: number | null,
-    book_isbn: string,
-    inventory_location: string
-}
 
 export default function BookTable() {
     

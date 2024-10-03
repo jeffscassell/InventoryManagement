@@ -5,8 +5,8 @@ import AddInventoryFooter from "../../../components/Admin/AddInventoryFooter"
 
 export default function AddEquipment() {
 
-    let manufacturers = ["Yi Home", "Corsair", "Lg", "Smthng"]
-    let equipmentTypes = ["Card Reader", "Wifi Capture", "Laptop", "Desktop"]
+    const manufacturers = ["Yi Home", "Corsair", "Lg", "Smthng"]
+    const equipmentTypes = ["Card Reader", "Wifi Capture", "Laptop", "Desktop"]
     const startingState = {
         equipmentName: "",
         description: "",

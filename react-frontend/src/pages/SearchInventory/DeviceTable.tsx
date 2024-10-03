@@ -74,6 +74,12 @@ export default function DeviceTable() {
         }
     }
 
+    function handleReturnOnClicked()
+    {
+        setFilteredData(groupData)
+        setIsGrouped((prevIsGrouped) => (!prevIsGrouped))
+    }
+
     React.useEffect(()=>
         {
         const result = (isGrouped? groupData: inventoryData).filter((inventoryItem)=>{
@@ -90,11 +96,17 @@ export default function DeviceTable() {
         })
         setFilteredData(result)
         },[search])
+
+
     return (
     <>
     < div style={{width: '100%'}}>
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
         <div className="inventory" >Devices</div>
+
+        
+        {!isGrouped && <button onClick={handleReturnOnClicked}>Return</button>}
+
         <input 
         className="search-bar"
         type="text"

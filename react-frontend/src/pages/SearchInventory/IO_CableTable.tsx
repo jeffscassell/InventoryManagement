@@ -44,6 +44,13 @@ export default function IO_CableTable() {
         }
     })
     
+    const groupData = inventoryData.filter((inventoryItem, index, arr) => {
+        return arr.findIndex((curInventoryItem) => curInventoryItem.cable_type === inventoryItem.cable_type) === index
+    })
+
+    const [filteredData, setFilteredData] = React.useState<IO_CableCols[]>(groupData)
+    
+
     function handleRowClicked(event: RowClickedEvent<IO_CableCols>) {
         if (event.data){
         
@@ -66,10 +73,14 @@ export default function IO_CableTable() {
         console.log('No Data Available for this row')
         }
     }
-    const groupData = inventoryData.filter((inventoryItem, index, arr) => {
-        return arr.findIndex((curInventoryItem) => curInventoryItem.cable_type === inventoryItem.cable_type) === index
-    })
-    const [filteredData, setFilteredData] = React.useState<IO_CableCols[]>(groupData)
+
+    function handleReturnOnClicked()
+    {
+        setFilteredData(groupData)
+        setIsGrouped((prevIsGrouped) => (!prevIsGrouped))
+    }
+
+
     React.useEffect(()=>
         {
         const result = (isGrouped? groupData: inventoryData).filter((inventoryItem)=>{
@@ -82,12 +93,17 @@ export default function IO_CableTable() {
         })
         setFilteredData(result)
         },[search])
+
+
+
     return (
     <>
         < div style={{width: '100%'}}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
             
             <div className="inventory" >IO_Cables</div>
+            
+            {!isGrouped && <button onClick={handleReturnOnClicked}>Return</button>}
 
             <input 
             className="search-bar"

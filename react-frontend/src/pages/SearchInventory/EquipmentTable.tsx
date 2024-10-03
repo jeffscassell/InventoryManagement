@@ -70,6 +70,12 @@ export default function EquipmentTable() {
         }
     }
 
+    function handleReturnOnClicked()
+    {
+        setFilteredData(groupData)
+        setIsGrouped((prevIsGrouped) => (!prevIsGrouped))
+    }
+
     React.useEffect(()=>
         {
         const result = (isGrouped? groupData: inventoryData).filter((inventoryItem)=>{
@@ -83,6 +89,9 @@ export default function EquipmentTable() {
         })
         setFilteredData(result)
         },[search])
+
+
+
     return (
     <>
         < div style={{width: '100%'}}>
@@ -90,6 +99,8 @@ export default function EquipmentTable() {
             
             <div className="inventory" >Equipment</div>
 
+            {!isGrouped && <button onClick={handleReturnOnClicked}>Return</button>}
+            
             <input 
             className="search-bar"
             type="text"

@@ -70,7 +70,11 @@ export default function Inventory() {
     }
   }
 
-
+  function handleReturnOnClicked()
+    {
+      setFilteredData(groupData)
+      setIsGrouped((prevIsGrouped) => (!prevIsGrouped))
+    }
   
   React.useEffect(()=>
   {
@@ -90,7 +94,8 @@ export default function Inventory() {
   return (
     < div style={{width: '100%'}}>
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-    <div className="inventory" >Inventory Items</div>
+      <div className="inventory" >Inventory Items</div>
+      {!isGrouped && <button onClick={handleReturnOnClicked}>Return</button>}
       <input 
       className="search-bar"
       type="text"

@@ -10,7 +10,8 @@ export interface InventoryCols {
     inventory_Serial: string,
     inventory_displayName: string,
     inventory_type_displayName: string,
-    inventory_location: string
+    inventory_location: string,
+    quantity: number
 }
 
   
@@ -21,10 +22,11 @@ export default function Inventory() {
 
   const [search, setSearch] = React.useState('')
   const columns: ColDef<InventoryCols>[] = [
-    { headerName: 'Inventory Serial', field: 'inventory_Serial', flex: 2, sortable: true },
+    { headerName: 'Inventory Serial', field: 'inventory_Serial', flex: 1, sortable: true },
     { headerName: 'Item Name', field: 'inventory_displayName', flex: 1, sortable: true },
     { headerName: 'Inventory Type', field: 'inventory_type_displayName', flex: 1, sortable: true },
-    { headerName: 'Location', field: 'inventory_location', flex: 1, sortable: false }
+    { headerName: 'Location', field: 'inventory_location', flex: 1, sortable: false },
+    {headerName: 'Quantity', field: 'quantity', aggFunc: "sum", flex: 1}
   ]
 
   const inventoryData: InventoryCols[] = 
@@ -34,13 +36,16 @@ export default function Inventory() {
         inventory_Serial: item.inventory_Serial,
         inventory_displayName: item.name,
         inventory_type_displayName: type,
-        inventory_location: "Npb 2.260"
+        inventory_location: "Npb 2.260",
+        quantity: 1
         }
       })
     })
     
+    const groupData = new Set(inventoryData.map(item => item.inventory_displayName));
+    const initialFilteredData = inventoryData.filter(item => groupData.has(item.inventory_displayName));
 
-    const [filteredData, setFilteredData] = React.useState<InventoryCols[]>(inventoryData)
+    const [filteredData, setFilteredData] = React.useState<InventoryCols[]>(initialFilteredData)
 
   function handleRowClicked(event: RowClickedEvent<InventoryCols>) {
     if (event.data){
@@ -53,21 +58,19 @@ export default function Inventory() {
   }
 
 
-
-
-  React.useEffect(()=>
-  {
-    const result = inventoryData.filter((inventoryItem)=>{
-      return (
-        inventoryItem.inventory_displayName.toLowerCase().match(search.toLowerCase()) ||
-        inventoryItem.inventory_type_displayName.toLowerCase().match(search.toLowerCase()) ||
-        inventoryItem.inventory_Serial.toLowerCase().match(search.toLowerCase()) ||
-        inventoryItem.inventory_location.toLowerCase().match(search.toLowerCase())
-      )
-    })
-    setFilteredData(result)
-  },[search])
-
+  
+  // React.useEffect(()=>
+  // {
+  //   const result = inventoryData.filter((inventoryItem)=>{
+  //     return (
+  //       inventoryItem.inventory_displayName.toLowerCase().match(search.toLowerCase()) ||
+  //       inventoryItem.inventory_type_displayName.toLowerCase().match(search.toLowerCase()) ||
+  //       inventoryItem.inventory_Serial.toLowerCase().match(search.toLowerCase()) ||
+  //       inventoryItem.inventory_location.toLowerCase().match(search.toLowerCase())
+  //     )
+  //   })
+  //   setFilteredData(result)
+  // },[search])
 
 
 

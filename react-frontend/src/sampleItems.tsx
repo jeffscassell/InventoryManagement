@@ -23,6 +23,16 @@ export const books: Book[] = [
         year: 2019,
         pageCount: 211,
         edition: "1st"
+    },{
+        itemId: 12,
+        inventory_Serial: 'ICF-1012',
+        bookId: 3,
+        name: "Linux Basics for Hackers",
+        author: "OccupyTheWeb",
+        isbn: "9781593278557",
+        year: 2019,
+        pageCount: 211,
+        edition: "1st"
     }, {
         itemId: 3,
         inventory_Serial: 'ICF-1003',

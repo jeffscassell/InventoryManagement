@@ -17,19 +17,20 @@ export interface IO_CableCols {
 
 export default function IO_CableTable() {
     
-    const [search, setSearch] = React.useState('')
+    
     
     
     const navigate = useNavigate()
-    
-    const columns: ColDef<IO_CableCols>[] = [
+    const [isGrouped, setIsGrouped] = React.useState(true)
+    const [search, setSearch] = React.useState('')
+    const [columns, setColumns] = React.useState<ColDef[]>([
     { headerName: 'Inventory Serial', field: 'inventory_Serial', sortable: true },
     { headerName: 'Type', field: 'cable_type' , sortable: true},
     { headerName: 'Length', field: 'cable_length', sortable: true},
     { headerName: 'Version', field: 'cable_version' , sortable: true},
     { headerName: 'Description', field: 'cable_description' , sortable: false},
     { headerName: 'Location', field: 'inventory_location', sortable: false }
-    ]
+    ])
 
     const inventoryData: IO_CableCols[] = 
     cables.map( (cable) => {
@@ -45,18 +46,33 @@ export default function IO_CableTable() {
     
     function handleRowClicked(event: RowClickedEvent<IO_CableCols>) {
         if (event.data){
+        
         console.log('Inventory Serial:', event.data?.inventory_Serial)
-        navigate(`/item/${event.data?.inventory_Serial}?type=Cable`)
+        if(isGrouped)
+        {
+            const result = inventoryData.filter(
+            (inventoryItem) => inventoryItem.cable_type.toLowerCase() === (event?.data?.cable_type?.toLowerCase() ?? "")
+            )
+            setColumns((prevColumns) => prevColumns.map((columnRow)=> columnRow.field === 'inventory_Serial' ? { ...columnRow, hide: false} : columnRow))
+            setFilteredData(result)
+            setIsGrouped((prevIsGrouped) => (!prevIsGrouped))
+        }
+        else if(!isGrouped)
+        {
+            navigate(`/item/${event.data?.inventory_Serial}?type=Cable`)
+        }
         }
         else{
         console.log('No Data Available for this row')
         }
     }
-
-    const [filteredData, setFilteredData] = React.useState<IO_CableCols[]>(inventoryData)
+    const groupData = inventoryData.filter((inventoryItem, index, arr) => {
+        return arr.findIndex((curInventoryItem) => curInventoryItem.cable_type === inventoryItem.cable_type) === index
+    })
+    const [filteredData, setFilteredData] = React.useState<IO_CableCols[]>(groupData)
     React.useEffect(()=>
         {
-        const result = inventoryData.filter((inventoryItem)=>{
+        const result = (isGrouped? groupData: inventoryData).filter((inventoryItem)=>{
             return ( inventoryItem.inventory_Serial.toLowerCase().match(search.toLowerCase()) ||
             inventoryItem.cable_type.toLowerCase().match(search.toLowerCase()) ||
             (!isNaN(Number(search)) && inventoryItem.cable_length === Number(search)) ||

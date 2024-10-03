@@ -14,27 +14,26 @@ export interface InventoryCols {
     quantity: number
 }
 
-  
 
 export default function Inventory() {
   
   const navigate = useNavigate()
-
+  const [isGrouped, setIsGrouped] = React.useState(true)
   const [search, setSearch] = React.useState('')
-  const columns: ColDef<InventoryCols>[] = [
-    { headerName: 'Inventory Serial', field: 'inventory_Serial', flex: 1, sortable: true },
+  const [columns, setColumns] = React.useState<ColDef[]>([
+    { headerName: 'Inventory Serial', field: 'inventory_Serial', flex: 2, hide: true },
     { headerName: 'Item Name', field: 'inventory_displayName', flex: 1, sortable: true },
     { headerName: 'Inventory Type', field: 'inventory_type_displayName', flex: 1, sortable: true },
     { headerName: 'Location', field: 'inventory_location', flex: 1, sortable: false },
     {headerName: 'Quantity', field: 'quantity', aggFunc: "sum", flex: 1}
-  ]
+  ])
 
   const inventoryData: InventoryCols[] = 
-    Object.entries(inventory).flatMap(([type, items]) => {
-      return items.map((item: ItemType) => {
+    Object.entries(inventory).flatMap(([type, inventoryItems]) => {
+      return inventoryItems.map((curInventoryItem: ItemType) => {
         return {
-        inventory_Serial: item.inventory_Serial,
-        inventory_displayName: item.name,
+        inventory_Serial: curInventoryItem.inventory_Serial,
+        inventory_displayName: curInventoryItem.name,
         inventory_type_displayName: type,
         inventory_location: "Npb 2.260",
         quantity: 1
@@ -42,15 +41,29 @@ export default function Inventory() {
       })
     })
     
-    const groupData = new Set(inventoryData.map(item => item.inventory_displayName));
-    const initialFilteredData = inventoryData.filter(item => groupData.has(item.inventory_displayName));
+    const groupData = inventoryData.filter((inventoryItem, index, arr) => {
+      return arr.findIndex((curInventoryItem) => curInventoryItem.inventory_displayName === inventoryItem.inventory_displayName) === index
+    })
 
-    const [filteredData, setFilteredData] = React.useState<InventoryCols[]>(initialFilteredData)
+    const [filteredData, setFilteredData] = React.useState<InventoryCols[]>(groupData)
 
   function handleRowClicked(event: RowClickedEvent<InventoryCols>) {
     if (event.data){
+      
       console.log('Inventory Serial:', event.data?.inventory_Serial)
-      navigate(`/item/${event.data?.inventory_Serial}?type=${event.data?.inventory_type_displayName}`)
+      if(isGrouped)
+      {
+        const result = inventoryData.filter(
+          (inventoryItem) => inventoryItem.inventory_displayName.toLowerCase() === (event?.data?.inventory_displayName?.toLowerCase() ?? "")
+        )
+        setColumns((prevColumns) => prevColumns.map((columnRow)=> columnRow.field === 'inventory_Serial' ? { ...columnRow, hide: false} : columnRow))
+        setFilteredData(result)
+        setIsGrouped((prevIsGrouped) => (!prevIsGrouped))
+      }
+      else if(!isGrouped)
+      {
+        navigate(`/item/${event.data?.inventory_Serial}?type=${event.data?.inventory_type_displayName}`)
+      }
     }
     else{
       console.log('No Data Available for this row')
@@ -59,18 +72,18 @@ export default function Inventory() {
 
 
   
-  // React.useEffect(()=>
-  // {
-  //   const result = inventoryData.filter((inventoryItem)=>{
-  //     return (
-  //       inventoryItem.inventory_displayName.toLowerCase().match(search.toLowerCase()) ||
-  //       inventoryItem.inventory_type_displayName.toLowerCase().match(search.toLowerCase()) ||
-  //       inventoryItem.inventory_Serial.toLowerCase().match(search.toLowerCase()) ||
-  //       inventoryItem.inventory_location.toLowerCase().match(search.toLowerCase())
-  //     )
-  //   })
-  //   setFilteredData(result)
-  // },[search])
+  React.useEffect(()=>
+  {
+    const result = (isGrouped? groupData: inventoryData).filter((inventoryItem)=>{
+      return (
+        inventoryItem.inventory_displayName.toLowerCase().match(search.toLowerCase()) ||
+        inventoryItem.inventory_type_displayName.toLowerCase().match(search.toLowerCase()) ||
+        inventoryItem.inventory_Serial.toLowerCase().match(search.toLowerCase()) ||
+        inventoryItem.inventory_location.toLowerCase().match(search.toLowerCase())
+      )
+    })
+    setFilteredData(result)
+  },[search])
 
 
 

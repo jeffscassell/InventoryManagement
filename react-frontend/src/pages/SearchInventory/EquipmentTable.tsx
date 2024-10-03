@@ -20,17 +20,16 @@ export default function EquipmentTable() {
 
     const navigate = useNavigate()
 
+    const [isGrouped, setIsGrouped] = React.useState(true)
     const [search, setSearch] = React.useState('')
-    
-    
-    const columns: ColDef<EquipmentCols>[] = [
+    const [columns, setColumns] = React.useState<ColDef[]>([
     { headerName: 'Inventory Serial', field: 'inventory_Serial', flex: 2 , sortable: true },
     { headerName: 'Equipment Name', field: 'equipment_name', flex: 1 , sortable: true},
     { headerName: 'Description', field: 'equipment_description' , flex: 1  , sortable: false },
     { headerName: 'Type', field: 'equipment_type' , flex: 1 , sortable: true},
     { headerName: 'Manufacturer', field: 'equipment_manufacturer' , flex: 1 , sortable: false},
     { headerName: 'Location', field: 'inventory_location', flex: 1 , sortable: false }
-    ]
+    ])
 
     const inventoryData: EquipmentCols[] = 
     equipment.map( (curEquipment) => {
@@ -43,12 +42,28 @@ export default function EquipmentTable() {
         inventory_location: "Npb 2.260"
         }
     })
-    const [filteredData, setFilteredData] = React.useState<EquipmentCols[]>(inventoryData)
+    const groupData = inventoryData.filter((inventoryItem, index, arr) => {
+        return arr.findIndex((curInventoryItem) => curInventoryItem.equipment_name === inventoryItem.equipment_name) === index
+    })
+    const [filteredData, setFilteredData] = React.useState<EquipmentCols[]>(groupData)
 
     function handleRowClicked(event: RowClickedEvent<EquipmentCols>) {
         if (event.data){
+        
         console.log('Inventory Serial:', event.data?.inventory_Serial)
-        navigate(`/item/${event.data?.inventory_Serial}?type=Equipment`)
+        if(isGrouped)
+        {
+            const result = inventoryData.filter(
+            (inventoryItem) => inventoryItem.equipment_name.toLowerCase() === (event?.data?.equipment_name?.toLowerCase() ?? "")
+            )
+            setColumns((prevColumns) => prevColumns.map((columnRow)=> columnRow.field === 'inventory_Serial' ? { ...columnRow, hide: false} : columnRow))
+            setFilteredData(result)
+            setIsGrouped((prevIsGrouped) => (!prevIsGrouped))
+        }
+        else if(!isGrouped)
+        {
+            navigate(`/item/${event.data?.inventory_Serial}?type=Equipment`)
+        }
         }
         else{
         console.log('No Data Available for this row')
@@ -57,7 +72,7 @@ export default function EquipmentTable() {
 
     React.useEffect(()=>
         {
-        const result = inventoryData.filter((inventoryItem)=>{
+        const result = (isGrouped? groupData: inventoryData).filter((inventoryItem)=>{
             return (
                 inventoryItem.equipment_name.toLowerCase().match(search.toLowerCase()) ||
                 inventoryItem.inventory_Serial.toLowerCase().match(search.toLowerCase()) ||

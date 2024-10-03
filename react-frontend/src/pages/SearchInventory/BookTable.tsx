@@ -21,9 +21,9 @@ export default function BookTable() {
     
     const navigate = useNavigate()
 
+    const [isGrouped, setIsGrouped] = React.useState(true)
     const [search, setSearch] = React.useState('')
-    
-    const columns: ColDef<BookCols>[] = [
+    const [columns, setColumns] = React.useState<ColDef[]>([
     { headerName: 'Inventory Serial', field: 'inventory_Serial', flex: 2 , sortable: true },
     { headerName: 'Book Title', field: 'book_title' , flex: 1 , sortable: true },
     { headerName: 'Book Author', field: 'book_author' , flex: 1 , sortable: true },
@@ -32,7 +32,7 @@ export default function BookTable() {
     { headerName: 'Page Count', field: 'book_pageCount' , flex: 1 , sortable: true },
     { headerName: 'ISBN', field: 'book_isbn' , flex: 1 , sortable: false },
     { headerName: 'Location', field: 'inventory_location', flex: 1 , sortable: false }
-    ]
+    ])
 
     const inventoryData: BookCols[] = 
     books.map( (book) => {
@@ -47,13 +47,28 @@ export default function BookTable() {
         inventory_location: "Npb 2.260"
         }
     })
-    
-    const [filteredData, setFilteredData] = React.useState<BookCols[]>(inventoryData)
+    const groupData = inventoryData.filter((inventoryItem, index, arr) => {
+        return arr.findIndex((curInventoryItem) => curInventoryItem.book_title === inventoryItem.book_title) === index
+    })
+    const [filteredData, setFilteredData] = React.useState<BookCols[]>(groupData)
 
     function handleRowClicked(event: RowClickedEvent<BookCols>) {
         if (event.data){
+        
         console.log('Inventory Serial:', event.data?.inventory_Serial)
-        navigate(`/item/${event.data?.inventory_Serial}?type=Book`)
+        if(isGrouped)
+        {
+            const result = inventoryData.filter(
+            (inventoryItem) => inventoryItem.book_title.toLowerCase() === (event?.data?.book_title?.toLowerCase() ?? "")
+            )
+            setColumns((prevColumns) => prevColumns.map((columnRow)=> columnRow.field === 'inventory_Serial' ? { ...columnRow, hide: false} : columnRow))
+            setFilteredData(result)
+            setIsGrouped((prevIsGrouped) => (!prevIsGrouped))
+        }
+        else if(!isGrouped)
+        {
+            navigate(`/item/${event.data?.inventory_Serial}?type=Book`)
+        }
         }
         else{
         console.log('No Data Available for this row')
@@ -62,7 +77,7 @@ export default function BookTable() {
 
     React.useEffect(()=>
         {
-        const result = inventoryData.filter((inventoryItem)=>{
+        const result = (isGrouped? groupData: inventoryData).filter((inventoryItem)=>{
             return(
                 inventoryItem.inventory_Serial.toLowerCase().match(search.toLowerCase()) ||
                 inventoryItem.book_title.toLowerCase().match(search.toLowerCase()) ||

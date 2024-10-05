@@ -8,20 +8,19 @@ import { sampleAllRecords } from "../sampleRecords"
 
 export default function History() {
 
-    // TODO remove after API development
-    const sampleRecords: Record[] = sampleAllRecords
+    const [records, setRecords] = React.useState<Record[]>(sampleAllRecords)
 
 
 
-    // TODO fetch history from API
+    // TODO fetch user's records from API
     React.useEffect(() => {
-        //
+        // 
     }, [])
 
 
 
     // display history records in a table
     return (
-        <PaginatedRecords data={sampleRecords} rowsPerPage={2} />
+        <PaginatedRecords data={records} rowsPerPage={2} />
     )
 }

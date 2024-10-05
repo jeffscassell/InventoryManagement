@@ -27,6 +27,10 @@ export default function ManageUsers() {
     })
 
 
+
+    React.useEffect(() => {
+        // TODO fetch users from API
+    }, [])
     
     function generateButtons(user: User) {
         const permission = generatePermissionButton(user)
@@ -52,64 +56,62 @@ export default function ManageUsers() {
         else
             return <button onMouseUp={() => freezeUser(user.userId)}>Freeze</button>
     }
+
+    
     
     function grantAdmin(userId: number) {
         // TODO update after API development
 
-        setUsers(oldUsers => {
-            return oldUsers.map(user => {
-                if (user.userId === userId)
-                    return { ...user, isAdmin: true }
-                else
-                    return user
-            })
-        })
+        setUsers(oldUsers => oldUsers.map(user => {
+            if (user.userId === userId)
+                return { ...user, isAdmin: true }
+            else
+                return user
+        }))
     }
     
     function removeAdmin(userId: number) {
         // TODO update after API development
         
-        setUsers(oldUsers => {
-            return oldUsers.map(user => {
-                if (user.userId === userId)
-                    return { ...user, isAdmin: false }
-                else
-                    return user
-            })
-        })
+        setUsers(oldUsers => oldUsers.map(user => {
+            if (user.userId === userId)
+                return { ...user, isAdmin: false }
+            else
+                return user
+        }))
     }
     
     function freezeUser(userId: number) {
         // TODO update after API development
 
-        setUsers(oldUsers => {
-            return oldUsers.map(user => {
-                if (user.userId === userId)
-                    return { ...user, isFrozen: true }
-                else
-                    return user
-            })
-        })
+        setUsers(oldUsers => oldUsers.map(user => {
+            if (user.userId === userId)
+                return { ...user, isFrozen: true }
+            else
+                return user
+        }))
     }
 
     function unFreezeUser(userId: number) {
         // TODO update after API development
 
-        setUsers(oldUsers => {
-            return oldUsers.map(user => {
-                if (user.userId === userId)
-                    return { ...user, isFrozen: false }
-                else
-                    return user
-            })
-        })
+        setUsers(oldUsers => oldUsers.map(user => {
+            if (user.userId === userId)
+                return { ...user, isFrozen: false }
+            else
+                return user
+        }))
     }
 
 
 
     return (
         <div>
-            {feedback && <br />}
+            {feedback !== "" &&
+                <span>
+                    {feedback}
+                    <br />
+                </span>}
 
             <ul>
                 {userElements}

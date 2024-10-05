@@ -34,6 +34,8 @@ export default function PaginatedRecords(props: Props) {
     const currentData = props.data.slice(startIndex, endIndex)
 
 
+    
+    // TODO add function to change rows displayed per page
 
     // Function to handle page change
     const handlePageChange = (pageNumber: number) => {

@@ -98,6 +98,7 @@ export class TimeUtilities {
         return monthName
     }
 
+    /** Returns a string of the given date in the format: January 31, 2024 */
     public static getDate(date: Date): string {
         return `${this.getMonthName(date.getMonth())} ${date.getDate()}, ${date.getFullYear()}`
     }
@@ -108,7 +109,7 @@ export class TimeUtilities {
     }
 
     public static getTimeStamp(date: Date): string {
-        return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()} (${this.getDayName(date.getDay())}) @${date.getHours()}:${date.getMinutes()}`
+        return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()} (${this.getDayName(date.getDay())}) @${date.getHours()}:${date.getMinutes()}`
     }
 
     public static getLongTimeStamp(date: Date): string {
@@ -120,5 +121,6 @@ export class TimeUtilities {
         return Math.ceil((dueDate.getTime() - this.sampleDate.getTime()) / 1000 / 60 / 60 / 24)
     }
 
+    // TODO remove after API development
     public static sampleDate = new Date("2024-09-21 12:00")
 }

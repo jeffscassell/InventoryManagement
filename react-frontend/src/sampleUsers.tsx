@@ -1,4 +1,4 @@
-import { User } from "./types"
+import { User, UserAuthentication } from "./types"
 
 
 
@@ -16,12 +16,56 @@ const adminToken = {
 	"isAdmin": true
 }
 
-export const users: User[] = [
+export const authenticatedUsers: UserAuthentication[] = [
 	{
 		email: "tyler.durden@utsa.edu",
 		accessToken: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmaXJzdE5hbWUiOiJUeWxlciIsImxhc3ROYW1lIjoiRHVyZGVuIiwicGhvbmUiOiIyMTAuNTU1LjEyMzQiLCJpc0FkbWluIjp0cnVlLCJpYXQiOjE3MjcyNDkyNDB9.DQAUw40kRElghFa0VCNQtqR8uuerq4nenlL0JWoXnEc"
 	}, {
 		email: "john.smith@utsa.edu",
 		accessToken: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJmaXJzdE5hbWUiOiJKb2huIiwibGFzdE5hbWUiOiJTbWl0aCIsInBob25lIjoiMjEwLjU1NS4xMjM0IiwiaXNBZG1pbiI6ZmFsc2UsImlhdCI6MTcyNzI0OTI5Mn0.Ml7HGCW00MJ3a5CtMI0ZoZjEeesqVqPm3L_vKFZ8lRk"
+	}
+]
+
+export const users: User[] = [
+	{
+		userId: 0,
+		email: "tyler.durden@utsa.edu",
+		firstName: "Tyler",
+		lastName: "Durden",
+		phone: "210.555.1234",
+		isAdmin: true,
+		isFrozen: false
+	}, {
+		userId: 1,
+		email: "john.smith@utsa.edu",
+		firstName: "John",
+		lastName: "Smith",
+		phone: "210.555.1234",
+		isAdmin: false,
+		isFrozen: false
+	}, {
+		userId: 2,
+		email: "jane.doe@utsa.edu",
+		firstName: "Jane",
+		lastName: "Doe",
+		phone: "210.555.1234",
+		isAdmin: false,
+		isFrozen: false
+	}, {
+		userId: 3,
+		email: "edward.norton@utsa.edu",
+		firstName: "Edward",
+		lastName: "Norton",
+		phone: "210.555.1234",
+		isAdmin: false,
+		isFrozen: false
+	}, {
+		userId: 4,
+		email: "margot.robbie@utsa.edu",
+		firstName: "Margot",
+		lastName: "Robbie",
+		phone: "210.555.1234",
+		isAdmin: false,
+		isFrozen: true
 	}
 ]

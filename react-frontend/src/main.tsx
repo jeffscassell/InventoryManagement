@@ -19,11 +19,14 @@ import RecordDetail from './pages/RecordDetail.tsx'
 import ItemDetail from './pages/ItemDetail.tsx'
 
 import InventoryLayout from './components/InventoryLayout.tsx'
+import InventoryItemTemplate from './pages/SearchInventory/InventoryItemTemplate.tsx'
 import Inventory from './pages/SearchInventory/Inventory.tsx'
 import BookTable from './pages/SearchInventory/BookTable.tsx'
 import DeviceTable from './pages/SearchInventory/DeviceTable.tsx'
 import IO_CableTable from './pages/SearchInventory/IO_CableTable.tsx'
 import EquipmentTable from './pages/SearchInventory/EquipmentTable.tsx'
+
+import NotFound from './pages/NotFound.tsx'
 
 // AUTHORIZATION
 import { AuthorizationProvider } from './components/AuthorizationProvider.tsx'
@@ -43,11 +46,11 @@ import AddIO_Cable from './pages/Admin/AddInventory/AddIO_Cable.tsx'
 // managing inventory
 import CheckInInventory from './pages/Admin/CheckInInventory.tsx'
 import EditInventory from './pages/Admin/EditInventory.tsx'
-import DeleteInventory from './pages/Admin/DeleteInventory.tsx'
 import RetireInventory from './pages/Admin/RetireInventory.tsx'
 
+// managing users
 import ManageUsers from './pages/Admin/ManageUsers.tsx'
-import InventoryItemTemplate from './pages/SearchInventory/InventoryItemTemplate.tsx'
+import UserRecords from './pages/Admin/UserRecords.tsx'
 
 
 
@@ -83,16 +86,16 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
                            <Route path="add-device" element={<AddDevice />} />
                            <Route path="add-equipment" element={<AddEquipment />} />
                            <Route path="add-io-cable" element={<AddIO_Cable />} />
-
                            <Route path="edit-inventory" element={<EditInventory />} />
-                           <Route path="delete-inventory" element={<DeleteInventory />} />
                            <Route path="retire-inventory" element={<RetireInventory />} />
 
                            <Route path="manage-users" element={<ManageUsers />} />
+                           <Route path="user-records/:id" element={<UserRecords />} />
                         </Route>
                      </Route>
                   </Route>
                </Route>
+               <Route path="*" element={<NotFound />} />
             </Routes>
          </BrowserRouter>
       </AuthorizationProvider>

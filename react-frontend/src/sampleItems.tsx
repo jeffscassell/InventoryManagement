@@ -94,8 +94,7 @@ interface Device {
     model: string | null,
     version: string | null,
     notes: string | null,
-    addresses: Address[] | null,
-    networkProtocols: string[] | null
+    addresses: Address[] | null
 }
 
 export const devices: Device[] = [
@@ -109,8 +108,7 @@ export const devices: Device[] = [
         model: "1080p Home Camera",
         version: null,
         notes: null,
-        addresses: null,
-        networkProtocols: null
+        addresses: null
     }, {
         itemId: 7,
         deviceId: 1,
@@ -121,8 +119,7 @@ export const devices: Device[] = [
         model: "1080p HD Video",
         version: null,
         notes: null,
-        addresses: null,
-        networkProtocols: null
+        addresses: null
     }, {
         itemId: 8,
         deviceId: 2,
@@ -133,8 +130,7 @@ export const devices: Device[] = [
         model: "Nest Learning Thermostat",
         version: "3rd Gen",
         notes: null,
-        addresses: null,
-        networkProtocols: ["Wireless Interconnect"]
+        addresses: null
     }
 ]
 

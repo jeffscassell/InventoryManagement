@@ -1,6 +1,16 @@
-export interface User {
+export interface UserAuthentication {
     email: string,
     accessToken: string
+}
+
+export interface User {
+    userId: number,
+    email: string,
+    firstName: string,
+    lastName: string,
+    phone: string,
+    isAdmin: boolean,
+    isFrozen: boolean
 }
 
 export interface AccessToken {

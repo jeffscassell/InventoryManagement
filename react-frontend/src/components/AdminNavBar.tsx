@@ -1,14 +1,8 @@
-import React from "react"
 import { Link } from "react-router-dom"
 
 
 
-// insert expected props template
-
 export default function AdminNavBar() {
-    // check if user is logged in
-
-    const [isLoggedIn, setIsLoggedIn] = React.useState<boolean>(false)
 
     return (
         <div className="admin-nav-bar">
@@ -32,9 +26,6 @@ export default function AdminNavBar() {
             <br /> */}
 
             <Link to="/admin/edit-inventory">Edit Inventory</Link>
-            <br />
-
-            <Link to="/admin/delete-inventory">Delete Inventory</Link>
             <br />
 
             <Link to="/admin/retire-inventory">Retire Inventory</Link>

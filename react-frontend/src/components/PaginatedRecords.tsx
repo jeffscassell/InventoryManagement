@@ -1,4 +1,4 @@
-import {  useNavigate, useSearchParams } from "react-router-dom"
+import { useNavigate, useSearchParams } from "react-router-dom"
 
 import { Record } from "../types"
 import { TimeUtilities as utils } from "../utils"
@@ -38,8 +38,9 @@ export default function PaginatedRecords(props: Props) {
     // Function to handle page change
     const handlePageChange = (pageNumber: number) => {
         if (pageNumber >= 1 && pageNumber <= totalPages) {
-            setSearchParameters( oldParams => {
-                return {...oldParams,
+            setSearchParameters(oldParams => {
+                return {
+                    ...oldParams,
                     page: String(pageNumber)
                 }
             })
@@ -70,7 +71,7 @@ export default function PaginatedRecords(props: Props) {
                         <tr
                             key={index}
                             className={!record.dateCheckedIn && utils.getDaysRemaing(record.dateDue) < 0 ? "overdue" : ""}
-                            style={{ cursor: "pointer"}}
+                            style={{ cursor: "pointer" }}
                             onMouseUp={() => handleRowClick(record.recordId)}
                         >
                             <td>{record.name}</td>

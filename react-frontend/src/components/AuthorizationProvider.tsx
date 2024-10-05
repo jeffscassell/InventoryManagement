@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { User } from "../types"
+import { UserAuthentication } from "../types"
 
 
 
@@ -12,8 +12,8 @@ interface AuthChildren {
 }
 
 interface AuthContextType {
-    authorization: User,
-    setAuthorization: React.Dispatch<React.SetStateAction<User>>
+    authorization: UserAuthentication,
+    setAuthorization: React.Dispatch<React.SetStateAction<UserAuthentication>>
 }
 
 
@@ -24,15 +24,11 @@ export const AuthorizationContext = React.createContext<AuthContextType>({}) // 
 
 // provide the context to sub-components (children) wrapped by this component
 export function AuthorizationProvider({ children }: AuthChildren) {
-    const emptyUser: User = {
+    const emptyUser: UserAuthentication = {
         email: "",
-        firstName: "",
-        lastName: "",
-        phone: "",
-        isAdmin: false,
         accessToken: ""
     }
-    const [authorization, setAuthorization] = React.useState<User>(emptyUser)
+    const [authorization, setAuthorization] = React.useState<UserAuthentication>(emptyUser)
 
 
     

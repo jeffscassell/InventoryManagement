@@ -6,7 +6,7 @@ import Password from '../components/inputs/Password'
 import useAuthorization from '../hooks/useAuthorization'
 
 // TODO remove after development
-import { users } from '../sampleUsers'
+import { authenticatedUsers } from '../sampleUsers'
 
 
 
@@ -63,9 +63,9 @@ export default function Login() {
 
         // TODO remove after development
         if (formData.email === "tyler.durden@utsa.edu" && formData.password === "abc123")
-            setAuthorization(users[0])
+            setAuthorization(authenticatedUsers[0])
         if (formData.email === "john.smith@utsa.edu" && formData.password === "password")
-            setAuthorization(users[1])
+            setAuthorization(authenticatedUsers[1])
 
     }
 

@@ -21,7 +21,7 @@ export default function Inventory() {
     { headerName: 'Location', field: 'inventory_location', flex: 1, sortable: false }
   ]
   const inventoryData: InventoryItem[] = 
-    [...Array(10)].map( (value ,index) => {
+    [...Array(20)].map( (value ,index) => {
       return {
         inventory_Serial: "ICF-100" + index,
         inventory_displayName: "Item " + (index + 1),

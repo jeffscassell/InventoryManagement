@@ -1,5 +1,5 @@
-import React from 'react'
-import {  useNavigate } from "react-router-dom"
+import React, { useMemo } from 'react'
+import {  useNavigate, useSearchParams } from "react-router-dom"
 import {AgGridReact} from 'ag-grid-react'
 import 'ag-grid-community/styles/ag-grid.css'
 import 'ag-grid-community/styles/ag-theme-alpine.css'
@@ -12,49 +12,54 @@ import { InventoryCols } from '../../types'
 export default function Inventory() {
   
   const navigate = useNavigate()
-  const [isGrouped, setIsGrouped] = React.useState(true)
-  const [search, setSearch] = React.useState('')
-  const [columns, setColumns] = React.useState<ColDef[]>([
-    { headerName: 'Inventory Serial', field: 'inventory_Serial', flex: 2, hide: true },
+  
+  const [searchParameters, setSearchParameters] = useSearchParams()
+  //const currentPage = Number(searchParameters.get("page")) || 1
+  const currentGroup = searchParameters.get("group") || ""
+  const search = searchParameters.get("search") || ""
+
+  const columns: ColDef[] = useMemo(()=> [
+    { headerName: 'Inventory Serial', field: 'inventory_Serial', flex: 2, hide: !currentGroup },
     { headerName: 'Item Name', field: 'inventory_displayName', flex: 1, sortable: true },
     { headerName: 'Inventory Type', field: 'inventory_type_displayName', flex: 1, sortable: true },
     { headerName: 'Location', field: 'inventory_location', flex: 1, sortable: false },
-    {headerName: 'Quantity', field: 'quantity', aggFunc: "sum", flex: 1}
-  ])
+    {headerName: 'Quantity', field: 'quantity', flex: 1}
+  ], [currentGroup])
 
-  const inventoryData: InventoryCols[] = 
-    Object.entries(inventory).flatMap(([type, inventoryItems]) => {
-      return inventoryItems.map((curInventoryItem: ItemType) => {
-        return {
-        inventory_Serial: curInventoryItem.inventory_Serial,
-        inventory_displayName: curInventoryItem.name,
-        inventory_type_displayName: type,
-        inventory_location: "Npb 2.260",
-        quantity: 1
-        }
-      })
+  const inventoryData: InventoryCols[] = useMemo(()=>{
+    return Object.entries(inventory).flatMap(([type, inventoryItems]) => {
+    return inventoryItems.map((curInventoryItem: ItemType) => {
+      return {
+      inventory_Serial: curInventoryItem.inventory_Serial,
+      inventory_displayName: curInventoryItem.name,
+      inventory_type_displayName: type,
+      inventory_location: "Npb 2.260",
+      quantity: 1
+      }
     })
+  })}, [inventory])
     
-    const groupData = inventoryData.filter((inventoryItem, index, arr) => {
-      return arr.findIndex((curInventoryItem) => curInventoryItem.inventory_displayName === inventoryItem.inventory_displayName) === index
-    })
-
-    const [filteredData, setFilteredData] = React.useState<InventoryCols[]>(groupData)
+    
+    const groupData = useMemo(()=>{
+      return inventoryData.filter((inventoryItem, index, arr) => {
+        return arr.findIndex((curInventoryItem) => curInventoryItem.inventory_displayName === (inventoryItem.inventory_displayName)) === index})  
+    }, [inventoryData]) 
+    const [filteredData, setFilteredData] = React.useState<InventoryCols[]>(currentGroup? inventoryData.filter(
+      (inventoryItem) => inventoryItem.inventory_displayName.toLowerCase() === (currentGroup.toLowerCase())
+    ): groupData)
 
   function handleRowClicked(event: RowClickedEvent<InventoryCols>) {
     if (event.data){
       
       console.log('Inventory Serial:', event.data?.inventory_Serial)
-      if(isGrouped)
+      if(!searchParameters.get('group'))
       {
-        const result = inventoryData.filter(
-          (inventoryItem) => inventoryItem.inventory_displayName.toLowerCase() === (event?.data?.inventory_displayName?.toLowerCase() ?? "")
-        )
-        setColumns((prevColumns) => prevColumns.map((columnRow)=> columnRow.field === 'inventory_Serial' ? { ...columnRow, hide: false} : columnRow))
-        setFilteredData(result)
-        setIsGrouped((prevIsGrouped) => (!prevIsGrouped))
-      }
-      else if(!isGrouped)
+        setSearchParameters( oldParams => {
+          return {...oldParams,
+              group: event.data?.inventory_displayName
+          }
+        })}
+      else if(searchParameters.get('group'))
       {
         navigate(`/item/${event.data?.inventory_Serial}?type=${event.data?.inventory_type_displayName}`)
       }
@@ -66,22 +71,31 @@ export default function Inventory() {
 
   function handleReturnOnClicked()
     {
+      setSearchParameters( oldParams => {
+        return {...oldParams,
+            group: ""
+        }
+      })
       setFilteredData(groupData)
-      setIsGrouped((prevIsGrouped) => (!prevIsGrouped))
     }
   
+  
+
   React.useEffect(()=>
   {
-    const result = (isGrouped? groupData: inventoryData).filter((inventoryItem)=>{
-      return (
+    const group = searchParameters.get('group')
+    const result = (group ? inventoryData: groupData).filter((inventoryItem)=>{
+      const matchGroup = group? inventoryItem.inventory_displayName.toLowerCase() === group.toLowerCase() : true
+      const matchSearch =  
         inventoryItem.inventory_displayName.toLowerCase().match(search.toLowerCase()) ||
         inventoryItem.inventory_type_displayName.toLowerCase().match(search.toLowerCase()) ||
         inventoryItem.inventory_Serial.toLowerCase().match(search.toLowerCase()) ||
         inventoryItem.inventory_location.toLowerCase().match(search.toLowerCase())
-      )
+      
+      return matchGroup && matchSearch
     })
     setFilteredData(result)
-  },[search])
+  }, [searchParameters, search]);
 
 
 
@@ -89,13 +103,18 @@ export default function Inventory() {
     < div style={{width: '100%'}}>
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
       <div className="inventory" >Inventory Items</div>
-      {!isGrouped && <button onClick={handleReturnOnClicked}>Return</button>}
+      {searchParameters.get('group') && <button onClick={handleReturnOnClicked}>Return</button>}
       <input 
       className="search-bar"
       type="text"
       placeholder="Search"
       value={search}
-      onChange={(searchEvent)=>(setSearch(searchEvent.target.value))}
+      onChange={(searchEvent)=>(setSearchParameters( oldParams => {
+        return {...oldParams,
+            search: searchEvent.target.value,
+            group: searchParameters.get('group')
+        }
+      }))}
       style={{ padding: '5px', width: '200px'}}
       />
       </div>
@@ -103,6 +122,7 @@ export default function Inventory() {
       <AgGridReact
         pagination={true}
         paginationPageSize={10}
+        paginationPageSizeSelector={[10,15,20,50,100]}
         columnDefs={columns}
         rowData={filteredData}
         onRowClicked={handleRowClicked}

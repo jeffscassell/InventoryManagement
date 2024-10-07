@@ -18,11 +18,13 @@ export default function CheckInInventory() {
         navigate(`/item/${serial}`)
     }
 
+
+
     return (
         <div>
             <form onSubmit={handleSubmit}>
                 <Text
-                    id="inventorySerial" label="Inventory Serial" value={serial} autoComplete="off"
+                    id="inventorySerial" label="Inventory Serial" value={serial} autoComplete="off" required={true}
                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSerial(e.target.value)}
                 />
                 <button>Submit</button>

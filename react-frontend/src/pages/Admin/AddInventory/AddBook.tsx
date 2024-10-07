@@ -34,8 +34,15 @@ export default function AddBook() {
     const PAGES_REGEX = /^[1-9][0-9]{1,3}?$/
     const QUANTITY_REGEX = /^[1-9][0-9]?$/
 
-    // TODO add validation for each field
-    // TODO add feedback for each field
+    const authorsListElements = authors.length > 0
+        ?
+            <>{authors.map(author => (
+                <li key={author}>{author} <button onMouseUp={() => handleRemoveAuthor(author)} disabled={isSubmitted}>x</button></li>
+            ))}</>
+        :
+            <li style={{ color: "red" }}>None</li>
+    
+
     // TODO add storage location selection
 
 
@@ -65,6 +72,10 @@ export default function AddBook() {
                 authors: ""
             }))
     }, [authorQuery])
+
+    React.useEffect(() => {
+        setFormData(oldFormData => ({ ...oldFormData, authors: authors}))
+    }, [authors])
 
     React.useEffect(() => {
         if (formData.isbn && !ISBN_REGEX.test(formData.isbn))
@@ -147,9 +158,6 @@ export default function AddBook() {
         // stop processing if there are any errors reported
         if (errors.isbn || errors.pages || errors.year || errors.quantity)
             return
-
-        // insert authors array into formData before submission
-        setFormData(oldFormData => ({ ...oldFormData, authors: authors }))
         
         // TODO submit to API after development
         console.log(formData)
@@ -170,12 +178,8 @@ export default function AddBook() {
         setInventorySerials([])
         setIsSubmitted(false)
     }
-    
 
 
-    // for quantity selected, expect an equal number of inventory serials to be returned
-        // catch response and assign it to an array?
-        // map through that array and display it
 
     return (
         <>
@@ -187,8 +191,6 @@ export default function AddBook() {
                 <br />
                 <br />
                 
-
-
                 <Search
                     value={authorQuery} list={fetchedAuthors} id="authorSearch" autoComplete="off" disabled={isSubmitted} label="Author"
                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAuthorQuery(e.target.value)} required={authors.length === 0}
@@ -201,17 +203,8 @@ export default function AddBook() {
                 Selected Author{authors.length > 1 ? "s" : ""}:
                 <br />
                 <ol>
-                    {authors.length > 0
-                        ?
-                            <>{authors.map(author => (
-                                <li key={author}>{author} <button onMouseUp={() => handleRemoveAuthor(author)} disabled={isSubmitted}>x</button></li>
-                            ))}</>
-                        :
-                            <li style={{ color: "red" }}>None</li>
-                    }
+                    {authorsListElements}
                 </ol>
-
-
 
                 <Text id="edition" value={formData.edition} label="Book Edition" onChange={handleFormChange} autoComplete="off" disabled={isSubmitted} />
                 <br />
@@ -232,8 +225,6 @@ export default function AddBook() {
                 <br />
                 <br />
                 <br />
-
-
 
                 <Text
                     id="quantity" value={quantity} label="Quantity to Add" required={true} autoComplete="off" disabled={isSubmitted}

@@ -1,15 +1,11 @@
-import React from "react"
 import { Link } from "react-router-dom"
 
 
-
-// insert expected props template
 
 export default function InventoryNavBar() {
 
     return (
         <div className="inventory-nav-bar">
-            <br />
             <div className="nav-list">
                 Category
                 <br />

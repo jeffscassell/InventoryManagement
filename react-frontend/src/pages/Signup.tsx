@@ -57,7 +57,7 @@ export default function Signup() {
         if (errors.email || errors.firstName || errors.lastName || errors.phone || errors.password || errors.matchPassword)
             return
 
-        // submit to API
+        // TODO submit to API
         // try {
         //     const response = await axios.post(
         //         SIGNUP_URL,
@@ -85,6 +85,7 @@ export default function Signup() {
         //         setFeedback("Sign-up failed, unknown error")
         // }
 
+        // TODO remove after development
         console.log(formData)
     }
 
@@ -177,15 +178,15 @@ export default function Signup() {
                 {errors.email && <p style={{ color: "red" }}>{errors.email}</p>}
                 <br />
 
-                <Text id="firstName" value={formData.firstName} label="First Name" required={true} autoComplete="off" handleChange={handleChange} />
+                <Text id="firstName" value={formData.firstName} label="First Name" required={true} autoComplete="off" onChange={handleChange} />
                 {errors.firstName && <p style={{ color: "red" }}>{errors.firstName}</p>}
                 <br />
 
-                <Text id="lastName" value={formData.lastName} label="Last Name" required={true} autoComplete="off" handleChange={handleChange} />
+                <Text id="lastName" value={formData.lastName} label="Last Name" required={true} autoComplete="off" onChange={handleChange} />
                 {errors.lastName && <p style={{ color: "red" }}>{errors.lastName}</p>}
                 <br />
 
-                <Text id="phone" value={formData.phone} label="Phone Number" autoComplete="off" handleChange={handleChange} />
+                <Text id="phone" value={formData.phone} label="Phone Number" autoComplete="off" onChange={handleChange} />
                 {errors.phone && <p style={{ color: "red" }}>{errors.phone}</p>}
                 <br />
 

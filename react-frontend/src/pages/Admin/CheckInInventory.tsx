@@ -1,9 +1,32 @@
 import React from 'react'
+import { useNavigate } from 'react-router-dom'
+
+import Text from '../../components/inputs/Text'
 
 
 
 export default function CheckInInventory() {
-  return (
-    <div>CheckInInventory</div>
-  )
+
+    const [serial, setSerial] = React.useState("")
+    const navigate = useNavigate()
+
+
+
+    function handleSubmit(event: React.FormEvent) {
+        event.preventDefault()
+
+        navigate(`/item/${serial}`)
+    }
+
+    return (
+        <div>
+            <form onSubmit={handleSubmit}>
+                <Text
+                    id="inventorySerial" label="Inventory Serial" value={serial} autoComplete="off"
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSerial(e.target.value)}
+                />
+                <button>Submit</button>
+            </form>
+        </div>
+    )
 }

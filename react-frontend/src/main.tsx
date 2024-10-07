@@ -35,7 +35,7 @@ import AuthorizationRequired from './components/AuthorizationRequired.tsx'
 //======
 // ADMIN
 //======
-import AdminLayout from './components/AdminLayout.tsx'
+import AdminLayout from './components/Admin/AdminLayout.tsx'
 
 // adding inventory
 import AddBook from './pages/Admin/AddInventory/AddBook.tsx'
@@ -69,7 +69,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
                      <Route path="history" element={<History />} />
                      <Route path="profile" element={<Profile />} />
                      <Route path="record/:id" element={<RecordDetail />} />
-                     <Route path="item/:id" element={<ItemDetail />} />
+                     <Route path="item/:serial" element={<ItemDetail />} />
                      <Route path="inventory" element={<InventoryLayout />} >
                         <Route index element={<Inventory />} />
                         <Route path="book-table" element={<BookTable />}/>
@@ -95,6 +95,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
                      </Route>
                   </Route>
                </Route>
+               
                <Route path="*" element={<NotFound />} />
             </Routes>
          </BrowserRouter>

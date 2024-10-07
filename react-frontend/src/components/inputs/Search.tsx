@@ -6,26 +6,28 @@ interface Props {
     id: string,
     label: string,
     value: string,
-    handleChange: React.ChangeEventHandler,
+    onChange: React.ChangeEventHandler,
     list: string[],
     required?: boolean,
-    autoComplete?: string
+    autoComplete?: string,
+    disabled?: boolean
 }
 
 export default function Search(props: Props) {
 
     // required and autoComplete aren't required props, and their default values
     // below are replaced if passed in
-    const { required, autoComplete } = {
+    const { required, autoComplete, disabled } = {
         required: false,
         autoComplete: "on",
+        disabled: false,
         ...props
     }
 
 
     
     return (
-        <div className="form--search">
+        <div className="form--search" style={{ display: "inline-block" }}>
             <label htmlFor={props.id}>{props.label}</label>
             <br />
             <input
@@ -33,13 +35,14 @@ export default function Search(props: Props) {
                 required={required}
                 name={props.id}
                 value={props.value}
-                onChange={props.handleChange}
+                onChange={props.onChange}
                 autoComplete={autoComplete}
                 id={props.id}
-                list={props.id + "-datalist"}
+                list={"datalist"}
+                disabled={disabled}
             />
-            <datalist id={props.id + "-datalist"}>
-                {props.list.map((data, index) => <option value={data} key={index} />)}
+            <datalist id={"datalist"}>
+                {props.list.map(data => <option value={data} key={data} />)}
             </datalist>
         </div>
     )

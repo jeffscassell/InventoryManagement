@@ -6,21 +6,23 @@ interface Props {
     id: string,
     label: string,
     value: string,
-    handleChange: React.ChangeEventHandler,
+    onChange: React.ChangeEventHandler,
     required?: boolean,
-    autoComplete?: string
+    autoComplete?: string,
+    disabled?: boolean
 }
 
 export default function Text(props: Props) {
 
-    const { required, autoComplete } = {
+    const { required, autoComplete, disabled } = {
         required: false,
         autoComplete: "on",
+        disabled: false,
         ...props
     }
 
     return (
-        <div className="form--text">
+        <div className="form--text" style={{ display: "inline-block" }}>
             <label htmlFor={props.id}>{props.label}</label>
             <br />
             <input
@@ -28,9 +30,10 @@ export default function Text(props: Props) {
                 required={required}
                 name={props.id}
                 value={props.value}
-                onChange={props.handleChange}
+                onChange={props.onChange}
                 autoComplete={autoComplete}
                 id={props.id}
+                disabled={disabled}
             />
         </div>
     )

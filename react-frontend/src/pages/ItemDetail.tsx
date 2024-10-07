@@ -101,6 +101,7 @@ export default function ItemDetail() {
             <div style={{flexBasis: '100%', height: 0}}></div>
             <div>
                 <ItemElements itemData={item} />
+                {/* Checkout: Record who is checking out (authHook) and what is being checked out (invSerial) */}
                 <button>Checkout</button>
             </div>
         </div>

@@ -23,7 +23,7 @@ export default function Inventory() {
     { headerName: 'Item Name', field: 'inventory_displayName', flex: 1, sortable: true },
     { headerName: 'Inventory Type', field: 'inventory_type_displayName', flex: 1, sortable: true },
     { headerName: 'Location', field: 'inventory_location', flex: 1, sortable: false },
-    {headerName: 'Quantity', field: 'quantity', flex: 1}
+    {headerName: 'Quantity', field: 'quantity', hide: !(!currentGroup), flex: 1}
   ], [currentGroup])
 
   const inventoryData: InventoryCols[] = useMemo(()=>{
@@ -58,7 +58,8 @@ export default function Inventory() {
           return {...oldParams,
               group: event.data?.inventory_displayName
           }
-        })}
+        })
+      }
       else if(searchParameters.get('group'))
       {
         navigate(`/item/${event.data?.inventory_Serial}?type=${event.data?.inventory_type_displayName}`)

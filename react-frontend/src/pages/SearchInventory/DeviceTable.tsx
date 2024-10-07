@@ -18,7 +18,6 @@ export default function DeviceTable() {
         { headerName: 'Inventory Serial', field: 'inventory_Serial', flex: 2, sortable: true },
         { headerName: 'Device Name', field: 'device_name' , flex: 1, sortable: true},
         { headerName: 'Model', field: 'device_model' , flex: 1, sortable: false},
-        { headerName: 'Year', field: 'device_modelYear' , flex: 1, sortable: true},
         { headerName: 'Version', field: 'device_version' , flex: 1, sortable: false},
         { headerName: 'Manufacturer', field: 'device_manufacturer' , flex: 1, sortable: true},
         { headerName: 'Type', field: 'device_type' , flex: 1, sortable: true},
@@ -27,10 +26,9 @@ export default function DeviceTable() {
     const inventoryData: DeviceCols[] = 
     devices.map( (device) => {
         return {
-        inventory_Serial: device.inventory_Serial,
+        inventory_Serial: device.inventorySerial,
         device_name: device.name,
         device_model: device.model,
-        device_modelYear: device.modelYear,
         device_version: device.version,
         device_manufacturer: device.manufacturer,
         device_type: device.type,
@@ -78,7 +76,6 @@ export default function DeviceTable() {
                 inventoryItem.inventory_Serial.toLowerCase().match(search.toLowerCase()) ||
                 inventoryItem.device_name.toLowerCase().match(search.toLowerCase()) ||
                 (!inventoryItem.device_model || inventoryItem.device_model.toLowerCase().match(search.toLowerCase()) )||
-                inventoryItem.device_modelYear.toString().match(search.toLowerCase()) ||
                 (!inventoryItem.device_version || inventoryItem.device_version.toLowerCase().match(search.toLowerCase()) )||
                 inventoryItem.device_manufacturer.toLowerCase().match(search.toLowerCase()) ||
                 inventoryItem.device_type.toLowerCase().match(search.toLowerCase()) ||

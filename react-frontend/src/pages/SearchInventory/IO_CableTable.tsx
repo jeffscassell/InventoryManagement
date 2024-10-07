@@ -28,8 +28,8 @@ export default function IO_CableTable() {
     const inventoryData: IO_CableCols[] = 
     cables.map( (cable) => {
         return {
-        inventory_Serial: cable.inventory_Serial,
-        cable_type: cable.name,
+        inventory_Serial: cable.inventorySerial,
+        cable_type: cable.type,
         cable_length: cable.length,
         cable_version: cable.version,
         cable_description: cable.description,

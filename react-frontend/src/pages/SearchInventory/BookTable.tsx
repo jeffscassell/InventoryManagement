@@ -28,8 +28,8 @@ export default function BookTable() {
     const inventoryData: BookCols[] = 
     books.map( (book) => {
         return {
-        inventory_Serial: book.inventory_Serial,
-        book_title: book.name,
+        inventory_Serial: book.inventorySerial,
+        book_title: book.title,
         book_author: book.author,
         book_edition: book.edition,
         book_publishYear: book.year,

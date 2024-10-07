@@ -27,7 +27,7 @@ export default function EquipmentTable() {
     const inventoryData: EquipmentCols[] = 
     equipment.map( (curEquipment) => {
         return {
-        inventory_Serial: curEquipment.inventory_Serial,
+        inventory_Serial: curEquipment.inventorySerial,
         equipment_name: curEquipment.name,
         equipment_description: curEquipment.description,
         equipment_type: curEquipment.type,

@@ -114,7 +114,6 @@ export interface DeviceCols {
     inventory_Serial: string,
     device_name: string,
     device_model: string | null,
-    device_modelYear: number,
     device_version: string | null,
     device_manufacturer: string,
     device_type: string,

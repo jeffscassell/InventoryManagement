@@ -1,9 +1,7 @@
 import React from 'react'
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom'
-import { Book } from '../sampleItems'
-import { Device } from '../sampleItems'
-import { Equipment } from '../sampleItems'
-import { IO_Cable } from '../sampleItems'
+import { Book, IO_Cable, Device, Equipment } from '../sampleItems'
+
 
 import { inventory } from '../sampleItems'
 
@@ -13,42 +11,42 @@ export default function ItemDetail() {
     const navigate = useNavigate()
     const initialState: ItemType = {
         itemId: 0,
-        inventory_Serial: 'ICF-1000',
+        inventorySerial: 'ICF-1000',
         deviceId: 0,
         name: "Device 0",
         manufacturer: "YI",
         type: "Camera",
         features: ["Camera", "Wi-Fi 2.4 GHz", "Motion Sensing"],
         model: "1080p Home Camera",
-        modelYear: 2000,
         version: null,
         notes: null,
         addresses: null,
-        networkProtocols: null
-        }
+        isAvailable: true,
+        currentHolder: "Johnny"
+    }
     const parameters = useParams()
     const itemSerial = parameters.id
     const [searchParameters, setSearchParameters] = useSearchParams()
     const [item, setItem] = React.useState<ItemType>(initialState)
+    const [itemType, setItemType] = React.useState(searchParameters.get('type'))
     let items: ItemType[]
 
     // check if admin
     // only display check-in button if admin
-    
+
     // TODO show if item is available for checkout
-        // TODO if not available, show who has it currently checked out
-        // TODO if not unavailable, disable the checkout button
-        // TODO if available, disable the check-in button
+    // TODO if not available, show who has it currently checked out
+    // TODO if not unavailable, disable the checkout button
+    // TODO if available, disable the check-in button
     // TODO handle users navigating to this page with an invalid inventorySerial
 
     React.useEffect(() => {
         // TODO fetch item type from API
-        setItemType("book")
+        //setItemType("book")
 
         // TODO fetch item details from API
-        
-        switch(searchParameters.get('type'))
-        {
+
+        switch (itemType) {
             case 'Book':
                 items = inventory.Book
                 break
@@ -58,35 +56,34 @@ export default function ItemDetail() {
             case 'Equipment':
                 items = inventory.Equipment
                 break
-            case 'Cable': 
+            case 'Cable':
                 items = inventory.Cable
                 break
             default:
                 setItem({
                     itemId: 0,
-                    inventory_Serial: 'ICF-1000',
+                    inventorySerial: 'ICF-1000',
                     deviceId: 0,
                     name: "Device 0",
                     manufacturer: "YI",
                     type: "Camera",
                     features: ["Camera", "Wi-Fi 2.4 GHz", "Motion Sensing"],
                     model: "1080p Home Camera",
-                    modelYear: 2000,
                     version: null,
                     notes: null,
                     addresses: null,
-                    networkProtocols: null
-                    })
+                    isAvailable: true,
+                    currentHolder: "Johnny"
+                })
                 break
         }
-        if(items != null)
-        {
-        const foundItem = items.find(item => item.inventory_Serial === itemSerial)
-        setItem(foundItem ? foundItem : initialState)
+        if (items != null) {
+            const foundItem = items.find(item => item.inventorySerial === itemSerial)
+            setItem(foundItem ? foundItem : initialState)
         }
-    },[searchParameters])
+    }, [searchParameters])
 
-    const ItemElements= ({ itemData }: {itemData: ItemType}) => {
+    const ItemElements = ({ itemData }: { itemData: ItemType }) => {
         return (
             <ul>
                 {Object.keys(itemData).map((key) => (
@@ -99,17 +96,17 @@ export default function ItemDetail() {
     }
 
     return (
-        <div style={{display: 'flex', flexWrap: 'wrap', alignItems: 'center'}}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center' }}>
             <h1>IoT Inventory Item {itemSerial}</h1>
-            <div style={{flexBasis: '100%', height: 0}}></div>
-            <button onClick={()=> {navigate(-1)}}>Back</button>
-            <div style={{flexBasis: '100%', height: 0}}></div>
-            <img 
-                src="https://www.nist.gov/sites/default/files/styles/960_x_960_limit/public/images/2020/05/29/shutterstock_520084003.jpg?itok=EKOx_Zrp" 
-                alt="item" 
-                style={{ alignContent: 'center', height: '40%', width: '40%'}}
+            <div style={{ flexBasis: '100%', height: 0 }}></div>
+            <button onClick={() => { navigate(-1) }}>Back</button>
+            <div style={{ flexBasis: '100%', height: 0 }}></div>
+            <img
+                src="https://www.nist.gov/sites/default/files/styles/960_x_960_limit/public/images/2020/05/29/shutterstock_520084003.jpg?itok=EKOx_Zrp"
+                alt="item"
+                style={{ alignContent: 'center', height: '40%', width: '40%' }}
             />
-            <div style={{flexBasis: '100%', height: 0}}></div>
+            <div style={{ flexBasis: '100%', height: 0 }}></div>
             <div>
                 <ItemElements itemData={item} />
                 {/* Checkout: Record who is checking out (authHook) and what is being checked out (invSerial) */}

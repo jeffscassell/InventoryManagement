@@ -29,9 +29,16 @@ export default function Inventory() {
   const inventoryData: InventoryCols[] = useMemo(()=>{
     return Object.entries(inventory).flatMap(([type, inventoryItems]) => {
     return inventoryItems.map((curInventoryItem: ItemType) => {
+      let displayName = ""
+      if('deviceId' in curInventoryItem || 'equipmentId' in curInventoryItem)
+          displayName = curInventoryItem?.name
+      if('bookId' in curInventoryItem)        
+          displayName = curInventoryItem?.title
+      if('cableId' in curInventoryItem)
+          displayName = curInventoryItem?.type
       return {
-      inventory_Serial: curInventoryItem.inventory_Serial,
-      inventory_displayName: curInventoryItem.name,
+      inventory_Serial: curInventoryItem.inventorySerial,
+      inventory_displayName: displayName,
       inventory_type_displayName: type,
       inventory_location: "Npb 2.260",
       quantity: 1

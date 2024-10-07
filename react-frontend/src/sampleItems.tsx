@@ -1,4 +1,4 @@
-interface BookGroup {
+export interface BookGroup {
     bookId: number,
     title: string,
     author: string | string[],
@@ -23,7 +23,7 @@ export const bookGroups: BookGroup[] = [
         numTotal: 3
     }, {
         bookId: 1,
-        name: "Hacking APIs",
+        title: "Hacking APIs",
         author: "Corey Ball",
         isbn: "9781718502444",
         year: 2022,
@@ -33,7 +33,7 @@ export const bookGroups: BookGroup[] = [
         numTotal: 1
     }, {
         bookId: 2,
-        name: "C Programming Language",
+        title: "C Programming Language",
         author: ["Brian Kernighan", "Dennis Ritchie"],
         isbn: "9780131103627",
         year: 1988,
@@ -44,7 +44,7 @@ export const bookGroups: BookGroup[] = [
     }
 ]
 
-interface Book {
+export interface Book {
     itemId: number,
     bookId: number,
     inventorySerial: string,
@@ -185,7 +185,7 @@ interface Address {
     address: string
 }
 
-interface DeviceGroup {
+export interface DeviceGroup {
     deviceId: number,
     name: string,
     manufacturer: string,
@@ -207,7 +207,6 @@ export const deviceGroups: DeviceGroup[] = [
         type: "Camera",
         features: ["Camera", "Wi-Fi 2.4 GHz", "Motion Sensing"],
         model: "1080p Home Camera",
-        modelYear: 2002,
         version: null,
         notes: null,
         addresses: null,
@@ -220,7 +219,6 @@ export const deviceGroups: DeviceGroup[] = [
         type: "Camera",
         features: ["Camera", "Wi-Fi 2.4 GHz", "Wi-Fi 5 GHz", "Motion Sensing"],
         model: "1080p HD Video",
-        modelYear: 2012,
         version: null,
         notes: null,
         addresses: null,
@@ -233,7 +231,6 @@ export const deviceGroups: DeviceGroup[] = [
         type: "Thermostat",
         features: ["Camera", "Wi-Fi 2.4 GHz", "Wi-Fi 5 GHz", "802.11b", "802.11g", "802.11n", "802.15.4", "Bluetooth LE"],
         model: "Nest Learning Thermostat",
-        modelYear: 2013,
         version: "3rd Gen",
         notes: null,
         addresses: null,
@@ -242,7 +239,7 @@ export const deviceGroups: DeviceGroup[] = [
     }
 ]
 
-interface Device {
+export interface Device {
     itemId: number,
     deviceId: number,
     inventorySerial: string,
@@ -304,7 +301,7 @@ export const devices: Device[] = [
     }
 ]
 
-interface IO_CableGroup {
+export interface IO_CableGroup {
     cableId: number,
     type: string,
     version: string | null,
@@ -319,7 +316,7 @@ interface IO_CableGroup {
 export const cableGroups: IO_CableGroup[] = [
     {
         cableId: 0,
-        name: "Power",
+        type: "Power",
         version: null,
         length: 12,
         usbConnections: null,
@@ -329,7 +326,7 @@ export const cableGroups: IO_CableGroup[] = [
         numTotal: 5
     }, {
         cableId: 1,
-        name: "Ethernet",
+        type: "Ethernet",
         version: "5e",
         length: 36,
         usbConnections: null,
@@ -339,7 +336,7 @@ export const cableGroups: IO_CableGroup[] = [
         numTotal: 10
     }, {
         cableId: 2,
-        name: "Lightning",
+        type: "Lightning",
         version: null,
         length: 36,
         usbConnections: null,
@@ -350,7 +347,7 @@ export const cableGroups: IO_CableGroup[] = [
     }
 ]
 
-interface IO_Cable {
+export interface IO_Cable {
     itemId: number,
     cableId: number,
     inventorySerial: string,
@@ -361,7 +358,8 @@ interface IO_Cable {
     voltageOutput: number | null,
     milliamperageOutput: number | null,
     isAvailable: boolean,
-    currentHolder: string | null
+    currentHolder: string | null,
+    description: string | null
 }
 
 export const cables: IO_Cable[] = [
@@ -376,7 +374,8 @@ export const cables: IO_Cable[] = [
         voltageOutput: 5,
         milliamperageOutput: 1400,
         isAvailable: true,
-        currentHolder: null
+        currentHolder: null,
+        description: ""
     }, {
         itemId: 9,
         cableId: 0,
@@ -388,7 +387,8 @@ export const cables: IO_Cable[] = [
         voltageOutput: 5,
         milliamperageOutput: 1400,
         isAvailable: true,
-        currentHolder: null
+        currentHolder: null,
+        description: ""
     }, {
         itemId: 10,
         cableId: 0,
@@ -400,7 +400,8 @@ export const cables: IO_Cable[] = [
         voltageOutput: 5,
         milliamperageOutput: 1400,
         isAvailable: true,
-        currentHolder: null
+        currentHolder: null,
+        description: ""
     }
 ]
 

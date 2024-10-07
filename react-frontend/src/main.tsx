@@ -76,7 +76,6 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
                         <Route path="device-table" element={<DeviceTable />}/>
                         <Route path="io-cable-table" element={<IO_CableTable />}/>
                         <Route path="equipment-table" element={<EquipmentTable />}/>
-                        <Route path="inventory-item-template" element={<InventoryItemTemplate />}/>
                      </Route>
 
                      <Route element={<AuthorizationRequired adminRequired={true} />}>

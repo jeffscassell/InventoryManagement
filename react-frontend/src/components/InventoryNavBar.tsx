@@ -17,8 +17,6 @@ export default function InventoryNavBar() {
                 <br />
                 <Link to="/inventory/equipment-table">Equipment</Link>
                 <br />
-                <Link to="/inventory/inventory-item-template">Inventory Item Example</Link>
-                <br />
             </div>
         </div>
     )

@@ -1,57 +1,77 @@
 import React from 'react'
+import {  useNavigate } from "react-router-dom"
 import {AgGridReact} from 'ag-grid-react'
 import 'ag-grid-community/styles/ag-grid.css'
 import 'ag-grid-community/styles/ag-theme-alpine.css'
 import { ColDef, RowClickedEvent } from 'ag-grid-community'
+import { equipment } from '../../sampleItems'
+import { EquipmentCols } from '../../types'
 
 
-interface EquipmentItem {
-    inventory_Serial: string,
-    equipment_name: string,
-    equipment_description: string,
-    equipment_type: string,
-    equipment_manufacturer: string,
-    inventory_location: string
-}
 
 export default function EquipmentTable() {
+
+    const navigate = useNavigate()
+
+    const [isGrouped, setIsGrouped] = React.useState(true)
     const [search, setSearch] = React.useState('')
-    
-    
-    const columns: ColDef<EquipmentItem>[] = [
+    const [columns, setColumns] = React.useState<ColDef[]>([
     { headerName: 'Inventory Serial', field: 'inventory_Serial', flex: 2 , sortable: true },
     { headerName: 'Equipment Name', field: 'equipment_name', flex: 1 , sortable: true},
     { headerName: 'Description', field: 'equipment_description' , flex: 1  , sortable: false },
     { headerName: 'Type', field: 'equipment_type' , flex: 1 , sortable: true},
     { headerName: 'Manufacturer', field: 'equipment_manufacturer' , flex: 1 , sortable: false},
     { headerName: 'Location', field: 'inventory_location', flex: 1 , sortable: false }
-    ]
+    ])
 
-    const inventoryData: EquipmentItem[] = 
-    [...Array(10)].map( (value ,index) => {
+    const inventoryData: EquipmentCols[] = 
+    equipment.map( (curEquipment) => {
         return {
-        inventory_Serial: "ICF-100" + index,
-        equipment_name: "Equipment " + index,
-        equipment_description: "...",
-        equipment_type: "Network Access Point",
-        equipment_manufacturer: "AWUS",
+        inventory_Serial: curEquipment.inventory_Serial,
+        equipment_name: curEquipment.name,
+        equipment_description: curEquipment.description,
+        equipment_type: curEquipment.type,
+        equipment_manufacturer: curEquipment.manufacturer,
         inventory_location: "Npb 2.260"
         }
     })
-    const [filteredData, setFilteredData] = React.useState<EquipmentItem[]>(inventoryData)
+    const groupData = inventoryData.filter((inventoryItem, index, arr) => {
+        return arr.findIndex((curInventoryItem) => curInventoryItem.equipment_name === inventoryItem.equipment_name) === index
+    })
+    const [filteredData, setFilteredData] = React.useState<EquipmentCols[]>(groupData)
 
-    function handleRowClicked(event: RowClickedEvent<EquipmentItem>) {
+    function handleRowClicked(event: RowClickedEvent<EquipmentCols>) {
         if (event.data){
-            console.log('Inventory Serial:', event.data?.inventory_Serial)
+        
+        console.log('Inventory Serial:', event.data?.inventory_Serial)
+        if(isGrouped)
+        {
+            const result = inventoryData.filter(
+            (inventoryItem) => inventoryItem.equipment_name.toLowerCase() === (event?.data?.equipment_name?.toLowerCase() ?? "")
+            )
+            setColumns((prevColumns) => prevColumns.map((columnRow)=> columnRow.field === 'inventory_Serial' ? { ...columnRow, hide: false} : columnRow))
+            setFilteredData(result)
+            setIsGrouped((prevIsGrouped) => (!prevIsGrouped))
+        }
+        else if(!isGrouped)
+        {
+            navigate(`/item/${event.data?.inventory_Serial}?type=Equipment`)
+        }
         }
         else{
-            console.log('No Data Available for this row')
+        console.log('No Data Available for this row')
         }
+    }
+
+    function handleReturnOnClicked()
+    {
+        setFilteredData(groupData)
+        setIsGrouped((prevIsGrouped) => (!prevIsGrouped))
     }
 
     React.useEffect(()=>
         {
-        const result = inventoryData.filter((inventoryItem)=>{
+        const result = (isGrouped? groupData: inventoryData).filter((inventoryItem)=>{
             return (
                 inventoryItem.equipment_name.toLowerCase().match(search.toLowerCase()) ||
                 inventoryItem.inventory_Serial.toLowerCase().match(search.toLowerCase()) ||
@@ -62,6 +82,9 @@ export default function EquipmentTable() {
         })
         setFilteredData(result)
         },[search])
+
+
+
     return (
     <>
         < div style={{width: '100%'}}>
@@ -69,6 +92,8 @@ export default function EquipmentTable() {
             
             <div className="inventory" >Equipment</div>
 
+            {!isGrouped && <button onClick={handleReturnOnClicked}>Return</button>}
+            
             <input 
             className="search-bar"
             type="text"

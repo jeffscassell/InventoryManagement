@@ -42,7 +42,7 @@ export default function RecordDetail() {
         <>
             Record ID: {record?.recordId}
             <br />
-            Inventory serial number: <Link to={`/item/${record?.inventorySerial}`}>{record?.inventorySerial}</Link>
+            Inventory serial number: <Link to={`/item/${record?.inventorySerial}?type=${record?.inventoryType}`}>{record?.inventorySerial}</Link>
             <br />
             Name: {record?.name}
             <br />

@@ -11,13 +11,13 @@ export default function AddBook() {
         edition: "",
         isbn: "",
         year: "",
-        pages: ""
+        pages: "",
+        quantity: ""
     }
     const [formData, setFormData] = React.useState(formStartingState)
     const [authorQuery, setAuthorQuery] = React.useState("")
     const [authors, setAuthors] = React.useState<string[]>([])
     const [fetchedAuthors, setFetchedAuthors] = React.useState<string[]>([])
-    const [quantity, setQuantity] = React.useState("")
     const errorsStartingState = {
         authors: "",
         isbn: "",
@@ -37,7 +37,7 @@ export default function AddBook() {
     const authorsListElements = authors.length > 0
         ?
             <>{authors.map(author => (
-                <li key={author}>{author} <button onMouseUp={() => handleRemoveAuthor(author)} disabled={isSubmitted}>x</button></li>
+                <li key={author}>{author} <button onMouseUp={() => removeAuthor(author)} disabled={isSubmitted}>x</button></li>
             ))}</>
         :
             <li style={{ color: "red" }}>None</li>
@@ -117,7 +117,7 @@ export default function AddBook() {
     }, [formData.pages])
 
     React.useEffect(() => {
-        if (quantity && !QUANTITY_REGEX.test(quantity))
+        if (formData.quantity && !QUANTITY_REGEX.test(formData.quantity))
             setErrors(oldErrors => ({
                 ...oldErrors,
                 quantity: "Must be numbers only and cannot exceed 2 digits"
@@ -127,7 +127,7 @@ export default function AddBook() {
                 ...oldErrors,
                 quantity: ""
             }))
-    }, [quantity])
+    }, [formData.quantity])
 
 
 
@@ -140,7 +140,7 @@ export default function AddBook() {
         }))
     }
 
-    function handleAddAuthor() {
+    function addAuthor() {
         // append query to author list if it isn't already in it
         if (!authors.includes(authorQuery))
             setAuthors(oldAuthors => [ ...oldAuthors, authorQuery ])
@@ -148,7 +148,7 @@ export default function AddBook() {
         setAuthorQuery("")
     }
 
-    function handleRemoveAuthor(authorToRemove: string) {
+    function removeAuthor(authorToRemove: string) {
         setAuthors(oldAuthors => oldAuthors.filter(author => author !== authorToRemove))
     }
 
@@ -163,7 +163,7 @@ export default function AddBook() {
         console.log(formData)
 
         // TODO receive the inventory serials from API after successful submission
-        setInventorySerials([...Array(Number(quantity))].map((_, index) => `ICF-000${index}`))
+        setInventorySerials([...Array(Number(formData.quantity))].map((_, index) => `ICF-000${index}`))
 
         // disable all inputs and enable the Clear button
         setIsSubmitted(true)
@@ -173,7 +173,6 @@ export default function AddBook() {
         setFormData(formStartingState)
         setErrors(errorsStartingState)
         setAuthorQuery("")
-        setQuantity("")
         setAuthors([])
         setInventorySerials([])
         setIsSubmitted(false)
@@ -195,13 +194,12 @@ export default function AddBook() {
                     value={authorQuery} list={fetchedAuthors} id="authorSearch" autoComplete="off" disabled={isSubmitted} label="Author"
                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAuthorQuery(e.target.value)} required={authors.length === 0}
                 />
-                <button type="button" disabled={isSubmitted} onMouseUp={handleAddAuthor}>Add Author</button>
+                <button type="button" disabled={isSubmitted} onMouseUp={addAuthor}>Add Author</button>
                 <br />
                 {errors.authors && <span style={{ color: "red" }}>{errors.authors}</span>}
                 <br />
 
-                Selected Author{authors.length > 1 ? "s" : ""}:
-                <br />
+                <h5>Selected Author{authors.length > 1 ? "s" : ""}</h5>
                 <ol>
                     {authorsListElements}
                 </ol>
@@ -227,24 +225,23 @@ export default function AddBook() {
                 <br />
 
                 <Text
-                    id="quantity" value={quantity} label="Quantity to Add" required={true} autoComplete="off" disabled={isSubmitted}
-                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setQuantity(e.target.value)}
+                    id="quantity" value={formData.quantity} label="Quantity to Add" required={true} autoComplete="off" disabled={isSubmitted}
+                    onChange={handleFormChange}
                 />
                 {errors.quantity && <p style={{ color: "red" }}>{errors.quantity}</p>}
                 <button disabled={isSubmitted}>Add to Inventory</button>
-                <button disabled={!isSubmitted} onMouseUp={clearForm}>Clear</button>
-
-                {inventorySerials.length > 0 &&
-                    <>
-                        <br />
-                        <br />
-                        <ol>
-                            {inventorySerials.map(serial => <li key={serial}>{serial}</li>)}
-                        </ol>
-                    </>
-                }
-
+                <button type="button" disabled={!isSubmitted} onMouseUp={clearForm}>Clear</button>
             </form>
+
+            {inventorySerials.length > 0 &&
+                <>
+                    <br />
+                    <br />
+                    <ol>
+                        {inventorySerials.map(serial => <li key={serial}>{serial}</li>)}
+                    </ol>
+                </>
+            }
         </>
     )
 }

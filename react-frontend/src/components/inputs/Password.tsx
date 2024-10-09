@@ -6,21 +6,23 @@ interface Props {
     id: string,
     label: string,
     value: string,
-    handleChange: React.ChangeEventHandler,
+    onChange: React.ChangeEventHandler,
     required?: boolean,
-    autoComplete?: string
+    autoComplete?: string,
+    disabled?: boolean
 }
 
 export default function Password(props: Props) {
 
-    const { required, autoComplete: autoComplete } = {
+    const { required, autoComplete, disabled } = {
         required: false,
         autoComplete: "on",
+        disabled: false,
         ...props
     }
 
     return (
-        <div className="form--password">
+        <div className="form--password" style={{ display: "inline-block" }}>
             <label htmlFor={props.id}>{props.label}</label>
             <br />
             <input
@@ -30,8 +32,9 @@ export default function Password(props: Props) {
                 className=""
                 name={props.id}
                 value={props.value}
-                onChange={props.handleChange}
+                onChange={props.onChange}
                 id={props.id}
+                disabled={disabled}
             />
         </div>
     )

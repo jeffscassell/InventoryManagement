@@ -174,7 +174,7 @@ export default function Signup() {
     return (
         <div className="signup">
             <form onSubmit={handleSubmit}>
-                <Email id="email" value={formData.email} label="Email" required={true} autoComplete="off" handleChange={handleChange} />
+                <Email id="email" value={formData.email} label="Email" required={true} autoComplete="off" onChange={handleChange} />
                 {errors.email && <p style={{ color: "red" }}>{errors.email}</p>}
                 <br />
 
@@ -190,11 +190,11 @@ export default function Signup() {
                 {errors.phone && <p style={{ color: "red" }}>{errors.phone}</p>}
                 <br />
 
-                <Password id="password" value={formData.password} label="Password" required={true} autoComplete="off" handleChange={handleChange} />
+                <Password id="password" value={formData.password} label="Password" required={true} autoComplete="off" onChange={handleChange} />
                 {errors.password && <p style={{ color: "red" }}>{errors.password}</p>}
                 <br />
 
-                <Password id="matchPassword" value={formData.matchPassword} label="Confirm Password" required={true} autoComplete="off" handleChange={handleChange} />
+                <Password id="matchPassword" value={formData.matchPassword} label="Confirm Password" required={true} autoComplete="off" onChange={handleChange} />
                 {errors.matchPassword && <p style={{ color: "red" }}>{errors.matchPassword}</p>}
                 <br />
                 <br />

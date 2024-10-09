@@ -106,9 +106,14 @@ export default function Login() {
         <div>
             {feedback && <p style={{ color: "red" }}>{feedback}</p>}
             <form onSubmit={handleSubmit}>
-                <Email id="email" value={formData.email} label="Email" required={true} handleChange={handleChange} />
-                <Password id="password" value={formData.password} label="Password" required={true} handleChange={handleChange} />
+                <Email id="email" value={formData.email} label="Email" required={true} onChange={handleChange} />
                 <br />
+                <br />
+
+                <Password id="password" value={formData.password} label="Password" required={true} onChange={handleChange} />
+                <br />
+                <br />
+                
                 <button>Login</button>
             </form>
 

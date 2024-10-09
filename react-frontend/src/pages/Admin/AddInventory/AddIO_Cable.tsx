@@ -14,10 +14,15 @@ export default function AddIO_Cable() {
         usbConnectorB: ""
     }
     const [formData, setFormData] = React.useState(startingState)
-    const [requiredFields, setRequiredFields] = React.useState([formData.cableType, formData.length])
-
-    const cableTypes = ["Ethernet", "Power", "USB", "Lightning", "Thunderbolt"]
+    const [cableTypes, setCableTypes] = React.useState<string[]>([])
     const usbConnectors = ["USB-A", "USB-B", "USB-C", "Mini", "Micro"]
+
+
+
+    React.useEffect(() => {
+        // TODO fetch cable types from API
+        setCableTypes(["Ethernet", "Power", "USB", "Lightning", "Thunderbolt"])
+    }, [])
 
 
 
@@ -33,11 +38,6 @@ export default function AddIO_Cable() {
                 setFormData(oldFormData => ({ ...oldFormData, usbConnectorA: "", usbConnectorB: "" }))
         }
     }, [formData.cableType, formData.length, formData.usbConnectorA, formData.usbConnectorB])
-
-    // React.useEffect(() => {
-    //     // retrieve cable types from API
-    // }, [])
-    // }
 
     function handleChange(event: React.FormEvent<HTMLInputElement> | React.FormEvent<HTMLSelectElement> | React.FormEvent<HTMLTextAreaElement>) {
         const { name, value } = event.currentTarget
@@ -146,13 +146,6 @@ export default function AddIO_Cable() {
 
                 {/* TODO add storage location selection */}
                 {/* TODO add quantity selection, and modify returned serial field to include additional serials */}
-
-                <AddInventoryFooter
-                    formData={formData}
-                    setFormData={setFormData}
-                    startingState={startingState}
-                    requiredFields={requiredFields}
-                />
             </form>
         </>
     )

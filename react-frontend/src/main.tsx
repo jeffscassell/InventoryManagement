@@ -19,7 +19,6 @@ import RecordDetail from './pages/RecordDetail.tsx'
 import ItemDetail from './pages/ItemDetail.tsx'
 
 import InventoryLayout from './components/InventoryLayout.tsx'
-import InventoryItemTemplate from './pages/SearchInventory/InventoryItemTemplate.tsx'
 import Inventory from './pages/SearchInventory/Inventory.tsx'
 import BookTable from './pages/SearchInventory/BookTable.tsx'
 import DeviceTable from './pages/SearchInventory/DeviceTable.tsx'

@@ -6,185 +6,280 @@ import Text from "../../../components/inputs/Text"
 
 
 interface Address {
-    name: string,
+    type: string,
     value: string
 }
+
 interface Feature {
     name: string,
     checked: boolean
 }
 
 export default function AddDevice() {
-    const startingState = {
+    const formStartingState = {
         deviceName: "",
         model: "",
         version: "",
         notes: "",
         manufacturer: "",
         deviceType: "",
-        addresses: [
-            {
-                name: "IPv4",
-                value: ""
-            }, {
-                name: "IPv6",
-                value: ""
-            }, {
-                name: "MAC",
-                value: ""
-            }
-        ]
+        quantity: ""
     }
-    const [formData, setFormData] = React.useState(startingState)
-    const [features, setFeatures] = React.useState({})
-    const [manufacturers, setManufacturers] = React.useState<string[]>([])
-    const [deviceTypes, setDeviceTypes] = React.useState<string[]>([])
+    const [formData, setFormData] = React.useState(formStartingState)
+    const [newFeauture, setNewFeature] = React.useState("")
+    const [displayedFeatures, setDisplayedFeatures] = React.useState<Feature[]>([])
+    const [newAddress, setNewAddress] = React.useState("")
+    const [addressType, setAddressType] = React.useState("")
+    const [addedAddresses, setAddedAddresses] = React.useState<Address[]>([])
+    const [fetchedManufacturers, setFetchedManufacturers] = React.useState<string[]>([])
+    const [fetchedDeviceTypes, setFetchedDeviceTypes] = React.useState<string[]>([])
     const errorsStartingState = {
-
+        deviceName: ""
     }
     const [errors, setErrors] = React.useState(errorsStartingState)
+    const [inventorySerials, setInventorySerials] = React.useState<string[]>([])
     const [isSubmitted, setIsSubmitted] = React.useState(false)
+
+    const featuresElements = displayedFeatures.map(feature => (
+        <div key={feature.name}>
+            <input
+                type="checkbox" id={feature.name} checked={feature.checked}
+                onChange={handleFeatureChange} name={feature.name} disabled={isSubmitted}
+            />
+            <label htmlFor={feature.name}>{feature.name}</label>
+            <br />
+        </div>
+    ))
+    const addressTypes = ["IPv4", "IPv6", "MAC"]
+    const addressTypeElements = addressTypes.map(type => (
+        <option key={type} value={type}>{type}</option>
+    ))
+    const addedAddressesElements = addedAddresses.map(address => (
+        <li key={`${address.type}-${address.value}`}>
+            {address.type}: {address.value} <button type="button" onMouseUp={() => removeAddress(address.type, address.value)} disabled={isSubmitted}>x</button>
+        </li>
+    ))
 
 
 
     React.useEffect(() => {
-    // TODO fetch device types from API
-    setDeviceTypes(["Camera", "Printer", "LightHub", "Thermostat"])
+        // TODO fetch device types from API
+        setFetchedDeviceTypes(["Camera", "Printer", "LightHub", "Thermostat"])
 
-    // TODO fetch manufacturers from API
-    setManufacturers(["Yi Home", "Corsair", "Lg", "Smthng"])
-    // TODO fetch features from API
+        // TODO fetch manufacturers from API
+        setFetchedManufacturers(["Yi Home", "Corsair", "Lg", "Smthng"])
+
+        // TODO fetch features from API
+        // TODO maybe group features? would make formatting/appearance nicer
+        const fetched = ["Camera", "Wi-Fi 2.4 GHz", "Wi-Fi 5 GHz", "802.11b", "802.11g", "802.11n", "802.15.4", "Bluetooth LE"]
+        setDisplayedFeatures(fetched.map(featureName => ({ name: featureName, checked: false })))
     }, [])
 
-    function handleChange(
-        event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-        index?: number,
-        typeName?: string
-    ) {
-        if (event.target instanceof HTMLInputElement) {
-            const { name, value, checked } = event.target
 
-            setFormData(oldFormData => {
-                if (typeName === "features") {
-                    return {
-                        ...oldFormData,
-                        features:
-                            oldFormData.features.map((feature, loc) =>
-                                loc === index ? { name: name, checked: checked } : feature
-                            )
-                    }
-                } else if (typeName === "addresses") {
-                    return {
-                        ...oldFormData,
-                        addresses:
-                            oldFormData.addresses.map((address, loc) =>
-                                loc === index ? { name: address.name, value: value } : address
-                            )
-                    }
-                } else
-                    return {
-                        ...oldFormData,
-                        [name]: value
-                    }
-            })
-        } else {
-            const { name, value } = event.target
 
-            setFormData(oldFormData => {
-                return {
-                    ...oldFormData,
-                    [name]: value
-                }
-            })
-        }
+    function handleFormChange(event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
+        const { name, value } = event.target
+
+        setFormData(oldFormData => ({
+            ...oldFormData,
+            [name]: value
+        }))
     }
+
+    function handleFeatureChange(event: React.ChangeEvent<HTMLInputElement>) {
+        const { name, checked } = event.target
+
+        setDisplayedFeatures(oldDisplayedFeatures => oldDisplayedFeatures.map(feature => (
+            feature.name === name ? { ...feature, checked: checked } : feature
+        )))
+    }
+
+    function addNewFeature() {
+        // add the new feature only if it isn't already listed
+        if (!displayedFeatures.some(feature => feature.name === newFeauture))
+            setDisplayedFeatures(oldDisplayedFeatures => [
+                ...oldDisplayedFeatures,
+                {
+                    name: newFeauture,
+                    checked: true
+                }
+            ])
+        
+        setNewFeature("")
+    }
+
+    function addNewAddress() {
+        if (addressType && !addedAddresses.some(address => address.value === newAddress))
+            setAddedAddresses(oldAddedAddresses => [
+                ...oldAddedAddresses,
+                {
+                    type: addressType,
+                    value: newAddress
+                }
+            ])
+
+        setNewAddress("")
+    }
+
+    function removeAddress(typeArg: string, valueArg: string) {
+        setAddedAddresses(oldAddedAddresses => oldAddedAddresses.filter(address => (
+            address.type !== typeArg && address.value !== valueArg
+        )))
+    }
+
+    // keep submission form data updated with features/addresses being added/removed
+    React.useEffect(() => {
+        setFormData(oldFormData => {
+            const compressedFeatures = displayedFeatures
+                .filter(feature => feature.checked)
+                .map(feature => feature.name)
+            return { ...oldFormData, features: compressedFeatures }
+        })
+    }, [displayedFeatures])
+
+    React.useEffect(() => {
+        setFormData(oldFormData => ({ ...oldFormData, addresses: addedAddresses }))
+    }, [addedAddresses])
+
+
 
     function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault()
 
         // TODO submit to API
+        console.log(formData)
 
         // TODO catch returned inventory serials
+        setInventorySerials([...Array(Number(formData.quantity))].map((_, index) => `ICF-000${index}`))
 
         // disable inputs and enable Clear button
+        setIsSubmitted(true)
+    }
+
+    function handleClear() {
+        setFormData(formStartingState)
+        setErrors(errorsStartingState)
+        setNewFeature("")
+        setDisplayedFeatures(oldFeatures => oldFeatures.map(feature => ({ ...feature, checked: false })))
+        setNewAddress("")
+        setAddedAddresses([])
+        setInventorySerials([])
+        setIsSubmitted(false)
     }
 
 
+
+    // TODO add storage location selection
+    // TODO add validation3
+
+
     return (
-        <form onSubmit={handleSubmit}>
-            <Text label="Device Name" id="deviceName" required={true} autoComplete="off" value={formData.deviceName} onChange={handleChange} disabled={isSubmitted} />
-            <br />
-            <br />
+        <>
+            <form onSubmit={handleSubmit}>
+                <Text
+                    label="Device Name" id="deviceName" required={true} autoComplete="off"
+                    value={formData.deviceName} onChange={handleFormChange} disabled={isSubmitted}
+                />
+                <br />
+                <br />
 
-            <Text label="Model" id="model" autoComplete="off" value={formData.model} onChange={handleChange} disabled={isSubmitted} />
-            <br />
-            <br />
+                <Text
+                    label="Model" id="model" autoComplete="off" value={formData.model}
+                    onChange={handleFormChange} disabled={isSubmitted}
+                />
+                <br />
+                <br />
 
-            <Text label="Version" id="version" autoComplete="off" value={formData.version} onChange={handleChange} disabled={isSubmitted} />
-            <br />
-            <br />
+                <Text
+                    label="Version" id="version" autoComplete="off" value={formData.version}
+                    onChange={handleFormChange} disabled={isSubmitted}
+                />
+                <br />
+                <br />
 
-            <Text label="Notes" id="notes" value={formData.notes} autoComplete="off" onChange={handleChange} disabled={isSubmitted} />
-            <br />
-            <br />
+                <Text
+                    label="Notes" id="notes" value={formData.notes} autoComplete="off"
+                    onChange={handleFormChange} disabled={isSubmitted}
+                />
+                <br />
+                <br />
 
-            <Search
-                value={formData.manufacturer} id="manufacturer" required={true} autoComplete="off" disabled={isSubmitted}
-                onChange={handleChange} list={manufacturers} label="Manufacturer"
-            />
-            <br />
-            <br />
+                <Search
+                    label="Manufacturer" id="manufacturer" required={true} autoComplete="off" disabled={isSubmitted}
+                    onChange={handleFormChange} list={fetchedManufacturers} value={formData.manufacturer}
+                />
+                <br />
+                <br />
 
-            <Search
-                value={formData.deviceType} id="deviceType" required={true} autoComplete="off" disabled={isSubmitted}
-                onChange={handleChange} list={deviceTypes} label="Device Type"
-            />
-            <br />
-            <br />
+                <Search
+                    label="Device Type" id="deviceType" required={true} autoComplete="off" disabled={isSubmitted}
+                    onChange={handleFormChange} list={fetchedDeviceTypes} value={formData.deviceType}
+                />
+                <br />
+                <br />
 
-            <h5>Active Features</h5>
-            <div className="check-list required">
-                {features.map((feature, index) => {
-                    return (
-                        <div key={feature.name}>
-                            <label htmlFor={feature.name}>{feature.name}</label>
-                            <input
-                                type="checkbox"
-                                className="check-list-item required"
-                                name={feature.name}
-                                checked={feature.checked}
-                                onChange={(featuresChangeEvent) => handleChange(featuresChangeEvent, index, "features")}
-                                id={feature.name}
-                            />
-                            <br />
-                        </div>
-                    )
-                })}
-            </div>
-            <br />
+                <Text
+                    label="Add a Feature" id="newFeature" value={newFeauture} disabled={isSubmitted}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewFeature(e.target.value)}
+                />
+                <button type="button" onMouseUp={addNewFeature} disabled={isSubmitted}>Add New</button>
+                <br />
+                <br />
 
-            <h5>Addresses</h5>
-            <br />
-            <div className="address-list required">
-                {formData.addresses.map((address, index) =>
-                    <div key={address.name}>
-                        <label htmlFor={address.name}>{address.name} : </label>
-                        <input
-                            type="text"
-                            className="address-list-item required"
-                            name="addresses"
-                            value={address.value}
-                            onChange={(addressChangeEvent) => handleChange(addressChangeEvent, index, "addresses")}
-                            id={address.name}
-                        />
-                        <br />
-                    </div>
-                )}
-            </div>
+                <h5>Active Features</h5>
+                {displayedFeatures.length > 0
+                    ?
+                    <>
+                        {featuresElements}
+                    </>
+                    :
+                    "Error: no features found!"
+                }
+                <br />
+                <br />
 
-            {/* TODO add storage location selection */}
-            {/* TODO add quantity selection, and modify returned serial field to include additional serials */}
+                <Text
+                    label="Add an Address" value={newAddress} id="newAddress" autoComplete="off" disabled={isSubmitted}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewAddress(e.target.value)}
+                />
+                <select
+                    id="addressSelection" value={addressType} name="addressSelection" disabled={isSubmitted}
+                    onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setAddressType(e.target.value)}
+                >
+                    <option value="">-- Type --</option>
+                    {addressTypeElements}
+                </select>
+                <button type="button" onMouseUp={addNewAddress} disabled={isSubmitted}>Add New</button>
+                <br />
+                <br />
 
-        </form>
+                <h5>Added Addresses</h5>
+                <ul>
+                    {addedAddresses.length > 0
+                        ? addedAddressesElements
+                        : <li>None added</li>
+                    }
+                </ul>
+                <br />
+                <br />
+
+                <Text
+                    id="quantity" value={formData.quantity} label="Quantity to Add" required={true} autoComplete="off" disabled={isSubmitted}
+                    onChange={handleFormChange}
+                />
+                <button disabled={isSubmitted}>Add to Inventory</button>
+                <button type="button" onMouseUp={handleClear} disabled={!isSubmitted}>Clear</button>
+            </form>
+
+            {inventorySerials.length > 0 &&
+                <>
+                    <br />
+                    <br />
+                    <ol>
+                        {inventorySerials.map(serial => <li key={serial}>{serial}</li>)}
+                    </ol>
+                </>
+            }
+        </>
     )
 }

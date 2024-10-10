@@ -11,7 +11,7 @@ export default function AddIO_Cable() {
         cableType: "",
         length: "",
         version: "",
-        description: "",
+        notes: "",
         voltsOutput: "",
         milliampsOutput: "",
         usbConnectorA: "",
@@ -118,7 +118,7 @@ export default function AddIO_Cable() {
         event.preventDefault()
 
         // don't submit if there are errors
-        if (errors.length || errors.milliampsOutput || errors.voltsOutput || errors.quantity)
+        if (Object.values(errors).some(error => error !== ""))
             return
 
         // TODO submit to API
@@ -218,14 +218,14 @@ export default function AddIO_Cable() {
                 <br />
                 <br />
 
-                <label htmlFor="description">Description</label>
+                <label htmlFor="notes">Notes</label>
                 <br />
                 <textarea
                     cols={50}
                     rows={6}
-                    id="description"
-                    name="description"
-                    value={formData.description}
+                    id="notes"
+                    name="notes"
+                    value={formData.notes}
                     onChange={handleFormChange}
                     disabled={isSubmitted}
                 />

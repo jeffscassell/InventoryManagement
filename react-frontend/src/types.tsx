@@ -20,6 +20,13 @@ export interface AccessToken {
     isAdmin: boolean
 }
 
+export interface Feature {
+    name: string,
+    checked: boolean
+}
+
+
+
 export interface Record {
     recordId: number,
     name: string,

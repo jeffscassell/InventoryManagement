@@ -156,7 +156,7 @@ export default function AddBook() {
         event.preventDefault()
 
         // stop processing if there are any errors reported
-        if (errors.isbn || errors.pages || errors.year || errors.quantity)
+        if (Object.values(errors).some(error => error !== ""))
             return
         
         // TODO submit to API after development

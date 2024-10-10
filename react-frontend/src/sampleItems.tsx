@@ -104,7 +104,6 @@ export interface EquipmentGroup {
     manufacturer: string,
     features: string[],
     type: string,
-    description: string | null,
     numAvailable: number,
     numTotal: number
 }
@@ -116,8 +115,6 @@ export const equipmentGroups: EquipmentGroup[] = [
         manufacturer: "Raspberry Pi Foundation",
         features: ["Bluetooth LE", "Wi-Fi 2.4GHz"],
         type: "Computer",
-        description: "A single-board computer (SBC) running on ARM 64-bit architecture. Includes a case, small monitor built into the case, and a USB wireless keyboard with "
-            + "integrated touchpad for mouse use.",
         numAvailable: 4,
         numTotal: 7
     }, {
@@ -126,7 +123,6 @@ export const equipmentGroups: EquipmentGroup[] = [
         manufacturer: "ALFA",
         features: ["Wi-Fi 2.4 GHz", "Wi-Fi 5 GHz", "Wi-Fi 6 GHz", "802.11a", "802.11b", "802.11g", "802.11n", "802.11ac", "802.11ax", "USB 3.0"],
         type: "Network Card",
-        description: "A USB 3.0 network adapter for Wi-Fi 6E (802.11ax).",
         numAvailable: 2,
         numTotal: 2
     }, {
@@ -135,7 +131,6 @@ export const equipmentGroups: EquipmentGroup[] = [
         manufacturer: "Dell",
         features: ["Wi-Fi 2.4 GHz", "USB 3.0", "Camera"],
         type: "Computer",
-        description: "A laptop running Ubuntu 22.14 LTS.",
         numAvailable: 1,
         numTotal: 1
     }
@@ -149,7 +144,6 @@ export interface Equipment {
     manufacturer: string,
     features: string[],
     type: string,
-    description: string | null,
     isAvailable: boolean,
     currentHolder: string | null
 }
@@ -163,7 +157,6 @@ export const equipment: Equipment[] = [
         manufacturer: "ALFA",
         features: ["Wi-Fi 2.4 GHz", "Wi-Fi 5 GHz", "Wi-Fi 6 GHz", "802.11a", "802.11b", "802.11g", "802.11n", "802.11ac", "802.11ax", "USB 3.0"],
         type: "Network Card",
-        description: "A USB 3.0 network adapter for Wi-Fi 6E (802.11ax).",
         isAvailable: true,
         currentHolder: null
     }, {
@@ -174,7 +167,6 @@ export const equipment: Equipment[] = [
         manufacturer: "ALFA",
         features: ["Wi-Fi 2.4 GHz", "Wi-Fi 5 GHz", "Wi-Fi 6 GHz", "802.11a", "802.11b", "802.11g", "802.11n", "802.11ac", "802.11ax", "USB 3.0"],
         type: "Network Card",
-        description: "A USB 3.0 network adapter for Wi-Fi 6E (802.11ax).",
         isAvailable: true,
         currentHolder: null
     }
@@ -193,7 +185,6 @@ export interface DeviceGroup {
     features: string[],
     model: string | null,
     version: string | null,
-    notes: string | null,
     addresses: Address[] | null,
     numAvailable: number,
     numTotal: number
@@ -208,7 +199,6 @@ export const deviceGroups: DeviceGroup[] = [
         features: ["Camera", "Wi-Fi 2.4 GHz", "Motion Sensing"],
         model: "1080p Home Camera",
         version: null,
-        notes: null,
         addresses: null,
         numAvailable: 4,
         numTotal: 5
@@ -220,7 +210,6 @@ export const deviceGroups: DeviceGroup[] = [
         features: ["Camera", "Wi-Fi 2.4 GHz", "Wi-Fi 5 GHz", "Motion Sensing"],
         model: "1080p HD Video",
         version: null,
-        notes: null,
         addresses: null,
         numAvailable: 1,
         numTotal: 1
@@ -232,7 +221,6 @@ export const deviceGroups: DeviceGroup[] = [
         features: ["Camera", "Wi-Fi 2.4 GHz", "Wi-Fi 5 GHz", "802.11b", "802.11g", "802.11n", "802.15.4", "Bluetooth LE"],
         model: "Nest Learning Thermostat",
         version: "3rd Gen",
-        notes: null,
         addresses: null,
         numAvailable: 0,
         numTotal: 1
@@ -249,7 +237,6 @@ export interface Device {
     features: string[],
     model: string | null,
     version: string | null,
-    notes: string | null,
     addresses: Address[] | null,
     isAvailable: boolean,
     currentHolder: string | null
@@ -266,7 +253,6 @@ export const devices: Device[] = [
         features: ["Camera", "Wi-Fi 2.4 GHz", "Motion Sensing"],
         model: "1080p Home Camera",
         version: null,
-        notes: null,
         addresses: null,
         isAvailable: true,
         currentHolder: null
@@ -280,7 +266,6 @@ export const devices: Device[] = [
         features: ["Camera", "Wi-Fi 2.4 GHz", "Motion Sensing"],
         model: "1080p Home Camera",
         version: null,
-        notes: null,
         addresses: null,
         isAvailable: true,
         currentHolder: null
@@ -294,7 +279,6 @@ export const devices: Device[] = [
         features: ["Camera", "Wi-Fi 2.4 GHz", "Motion Sensing"],
         model: "1080p Home Camera",
         version: null,
-        notes: null,
         addresses: null,
         isAvailable: false,
         currentHolder: "John Smith"
@@ -306,7 +290,8 @@ export interface IO_CableGroup {
     type: string,
     version: string | null,
     length: number,
-    usbConnections: string[] | null,
+    usbConnectorA: string | null,
+    usbConnectorB: string | null,
     voltsOutput: number | null,
     milliampsOutput: number | null,
     numAvailable: number,
@@ -319,7 +304,8 @@ export const cableGroups: IO_CableGroup[] = [
         type: "Power",
         version: null,
         length: 12,
-        usbConnections: null,
+        usbConnectorA: null,
+        usbConnectorB: null,
         voltsOutput: 5,
         milliampsOutput: 1400,
         numAvailable: 5,
@@ -329,7 +315,8 @@ export const cableGroups: IO_CableGroup[] = [
         type: "Ethernet",
         version: "5e",
         length: 36,
-        usbConnections: null,
+        usbConnectorA: null,
+        usbConnectorB: null,
         voltsOutput: null,
         milliampsOutput: null,
         numAvailable: 10,
@@ -339,7 +326,8 @@ export const cableGroups: IO_CableGroup[] = [
         type: "Lightning",
         version: null,
         length: 36,
-        usbConnections: null,
+        usbConnectorA: null,
+        usbConnectorB: null,
         voltsOutput: null,
         milliampsOutput: null,
         numAvailable: 2,

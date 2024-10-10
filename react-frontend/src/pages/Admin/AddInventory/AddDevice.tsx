@@ -4,17 +4,13 @@ import Search from "../../../components/inputs/Search"
 import Text from "../../../components/inputs/Text"
 import Select from "../../../components/inputs/Select"
 import Checkbox from "../../../components/inputs/Checkbox"
+import { Feature } from "../../../types"
 
 
 
 interface Address {
     type: string,
     value: string
-}
-
-interface Feature {
-    name: string,
-    checked: boolean
 }
 
 export default function AddDevice() {
@@ -29,12 +25,12 @@ export default function AddDevice() {
     }
     const [formData, setFormData] = React.useState(formStartingState)
     const [newFeature, setNewFeature] = React.useState("")
-    const [displayedFeatures, setDisplayedFeatures] = React.useState<Feature[]>([])
+    const [features, setFeatures] = React.useState<Feature[]>([])
     const [newAddress, setNewAddress] = React.useState("")
     const [addressType, setAddressType] = React.useState("")
     const [addedAddresses, setAddedAddresses] = React.useState<Address[]>([])
-    const [fetchedManufacturers, setFetchedManufacturers] = React.useState<string[]>([])
-    const [fetchedDeviceTypes, setFetchedDeviceTypes] = React.useState<string[]>([])
+    const [manufacturers, setManufacturers] = React.useState<string[]>([])
+    const [deviceTypes, setDeviceTypes] = React.useState<string[]>([])
     const errorsStartingState = {
         quantity: ""
     }
@@ -44,7 +40,7 @@ export default function AddDevice() {
 
     const QUANTITY_REGEX = /^[0-9]{1,2}$/
 
-    const featuresElements = displayedFeatures.map(feature => (
+    const featuresElements = features.map(feature => (
         <div key={feature.name}>
             <Checkbox
                 id={feature.name} checked={feature.checked} label={feature.name}
@@ -64,15 +60,15 @@ export default function AddDevice() {
 
     React.useEffect(() => {
         // TODO fetch device types from API
-        setFetchedDeviceTypes(["Camera", "Printer", "LightHub", "Thermostat"])
+        setDeviceTypes(["Camera", "Printer", "LightHub", "Thermostat"])
 
         // TODO fetch manufacturers from API
-        setFetchedManufacturers(["Yi Home", "Corsair", "Lg", "Smthng"])
+        setManufacturers(["Yi Home", "Corsair", "Lg", "Smthng"])
 
         // TODO fetch features from API
         // TODO maybe group features? would make formatting/appearance nicer
-        const fetched = ["Camera", "Wi-Fi 2.4 GHz", "Wi-Fi 5 GHz", "802.11b", "802.11g", "802.11n", "802.15.4", "Bluetooth LE"]
-        setDisplayedFeatures(fetched.map(featureName => ({ name: featureName, checked: false })))
+        const fetchedFeatures = ["Camera", "Wi-Fi 2.4 GHz", "Wi-Fi 5 GHz", "802.11b", "802.11g", "802.11n", "802.15.4", "Bluetooth LE"]
+        setFeatures(fetchedFeatures.map(featureName => ({ name: featureName, checked: false })))
     }, [])
 
 
@@ -106,7 +102,7 @@ export default function AddDevice() {
     function handleFeatureChange(event: React.ChangeEvent<HTMLInputElement>) {
         const { name, checked } = event.target
 
-        setDisplayedFeatures(oldDisplayedFeatures => oldDisplayedFeatures.map(feature => (
+        setFeatures(oldDisplayedFeatures => oldDisplayedFeatures.map(feature => (
             feature.name === name ? { ...feature, checked: checked } : feature
         )))
     }
@@ -117,8 +113,8 @@ export default function AddDevice() {
             return
 
         // add the new feature only if it isn't already listed
-        if (!displayedFeatures.some(feature => feature.name === newFeature))
-            setDisplayedFeatures(oldDisplayedFeatures => [
+        if (!features.some(feature => feature.name === newFeature))
+            setFeatures(oldDisplayedFeatures => [
                 ...oldDisplayedFeatures,
                 {
                     name: newFeature,
@@ -156,12 +152,12 @@ export default function AddDevice() {
     // keep submission form data updated with features/addresses being added/removed
     React.useEffect(() => {
         setFormData(oldFormData => {
-            const compressedFeatures = displayedFeatures
+            const compressedFeatures = features
                 .filter(feature => feature.checked)
                 .map(feature => feature.name)
             return { ...oldFormData, features: compressedFeatures }
         })
-    }, [displayedFeatures])
+    }, [features])
 
     React.useEffect(() => {
         setFormData(oldFormData => ({ ...oldFormData, addresses: addedAddresses }))
@@ -171,6 +167,10 @@ export default function AddDevice() {
 
     function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault()
+
+        // don't submit if there are any errors
+        if (Object.values(errors).some(error => error !== ""))
+            return
 
         // TODO submit to API
         console.log(formData)
@@ -186,7 +186,7 @@ export default function AddDevice() {
         setFormData(formStartingState)
         setErrors(errorsStartingState)
         setNewFeature("")
-        setDisplayedFeatures(oldFeatures => oldFeatures.map(feature => ({ ...feature, checked: false })))
+        setFeatures(oldFeatures => oldFeatures.map(feature => ({ ...feature, checked: false })))
         setNewAddress("")
         setAddedAddresses([])
         setInventorySerials([])
@@ -232,14 +232,14 @@ export default function AddDevice() {
 
                 <Search
                     label="Manufacturer" id="manufacturer" required={true} autoComplete="off" disabled={isSubmitted}
-                    onChange={handleFormChange} list={fetchedManufacturers} value={formData.manufacturer}
+                    onChange={handleFormChange} list={manufacturers} value={formData.manufacturer}
                 />
                 <br />
                 <br />
 
                 <Search
                     label="Device Type" id="deviceType" required={true} autoComplete="off" disabled={isSubmitted}
-                    onChange={handleFormChange} list={fetchedDeviceTypes} value={formData.deviceType}
+                    onChange={handleFormChange} list={deviceTypes} value={formData.deviceType}
                 />
                 <br />
                 <br />
@@ -253,7 +253,7 @@ export default function AddDevice() {
                 <br />
 
                 <h5>Active Features</h5>
-                {displayedFeatures.length > 0
+                {features.length > 0
                     ?
                     <>
                         {featuresElements}

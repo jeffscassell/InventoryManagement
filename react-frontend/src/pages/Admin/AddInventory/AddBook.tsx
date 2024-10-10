@@ -11,7 +11,7 @@ export default function AddBook() {
         edition: "",
         isbn: "",
         year: "",
-        pages: "",
+        pageCount: "",
         quantity: ""
     }
     const [formData, setFormData] = React.useState(formStartingState)
@@ -22,7 +22,7 @@ export default function AddBook() {
         authors: "",
         isbn: "",
         year: "",
-        pages: "",
+        pageCount: "",
         quantity: ""
     }
     const [errors, setErrors] = React.useState(errorsStartingState)
@@ -104,17 +104,17 @@ export default function AddBook() {
     }, [formData.year])
 
     React.useEffect(() => {
-        if (formData.pages && !PAGES_REGEX.test(formData.pages))
+        if (formData.pageCount && !PAGES_REGEX.test(formData.pageCount))
             setErrors(oldErrors => ({
                 ...oldErrors,
-                pages: "Must be numbers only and cannot exceed 4 digits"
+                pageCount: "Must be numbers only and cannot exceed 4 digits"
             }))
         else
             setErrors(oldErrors => ({
                 ...oldErrors,
-                pages: ""
+                pageCount: ""
             }))
-    }, [formData.pages])
+    }, [formData.pageCount])
 
     React.useEffect(() => {
         if (formData.quantity && !QUANTITY_REGEX.test(formData.quantity))
@@ -184,7 +184,7 @@ export default function AddBook() {
         <>
             <form className="form" onSubmit={handleSubmit}>
                 <Text
-                    id="title" value={formData.title} label="Title" onChange={handleFormChange}
+                    label="Title" value={formData.title} id="title" onChange={handleFormChange}
                     autoComplete="off" required={true} disabled={isSubmitted}
                 />
                 <br />
@@ -218,8 +218,8 @@ export default function AddBook() {
                 <br />
                 <br />
 
-                <Text id="pages" value={formData.pages} label="Page Count" onChange={handleFormChange} autoComplete="off" disabled={isSubmitted} />
-                {errors.pages && <span style={{ color: "red" }}>{errors.pages}</span>}
+                <Text id="pageCount" value={formData.pageCount} label="Page Count" onChange={handleFormChange} autoComplete="off" disabled={isSubmitted} />
+                {errors.pageCount && <span style={{ color: "red" }}>{errors.pageCount}</span>}
                 <br />
                 <br />
                 <br />

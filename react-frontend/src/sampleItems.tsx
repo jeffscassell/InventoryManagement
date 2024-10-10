@@ -7,7 +7,8 @@ export interface BookGroup {
     year: number | null,
     pageCount: number | null,
     numAvailable: number,
-    numTotal: number
+    numTotal: number,
+    inventorySerials: string[]
 }
 
 export const bookGroups: BookGroup[] = [
@@ -20,7 +21,8 @@ export const bookGroups: BookGroup[] = [
         pageCount: 211,
         edition: "1st",
         numAvailable: 1,
-        numTotal: 3
+        numTotal: 3,
+        inventorySerials: ["ICF-00001", "ICF-00002", "ICF-00003"]
     }, {
         bookId: 1,
         title: "Hacking APIs",
@@ -30,7 +32,8 @@ export const bookGroups: BookGroup[] = [
         pageCount: 333,
         edition: "1st",
         numAvailable: 0,
-        numTotal: 1
+        numTotal: 1,
+        inventorySerials: ["ICF-00012"]
     }, {
         bookId: 2,
         title: "C Programming Language",
@@ -40,7 +43,8 @@ export const bookGroups: BookGroup[] = [
         pageCount: 279,
         edition: "2nd",
         numAvailable: 1,
-        numTotal: 1
+        numTotal: 1,
+        inventorySerials: ["ICF-00013"]
     }
 ]
 
@@ -105,7 +109,8 @@ export interface EquipmentGroup {
     features: string[],
     type: string,
     numAvailable: number,
-    numTotal: number
+    numTotal: number,
+    inventorySerials: string[]
 }
 
 export const equipmentGroups: EquipmentGroup[] = [
@@ -116,7 +121,8 @@ export const equipmentGroups: EquipmentGroup[] = [
         features: ["Bluetooth LE", "Wi-Fi 2.4GHz"],
         type: "Computer",
         numAvailable: 4,
-        numTotal: 7
+        numTotal: 7,
+        inventorySerials: ["ICF-00014", "ICF-00015", "ICF-00016"]
     }, {
         equipmentId: 1,
         name: "ALFA USB Wi-Fi 802.11ax Network Adapter",
@@ -124,7 +130,8 @@ export const equipmentGroups: EquipmentGroup[] = [
         features: ["Wi-Fi 2.4 GHz", "Wi-Fi 5 GHz", "Wi-Fi 6 GHz", "802.11a", "802.11b", "802.11g", "802.11n", "802.11ac", "802.11ax", "USB 3.0"],
         type: "Network Card",
         numAvailable: 2,
-        numTotal: 2
+        numTotal: 2,
+        inventorySerials: ["ICF-00004", "ICF-00005"]
     }, {
         equipmentId: 2,
         name: "Work Laptop",
@@ -132,7 +139,8 @@ export const equipmentGroups: EquipmentGroup[] = [
         features: ["Wi-Fi 2.4 GHz", "USB 3.0", "Camera"],
         type: "Computer",
         numAvailable: 1,
-        numTotal: 1
+        numTotal: 1,
+        inventorySerials: ["ICF-00017"]
     }
 ]
 
@@ -187,7 +195,8 @@ export interface DeviceGroup {
     version: string | null,
     addresses: Address[] | null,
     numAvailable: number,
-    numTotal: number
+    numTotal: number,
+    inventorySerials: string[]
 }
 
 export const deviceGroups: DeviceGroup[] = [
@@ -201,7 +210,8 @@ export const deviceGroups: DeviceGroup[] = [
         version: null,
         addresses: null,
         numAvailable: 4,
-        numTotal: 5
+        numTotal: 5,
+        inventorySerials: ["ICF-00006", "ICF-00007", "ICF-00008"]
     }, {
         deviceId: 1,
         name: "Ring Doorbell",
@@ -212,7 +222,8 @@ export const deviceGroups: DeviceGroup[] = [
         version: null,
         addresses: null,
         numAvailable: 1,
-        numTotal: 1
+        numTotal: 1,
+        inventorySerials: ["ICF-00018"]
     }, {
         deviceId: 2,
         name: "Google Nest Learning Thermostat",
@@ -223,7 +234,8 @@ export const deviceGroups: DeviceGroup[] = [
         version: "3rd Gen",
         addresses: null,
         numAvailable: 0,
-        numTotal: 1
+        numTotal: 1,
+        inventorySerials: ["ICF-00019"]
     }
 ]
 
@@ -295,7 +307,8 @@ export interface IO_CableGroup {
     voltsOutput: number | null,
     milliampsOutput: number | null,
     numAvailable: number,
-    numTotal: number
+    numTotal: number,
+    inventorySerials: string[]
 }
 
 export const cableGroups: IO_CableGroup[] = [
@@ -309,7 +322,8 @@ export const cableGroups: IO_CableGroup[] = [
         voltsOutput: 5,
         milliampsOutput: 1400,
         numAvailable: 5,
-        numTotal: 5
+        numTotal: 5,
+        inventorySerials: ["ICF-00009", "ICF-00010", "ICF-00011"]
     }, {
         cableId: 1,
         type: "Ethernet",
@@ -320,7 +334,8 @@ export const cableGroups: IO_CableGroup[] = [
         voltsOutput: null,
         milliampsOutput: null,
         numAvailable: 10,
-        numTotal: 10
+        numTotal: 10,
+        inventorySerials: ["ICF-00020", "ICF-00021", "ICF-00022"]
     }, {
         cableId: 2,
         type: "Lightning",
@@ -331,7 +346,8 @@ export const cableGroups: IO_CableGroup[] = [
         voltsOutput: null,
         milliampsOutput: null,
         numAvailable: 2,
-        numTotal: 2
+        numTotal: 2,
+        inventorySerials: ["ICF-00023", "ICF-00024", "ICF-00025"]
     }
 ]
 

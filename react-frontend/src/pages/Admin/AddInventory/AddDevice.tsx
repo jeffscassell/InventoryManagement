@@ -2,6 +2,7 @@ import React from "react"
 
 import Search from "../../../components/inputs/Search"
 import Text from "../../../components/inputs/Text"
+import Select from "../../../components/inputs/Select"
 
 
 
@@ -95,6 +96,10 @@ export default function AddDevice() {
     }
 
     function addNewFeature() {
+        // don't do anything if nothing is typed
+        if (!newFeauture)
+            return
+
         // add the new feature only if it isn't already listed
         if (!displayedFeatures.some(feature => feature.name === newFeauture))
             setDisplayedFeatures(oldDisplayedFeatures => [
@@ -109,6 +114,10 @@ export default function AddDevice() {
     }
 
     function addNewAddress() {
+        // don't do anything if both fields aren't filled
+        if (!addressType || !newAddress)
+            return
+
         if (addressType && !addedAddresses.some(address => address.value === newAddress))
             setAddedAddresses(oldAddedAddresses => [
                 ...oldAddedAddresses,
@@ -170,7 +179,7 @@ export default function AddDevice() {
 
 
     // TODO add storage location selection
-    // TODO add validation3
+    // TODO add validation
 
 
     return (
@@ -236,19 +245,15 @@ export default function AddDevice() {
                     "Error: no features found!"
                 }
                 <br />
-                <br />
 
                 <Text
                     label="Add an Address" value={newAddress} id="newAddress" autoComplete="off" disabled={isSubmitted}
                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewAddress(e.target.value)}
                 />
-                <select
-                    id="addressSelection" value={addressType} name="addressSelection" disabled={isSubmitted}
+                <Select
+                    value={addressType} id="addressSelection" disabled={isSubmitted} options={addressTypes}
                     onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setAddressType(e.target.value)}
-                >
-                    <option value="">-- Type --</option>
-                    {addressTypeElements}
-                </select>
+                />
                 <button type="button" onMouseUp={addNewAddress} disabled={isSubmitted}>Add New</button>
                 <br />
                 <br />

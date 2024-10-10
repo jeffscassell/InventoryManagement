@@ -1,45 +1,109 @@
 import React from "react"
-import AddInventoryFooter from "../../../components/Admin/AddInventoryFooter"
+
+import Text from "../../../components/inputs/Text"
+import Select from "../../../components/inputs/Select"
 
 
 
 export default function AddIO_Cable() {
 
-    const startingState = {
+    const formStartingState = {
         cableType: "",
         length: "",
         version: "",
         description: "",
+        voltsOutput: "",
+        milliampsOutput: "",
         usbConnectorA: "",
-        usbConnectorB: ""
+        usbConnectorB: "",
+        quantity: ""
     }
-    const [formData, setFormData] = React.useState(startingState)
-    const [cableTypes, setCableTypes] = React.useState<string[]>([])
-    const usbConnectors = ["USB-A", "USB-B", "USB-C", "Mini", "Micro"]
+    const [formData, setFormData] = React.useState(formStartingState)
+    const [fetchedUsbConnectors, setFetchedUsbConnectors] = React.useState<string[]>([])
+    const [fetchedCableTypes, setFetchedCableTypes] = React.useState<string[]>([])
+    const errorsStartingState = {
+        length: "",
+        voltsOutput: "",
+        milliampsOutput: "",
+        quantity: ""
+    }
+    const [errors, setErrors] = React.useState(errorsStartingState)
+    const [inventorySerials, setInventorySerials] = React.useState<string[]>([])
+    const [isSubmitted, setIsSubmitted] = React.useState(false)
+
+    const LENGTH_REGEX = /^[0-9]{1,3}$/
+    const POWER_REGEX = /^[0-9]{1,5}$/
+    const QUANTITY_REGEX = /^[0-9]{1,2}$/
 
 
 
     React.useEffect(() => {
         // TODO fetch cable types from API
-        setCableTypes(["Ethernet", "Power", "USB", "Lightning", "Thunderbolt"])
+        setFetchedCableTypes(["Ethernet", "Power", "Power Adaptor", "USB", "Lightning", "Thunderbolt"])
+
+        // TODO fetch USB connectors from API
+        setFetchedUsbConnectors(["USB-A", "USB-B", "USB-C", "Mini", "Micro"])
     }, [])
 
 
 
+    // VALIDATION
+
     React.useEffect(() => {
-        if (formData.cableType === "USB")
-            setRequiredFields([formData.cableType, formData.length, formData.usbConnectorA, formData.usbConnectorB])
-        else {
-            setRequiredFields([formData.cableType, formData.length])
+        if (formData.length && !LENGTH_REGEX.test(formData.length))
+            setErrors(oldErrors => ({
+                ...oldErrors,
+                length: "Must be a number no longer than 3 digits"
+            }))
+        else
+            setErrors(oldErrors => ({
+                ...oldErrors,
+                length: ""
+            }))
+    }, [formData.length])
 
-            // TODO check if this is necessary during API implementation
-            // clear the USB end connection inputs (in case this interferes with API processing down the line)
-            if (formData.usbConnectorA || formData.usbConnectorB)
-                setFormData(oldFormData => ({ ...oldFormData, usbConnectorA: "", usbConnectorB: "" }))
-        }
-    }, [formData.cableType, formData.length, formData.usbConnectorA, formData.usbConnectorB])
+    React.useEffect(() => {
+        if (formData.voltsOutput && !POWER_REGEX.test(formData.voltsOutput))
+            setErrors(oldErrors => ({
+                ...oldErrors,
+                voltsOutput: "Must be a number no longer than 5 digits"
+            }))
+        else
+            setErrors(oldErrors => ({
+                ...oldErrors,
+                voltsOutput: ""
+            }))
+    }, [formData.voltsOutput])
 
-    function handleChange(event: React.FormEvent<HTMLInputElement> | React.FormEvent<HTMLSelectElement> | React.FormEvent<HTMLTextAreaElement>) {
+    React.useEffect(() => {
+        if (formData.milliampsOutput && !POWER_REGEX.test(formData.milliampsOutput))
+            setErrors(oldErrors => ({
+                ...oldErrors,
+                milliampsOutput: "Must be a number no longer than 5 digits"
+            }))
+        else
+            setErrors(oldErrors => ({
+                ...oldErrors,
+                milliampsOutput: ""
+            }))
+    }, [formData.milliampsOutput])
+
+    React.useEffect(() => {
+        if (formData.quantity && !QUANTITY_REGEX.test(formData.quantity))
+            setErrors(oldErrors => ({
+                ...oldErrors,
+                quantity: "Must be a number no longer than 2 digits"
+            }))
+        else
+            setErrors(oldErrors => ({
+                ...oldErrors,
+                quantity: ""
+            }))
+    }, [formData.quantity])
+
+
+
+    function handleFormChange(event: React.ChangeEvent<HTMLInputElement> | React.ChangeEvent<HTMLSelectElement> | React.ChangeEvent<HTMLTextAreaElement>) {
         const { name, value } = event.currentTarget
 
         setFormData(oldFormData => {
@@ -50,82 +114,106 @@ export default function AddIO_Cable() {
         })
     }
 
+    function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+        event.preventDefault()
+
+        // don't submit if there are errors
+        if (errors.length || errors.milliampsOutput || errors.voltsOutput || errors.quantity)
+            return
+
+        // TODO submit to API
+        console.log(formData)
+
+        // TODO catch returned inventory serials
+        setInventorySerials([...Array(Number(formData.quantity))].map((_, index) => `ICF-000${index}`))
+
+        // disable all inputs and enable the Clear button
+        setIsSubmitted(true)
+    }
+
+    function handleClear() {
+        setFormData(formStartingState)
+        setErrors(errorsStartingState)
+        setInventorySerials([])
+        setIsSubmitted(false)
+    }
+
 
 
     return (
         <>
-            <form className="form">
-                <label htmlFor="cableType">Cable Type</label>
-                <br />
-                <select
-                    id="cableType"
-                    name="cableType"
-                    value={formData.cableType}
-                    onChange={handleChange}
-                    className="form--input required"
-                >
-                    <option value="">-- Choose --</option>
-                    {cableTypes.map((type, index) => <option value={type} key={index}>{type}</option>)}
-                </select>
+            <form onSubmit={handleSubmit}>
+                <Select
+                    label="Cable Type" value={formData.cableType} id="cableType" disabled={isSubmitted}
+                    onChange={handleFormChange} required={true} options={fetchedCableTypes}
+                />
                 <br />
                 <br />
 
                 {formData.cableType === "USB" &&
                     <>
-                        <label htmlFor="usbConnectorA">USB End Connection</label>
-                        <br />
-                        <select
-                            id="usbConnectorA"
-                            name="usbConnectorA"
-                            value={formData.usbConnectorA}
-                            onChange={handleChange}
-                            className="form--input required"
-                        >
-                            <option value="">-- Choose --</option>
-                            {usbConnectors.map(type => <option value={type} key={type}>{type}</option>)}
-                        </select>
+                        <Select
+                            label="USB End Connector A" id="usbConnectorA" value={formData.usbConnectorA} onChange={handleFormChange}
+                            options={fetchedUsbConnectors} required={true} disabled={isSubmitted}
+                        />
                         <br />
                         <br />
 
-                        <label htmlFor="usbConnectorB">USB End Connection</label>
-                        <br />
-                        <select
-                            id="usbConnectorB"
-                            name="usbConnectorB"
-                            value={formData.usbConnectorB}
-                            onChange={handleChange}
-                            className="form--input required"
-                        >
-                            <option value="">-- Choose --</option>
-                            {usbConnectors.map(type => <option value={type} key={type}>{type}</option>)}
-                        </select>
+                        <Select
+                            label="USB End Connector B" id="usbConnectorB" value={formData.usbConnectorB} onChange={handleFormChange}
+                            options={fetchedUsbConnectors} required={true} disabled={isSubmitted}
+                        />
                         <br />
                         <br />
                     </>
                 }
 
-                <label htmlFor="length">Cable Length (<strong>Inches</strong>)</label>
-                <br />
-                <input
-                    type="text"
-                    id="length"
-                    name="length"
-                    value={formData.length}
-                    onChange={handleChange}
-                    className="form--input required"
+                {formData.cableType === "Power Adaptor" &&
+                    <>
+                        <Text
+                            label="Volts Output" id="voltsOutput" value={formData.voltsOutput} onChange={handleFormChange}
+                            autoComplete="off" required={true} disabled={isSubmitted}
+                        />
+                        {errors.voltsOutput &&
+                            <>
+                                <br />
+                                <span style={{ color: "red" }}>{errors.voltsOutput}</span>
+                            </>
+                        }
+                        <br />
+                        <br />
+
+                        <Text
+                            label="Milliamps Output" id="milliampsOutput" value={formData.milliampsOutput} onChange={handleFormChange}
+                            autoComplete="off" required={true} disabled={isSubmitted}
+                        />
+                        {errors.milliampsOutput &&
+                            <>
+                                <br />
+                                <span style={{ color: "red" }}>{errors.milliampsOutput}</span>
+                            </>
+                        }
+                        <br />
+                        <br />
+                    </>
+                }
+
+                <Text
+                    label="Cable Length (Inches)" value={formData.length} id="length" onChange={handleFormChange}
+                    required={true} autoComplete="off" disabled={isSubmitted}
                 />
+                {errors.length &&
+                    <>
+                        <br />
+                        <span style={{ color: "red" }}>{errors.length}</span>
+                    </>
+                }
                 <br />
                 <br />
 
-                <label htmlFor="version">Cable Version</label>
-                <br />
-                <input
-                    type="text"
-                    id="version"
-                    name="version"
-                    value={formData.version}
-                    onChange={handleChange}
-                    className="form--input"
+                <Text
+                    label="Cable Version" value={formData.version} id="version" onChange={handleFormChange}
+                    autoComplete="off" disabled={isSubmitted}
                 />
                 <br />
                 <br />
@@ -138,15 +226,29 @@ export default function AddIO_Cable() {
                     id="description"
                     name="description"
                     value={formData.description}
-                    onChange={handleChange}
-                    className="form--input"
+                    onChange={handleFormChange}
+                    disabled={isSubmitted}
                 />
                 <br />
                 <br />
 
-                {/* TODO add storage location selection */}
-                {/* TODO add quantity selection, and modify returned serial field to include additional serials */}
+                <Text
+                    id="quantity" value={formData.quantity} label="Quantity to Add" required={true} autoComplete="off" disabled={isSubmitted}
+                    onChange={handleFormChange}
+                />
+                <button disabled={isSubmitted}>Add to Inventory</button>
+                <button type="button" onMouseUp={handleClear} disabled={!isSubmitted}>Clear</button>
             </form>
+
+            {inventorySerials.length > 0 &&
+                <>
+                    <br />
+                    <br />
+                    <ol>
+                        {inventorySerials.map(serial => <li key={serial}>{serial}</li>)}
+                    </ol>
+                </>
+            }
         </>
     )
 }

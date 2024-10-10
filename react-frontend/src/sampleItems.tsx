@@ -307,8 +307,8 @@ export interface IO_CableGroup {
     version: string | null,
     length: number,
     usbConnections: string[] | null,
-    voltageOutput: number | null,
-    milliamperageOutput: number | null,
+    voltsOutput: number | null,
+    milliampsOutput: number | null,
     numAvailable: number,
     numTotal: number
 }
@@ -320,8 +320,8 @@ export const cableGroups: IO_CableGroup[] = [
         version: null,
         length: 12,
         usbConnections: null,
-        voltageOutput: 5,
-        milliamperageOutput: 1400,
+        voltsOutput: 5,
+        milliampsOutput: 1400,
         numAvailable: 5,
         numTotal: 5
     }, {
@@ -330,8 +330,8 @@ export const cableGroups: IO_CableGroup[] = [
         version: "5e",
         length: 36,
         usbConnections: null,
-        voltageOutput: null,
-        milliamperageOutput: null,
+        voltsOutput: null,
+        milliampsOutput: null,
         numAvailable: 10,
         numTotal: 10
     }, {
@@ -340,8 +340,8 @@ export const cableGroups: IO_CableGroup[] = [
         version: null,
         length: 36,
         usbConnections: null,
-        voltageOutput: null,
-        milliamperageOutput: null,
+        voltsOutput: null,
+        milliampsOutput: null,
         numAvailable: 2,
         numTotal: 2
     }
@@ -354,12 +354,12 @@ export interface IO_Cable {
     type: string,
     version: string | null,
     length: number,
-    usbConnections: string[] | null,
-    voltageOutput: number | null,
-    milliamperageOutput: number | null,
+    usbConnectorA: string | null,
+    usbConnectorB: string | null,
+    voltsOutput: number | null,
+    milliampsOutput: number | null,
     isAvailable: boolean,
-    currentHolder: string | null,
-    description: string | null
+    currentHolder: string | null
 }
 
 export const cables: IO_Cable[] = [
@@ -370,12 +370,12 @@ export const cables: IO_Cable[] = [
         type: "Power",
         version: null,
         length: 12,
-        usbConnections: null,
-        voltageOutput: 5,
-        milliamperageOutput: 1400,
+        usbConnectorA: null,
+        usbConnectorB: null,
+        voltsOutput: 5,
+        milliampsOutput: 1400,
         isAvailable: true,
-        currentHolder: null,
-        description: ""
+        currentHolder: null
     }, {
         itemId: 9,
         cableId: 0,
@@ -383,12 +383,12 @@ export const cables: IO_Cable[] = [
         type: "Power",
         version: null,
         length: 12,
-        usbConnections: null,
-        voltageOutput: 5,
-        milliamperageOutput: 1400,
+        usbConnectorA: null,
+        usbConnectorB: null,
+        voltsOutput: 5,
+        milliampsOutput: 1400,
         isAvailable: true,
-        currentHolder: null,
-        description: ""
+        currentHolder: null
     }, {
         itemId: 10,
         cableId: 0,
@@ -396,12 +396,12 @@ export const cables: IO_Cable[] = [
         type: "Power",
         version: null,
         length: 12,
-        usbConnections: null,
-        voltageOutput: 5,
-        milliamperageOutput: 1400,
+        usbConnectorA: null,
+        usbConnectorB: null,
+        voltsOutput: 5,
+        milliampsOutput: 1400,
         isAvailable: true,
-        currentHolder: null,
-        description: ""
+        currentHolder: null
     }
 ]
 

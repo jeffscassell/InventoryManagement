@@ -22,7 +22,7 @@ export default function Text(props: Props) {
     }
 
     return (
-        <div className="form--text" style={{ display: "inline-block" }}>
+        <div style={{ display: "inline-block" }}>
             <label htmlFor={props.id}>{props.label}</label>
             <br />
             <input

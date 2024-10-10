@@ -3,6 +3,7 @@ import React from "react"
 import Search from "../../../components/inputs/Search"
 import Text from "../../../components/inputs/Text"
 import Select from "../../../components/inputs/Select"
+import Checkbox from "../../../components/inputs/Checkbox"
 
 
 
@@ -43,18 +44,14 @@ export default function AddDevice() {
 
     const featuresElements = displayedFeatures.map(feature => (
         <div key={feature.name}>
-            <input
-                type="checkbox" id={feature.name} checked={feature.checked}
-                onChange={handleFeatureChange} name={feature.name} disabled={isSubmitted}
+            <Checkbox
+                id={feature.name} checked={feature.checked} label={feature.name}
+                onChange={handleFeatureChange} disabled={isSubmitted}
             />
-            <label htmlFor={feature.name}>{feature.name}</label>
             <br />
         </div>
     ))
     const addressTypes = ["IPv4", "IPv6", "MAC"]
-    const addressTypeElements = addressTypes.map(type => (
-        <option key={type} value={type}>{type}</option>
-    ))
     const addedAddressesElements = addedAddresses.map(address => (
         <li key={`${address.type}-${address.value}`}>
             {address.type}: {address.value} <button type="button" onMouseUp={() => removeAddress(address.type, address.value)} disabled={isSubmitted}>x</button>
@@ -118,7 +115,8 @@ export default function AddDevice() {
         if (!addressType || !newAddress)
             return
 
-        if (addressType && !addedAddresses.some(address => address.value === newAddress))
+        // don't add duplicates
+        if (!addedAddresses.some(address => address.value === newAddress))
             setAddedAddresses(oldAddedAddresses => [
                 ...oldAddedAddresses,
                 {

@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom"
+import { NavLink } from "react-router-dom"
 
 
 
@@ -9,13 +9,13 @@ export default function InventoryNavBar() {
             <div className="nav-list">
                 Category
                 <br />
-                <Link to="/inventory/book-table">Book</Link>
+                <NavLink to="/inventory/book-table" className={({ isActive }) => isActive? "nav-current" : ""}>Book</NavLink>
                 <br />
-                <Link to="/inventory/device-table">Device</Link>
+                <NavLink to="/inventory/device-table" className={({ isActive }) => isActive? "nav-current" : ""}>Device</NavLink>
                 <br />
-                <Link to="/inventory/io-cable-table">IO Cable</Link>
+                <NavLink to="/inventory/io-cable-table" className={({ isActive }) => isActive? "nav-current" : ""}>IO Cable</NavLink>
                 <br />
-                <Link to="/inventory/equipment-table">Equipment</Link>
+                <NavLink to="/inventory/equipment-table" className={({ isActive }) => isActive? "nav-current" : ""}>Equipment</NavLink>
                 <br />
             </div>
         </div>

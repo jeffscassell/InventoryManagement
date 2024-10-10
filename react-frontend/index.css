@@ -9,3 +9,8 @@ tbody tr {
 tbody tr:hover {
     background-color: lightblue
 }
+
+.nav-current {
+    font-weight: bold;
+    color: red;
+}

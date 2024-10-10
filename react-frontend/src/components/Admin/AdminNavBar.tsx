@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom"
+import { NavLink } from "react-router-dom"
 
 
 
@@ -6,32 +6,32 @@ export default function AdminNavBar() {
 
     return (
         <div className="admin-nav-bar">
-            <Link to="/admin">Check-In Inventory</Link>
+            <NavLink to="/admin" end className={({ isActive }) => isActive ? "nav-current" : ""}>Check-In Inventory</NavLink>
             <br />
 
             <div className="nav-list">
                 Add Inventory
                 <br />
-                <Link to="/admin/add-book">Add Book</Link>
+                <NavLink to="/admin/add-book" className={({ isActive }) => isActive ? "nav-current" : ""}>Add Book</NavLink>
                 <br />
-                <Link to="/admin/add-device">Add Device</Link>
+                <NavLink to="/admin/add-device" className={({ isActive }) => isActive ? "nav-current" : ""}>Add Device</NavLink>
                 <br />
-                <Link to="/admin/add-io-cable">Add IO Cable</Link>
+                <NavLink to="/admin/add-io-cable" className={({ isActive }) => isActive ? "nav-current" : ""}>Add IO Cable</NavLink>
                 <br />
-                <Link to="/admin/add-equipment">Add Equipment</Link>
+                <NavLink to="/admin/add-equipment" className={({ isActive }) => isActive ? "nav-current" : ""}>Add Equipment</NavLink>
                 <br />
             </div>
             
-            {/* <Link to="/admin/manage-inventory">Manage Inventory</Link>
+            {/* <NavLink to="/admin/manage-inventory" className={({ isActive }) => isActive? "nav-current" : ""}>Manage Inventory</NavLink>
             <br /> */}
 
-            <Link to="/admin/edit-inventory">Edit Inventory</Link>
+            <NavLink to="/admin/edit-inventory" className={({ isActive }) => isActive ? "nav-current" : ""}>Edit Inventory</NavLink>
             <br />
 
-            <Link to="/admin/retire-inventory">Retire Inventory</Link>
+            <NavLink to="/admin/retire-inventory" className={({ isActive }) => isActive ? "nav-current" : ""}>Retire Inventory</NavLink>
             <br />
 
-            <Link to="/admin/manage-users">Manage Users</Link>
+            <NavLink to="/admin/manage-users" className={({ isActive }) => isActive ? "nav-current" : ""}>Manage Users</NavLink>
             <br />
         </div>
     )

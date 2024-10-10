@@ -238,6 +238,12 @@ export default function AddIO_Cable() {
                 />
                 <button disabled={isSubmitted}>Add to Inventory</button>
                 <button type="button" onMouseUp={handleClear} disabled={!isSubmitted}>Clear</button>
+                {errors.quantity &&
+                    <>
+                        <br />
+                        <span style={{ color: "red" }}>{errors.quantity}</span>
+                    </>
+                }
             </form>
 
             {inventorySerials.length > 0 &&

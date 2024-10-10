@@ -54,7 +54,7 @@ export default function AddBook() {
         // TODO retrieve storage locations through API
     }, [])
 
-    // FEEDBACK
+    // VALIDATION
     React.useEffect(() => {
         if (authorQuery && authors.length === 0)
             setErrors(oldErrors => ({

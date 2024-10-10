@@ -28,7 +28,7 @@ export default function AddDevice() {
         quantity: ""
     }
     const [formData, setFormData] = React.useState(formStartingState)
-    const [newFeauture, setNewFeature] = React.useState("")
+    const [newFeature, setNewFeature] = React.useState("")
     const [displayedFeatures, setDisplayedFeatures] = React.useState<Feature[]>([])
     const [newAddress, setNewAddress] = React.useState("")
     const [addressType, setAddressType] = React.useState("")
@@ -36,11 +36,13 @@ export default function AddDevice() {
     const [fetchedManufacturers, setFetchedManufacturers] = React.useState<string[]>([])
     const [fetchedDeviceTypes, setFetchedDeviceTypes] = React.useState<string[]>([])
     const errorsStartingState = {
-        deviceName: ""
+        quantity: ""
     }
     const [errors, setErrors] = React.useState(errorsStartingState)
     const [inventorySerials, setInventorySerials] = React.useState<string[]>([])
     const [isSubmitted, setIsSubmitted] = React.useState(false)
+
+    const QUANTITY_REGEX = /^[0-9]{1,2}$/
 
     const featuresElements = displayedFeatures.map(feature => (
         <div key={feature.name}>
@@ -75,6 +77,23 @@ export default function AddDevice() {
 
 
 
+    // VALIDATION
+
+    React.useEffect(() => {
+        if (formData.quantity && !QUANTITY_REGEX.test(formData.quantity))
+            setErrors(oldErrors => ({
+                ...oldErrors,
+                quantity: "Must be a number no longer than 2 digits"
+            }))
+        else
+            setErrors(oldErrors => ({
+                ...oldErrors,
+                quantity: ""
+            }))
+    }, [formData.quantity])
+
+
+
     function handleFormChange(event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
         const { name, value } = event.target
 
@@ -94,19 +113,19 @@ export default function AddDevice() {
 
     function addNewFeature() {
         // don't do anything if nothing is typed
-        if (!newFeauture)
+        if (!newFeature)
             return
 
         // add the new feature only if it isn't already listed
-        if (!displayedFeatures.some(feature => feature.name === newFeauture))
+        if (!displayedFeatures.some(feature => feature.name === newFeature))
             setDisplayedFeatures(oldDisplayedFeatures => [
                 ...oldDisplayedFeatures,
                 {
-                    name: newFeauture,
+                    name: newFeature,
                     checked: true
                 }
             ])
-        
+
         setNewFeature("")
     }
 
@@ -226,7 +245,7 @@ export default function AddDevice() {
                 <br />
 
                 <Text
-                    label="Add a Feature" id="newFeature" value={newFeauture} disabled={isSubmitted}
+                    label="Add a Feature" id="newFeature" value={newFeature} disabled={isSubmitted}
                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewFeature(e.target.value)}
                 />
                 <button type="button" onMouseUp={addNewFeature} disabled={isSubmitted}>Add New</button>
@@ -272,6 +291,12 @@ export default function AddDevice() {
                 />
                 <button disabled={isSubmitted}>Add to Inventory</button>
                 <button type="button" onMouseUp={handleClear} disabled={!isSubmitted}>Clear</button>
+                {errors.quantity &&
+                    <>
+                        <br />
+                        <span style={{ color: "red" }}>{errors.quantity}</span>
+                    </>
+                }
             </form>
 
             {inventorySerials.length > 0 &&

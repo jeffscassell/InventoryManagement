@@ -18,6 +18,7 @@ import Profile from './pages/Profile.tsx'
 import RecordDetail from './pages/RecordDetail.tsx'
 import ItemDetail from './pages/ItemDetail.tsx'
 
+import Inventory2 from './pages/Inventory.tsx'
 import InventoryLayout from './components/InventoryLayout.tsx'
 import Inventory from './pages/SearchInventory/Inventory.tsx'
 import BookTable from './pages/SearchInventory/BookTable.tsx'
@@ -69,6 +70,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
                      <Route path="profile" element={<Profile />} />
                      <Route path="record/:id" element={<RecordDetail />} />
                      <Route path="item/:serial" element={<ItemDetail />} />
+                     <Route path="inventory2" element={<Inventory2 />} />
                      <Route path="inventory" element={<InventoryLayout />} >
                         <Route index element={<Inventory />} />
                         <Route path="book-table" element={<BookTable />}/>

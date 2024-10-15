@@ -37,7 +37,6 @@ export default function PaginatedRecords(props: Props) {
     
     // TODO add function to change rows displayed per page
 
-    // Function to handle page change
     const handlePageChange = (pageNumber: number) => {
         if (pageNumber >= 1 && pageNumber <= totalPages) {
             setSearchParameters(oldParams => {

@@ -30,7 +30,7 @@ export default function BookTable() {
         return {
         inventory_Serial: book.inventorySerial,
         book_title: book.title,
-        book_author: book.author,
+        book_author: book.authors,
         book_edition: book.edition,
         book_publishYear: book.year,
         book_pageCount: book.pageCount,

@@ -9,15 +9,11 @@ import { inventory } from '../../sampleItems'
 import { ItemType } from '../ItemDetail'
 import { InventoryCols } from '../../types'
 
-import { bookGroups, equipmentGroups, deviceGroups, cableGroups } from '../../sampleItems'
 
 
 export default function Inventory() {
 
-    // fetch device groups
-    // fetch equipment groups
-    // fetch io cable groups
-    // fetch book groups
+    // fetch device, equipment, cable, and book groups (single large data structure)
 
     // display all groups together
     // allow filtering based on item type via params
@@ -25,27 +21,31 @@ export default function Inventory() {
     // clicking a group will change the dataset of the table (probably via filtered search)
     // searching for a serial will show the associated group
 
-    // filtering should persist between page loads, so store variables in session storage rather than params
-    // page variable can be in params, don't care if that persists between pages
+    // should any filters persist between page loads? if so, store variables in session storage rather than params
+    // page variable can be in params, don't care if that persists between page loads
     // TODO allow filtering based on item sub-types, like device type, equipment type, etc.
 
 
 
     /*
 
-    1. fetch all the inventory data (one giant monolith structure) -- need to split?
-    2. 
+    1. fetch all the inventory group data (one giant monolith structure)
+        reason: can be cached pretty easily, since it's only a single (albeit large) piece of data.
+        will be slow to load the first time (maybe), but every subsequent call from any user will be instant until the database
+        changes, and the cache needs to be rebuilt
 
     data: {
-        books:{},
-        equipment: {},
-        cables: {},
-        devices: {}    
+        books: [],
+        equipment: [],
+        cables: [],
+        devices: []
     }
+        
+    2. 
 
 
     */
-    
+
 
 
 
@@ -91,16 +91,19 @@ export default function Inventory() {
 
 
     // all groups at initial load to display
+    //! callback hell; super confusing
     const groupData = useMemo(() => {
         return inventoryData.filter((inventoryItem, index, arr) => {
-            return arr.findIndex((curInventoryItem) => curInventoryItem.inventory_displayName === (inventoryItem.inventory_displayName)) === index
+            return arr.findIndex(curInventoryItem => {
+                return curInventoryItem.inventory_displayName === (inventoryItem.inventory_displayName)
+            }) === index
         })
     }, [inventoryData])
 
     // TODO separate out filtering to its own function
-    const [filteredData, setFilteredData] = React.useState<InventoryCols[]>(currentGroup ? inventoryData.filter(
-        (inventoryItem) => inventoryItem.inventory_displayName.toLowerCase() === (currentGroup.toLowerCase())
-    ) : groupData)
+    const [filteredData, setFilteredData] = React.useState<InventoryCols[]>(currentGroup
+        ? inventoryData.filter((inventoryItem) => inventoryItem.inventory_displayName.toLowerCase() === (currentGroup.toLowerCase()))
+        : groupData)
 
     function handleRowClicked(event: RowClickedEvent<InventoryCols>) {
         // make typescript linting happy
@@ -133,12 +136,12 @@ export default function Inventory() {
     React.useEffect(() => {
         const group = searchParameters.get('group')
         const currentSearch = searchParameters.get('search') || ""
-        
+
         const result = (group ? inventoryData : groupData).filter((inventoryItem) => {
             const matchGroup = group ? inventoryItem.inventory_displayName.toLowerCase() === group.toLowerCase() : true
             const matchSearch =
                 inventoryItem.inventory_displayName.toLowerCase().match(currentSearch.toLowerCase()) ||
-                inventoryItem.inventory_type_displayName.toLowerCase().match( currentSearch.toLowerCase()) ||
+                inventoryItem.inventory_type_displayName.toLowerCase().match(currentSearch.toLowerCase()) ||
                 inventoryItem.inventory_Serial.toLowerCase().match(currentSearch.toLowerCase()) ||
                 inventoryItem.inventory_location.toLowerCase().match(currentSearch.toLowerCase())
 

@@ -5,7 +5,7 @@ import { AgGridReact } from 'ag-grid-react'
 import 'ag-grid-community/styles/ag-grid.css'
 import 'ag-grid-community/styles/ag-theme-alpine.css'
 import { ColDef, RowClickedEvent } from 'ag-grid-community'
-import { inventory } from '../../sampleItems'
+import { sampleInventoryItems } from '../../sampleItems'
 import { ItemType } from '../ItemDetail'
 import { InventoryCols } from '../../types'
 
@@ -69,7 +69,7 @@ export default function Inventory() {
 
     // TODO update so that it doesn't use single massive data dump
     const inventoryData: InventoryCols[] = useMemo(() => {
-        return Object.entries(inventory).flatMap(([type, inventoryItems]) => {
+        return Object.entries(sampleInventoryItems).flatMap(([type, inventoryItems]) => {
             return inventoryItems.map((curInventoryItem: ItemType) => {
                 let displayName = ""
                 if ('deviceId' in curInventoryItem || 'equipmentId' in curInventoryItem)
@@ -87,7 +87,7 @@ export default function Inventory() {
                 }
             })
         })
-    }, [inventory])
+    }, [sampleInventoryItems])
 
 
     // all groups at initial load to display

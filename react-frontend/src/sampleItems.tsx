@@ -409,5 +409,5 @@ export const cables: IO_Cable[] = [
     }
 ]
 
-export const inventory = { Book: books, Equipment: equipment, Device: devices, Cable: cables }
-export const sampleInventoryGroupsData = { books: bookGroups, equipment: equipmentGroups, devices: deviceGroups, cables: cableGroups }
+export const sampleInventoryItems = { books, equipment, devices, cables }
+export const sampleInventoryItemGroups = { books: bookGroups, equipment: equipmentGroups, devices: deviceGroups, cables: cableGroups }

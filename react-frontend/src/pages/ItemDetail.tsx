@@ -3,7 +3,7 @@ import { useParams, useSearchParams, useNavigate } from 'react-router-dom'
 import { Book, IO_Cable, Device, Equipment } from '../sampleItems'
 
 
-import { inventory } from '../sampleItems'
+import { sampleInventoryItems } from '../sampleItems'
 
 export type ItemType = Book | Device | Equipment | IO_Cable
 
@@ -48,16 +48,16 @@ export default function ItemDetail() {
 
         switch (itemType) {
             case 'Book':
-                items = inventory.Book
+                items = sampleInventoryItems.Book
                 break
             case 'Device':
-                items = inventory.Device
+                items = sampleInventoryItems.Device
                 break
             case 'Equipment':
-                items = inventory.Equipment
+                items = sampleInventoryItems.Equipment
                 break
             case 'Cable':
-                items = inventory.Cable
+                items = sampleInventoryItems.Cable
                 break
             default:
                 setItem({

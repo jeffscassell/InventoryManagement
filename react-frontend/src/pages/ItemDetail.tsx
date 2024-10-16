@@ -88,7 +88,7 @@ export default function ItemDetail() {
             <ul>
                 {Object.keys(itemData).map((key) => (
                     <li key={key}>
-                        <h5>{key in itemData ? `${key}: ${itemData[key as keyof ItemType]}` : null}</h5>
+                        <h5>{`${key}: ${itemData[key as keyof ItemType]}`}</h5>
                     </li>
                 ))}
             </ul>

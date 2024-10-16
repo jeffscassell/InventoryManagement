@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from "react-router-dom"
 import { AgGridReact } from 'ag-grid-react'
 import 'ag-grid-community/styles/ag-grid.css'
 import 'ag-grid-community/styles/ag-theme-alpine.css'
-import { ColDef, RowClickedEvent } from 'ag-grid-community'
+import { ColDef, GridApi, GridReadyEvent, PaginationChangedEvent, RowClickedEvent, ValueGetterParams } from 'ag-grid-community'
 
 import { ItemType } from './ItemDetail'
 import { InventoryCols } from '../types'
@@ -119,9 +119,10 @@ export default function Inventory() {
     */
 
     const [searchParameters, setSearchParameters] = useSearchParams()
+    const gridReference = React.useRef<GridApi>()
 
     // search filters
-    const currentPage = Number(searchParameters.get("page")) || 1
+    const currentPage = Number(searchParameters.get("page")) || 0
     const selectedGroupFilter = searchParameters.get("group") || ""
     const itemTypeFilter = searchParameters.get("itemType") || ""
     const searchFilter = searchParameters.get("search") || ""
@@ -161,7 +162,15 @@ export default function Inventory() {
         { field: "cableId", hide: true },
         { field: "availability", flex: 1 },
         { field: "type", flex: 2 },
-        { field: "length", flex: 1 },
+        {
+            headerName: "Length",
+            flex: 1,
+            valueGetter: (params: ValueGetterParams<CableRow>) => {
+                // format length from inches into feet and inches, e.g., 18 inches to 1'6"
+                if (params.data)
+                    return `${Math.floor(Number(params.data.length) / 12)}'${Number(params.data.length) % 12}"`
+            }
+        },
         { field: "usbConnectorA", headerName: "USB (A)", flex: 1 },
         { field: "usbConnectorB", headerName: "USB (B)", flex: 1 },
         { field: "outputVolts", headerName: "Volts", flex: 1 },
@@ -186,8 +195,45 @@ export default function Inventory() {
 
 
 
+    function filterByItemType(itemType?: string) {
+        setSearchParameters(oldParams => {
+            if (itemTypeFilter === itemType || !itemType)
+                oldParams.delete("itemType")
+            else
+                oldParams.set("itemType", itemType)
+            return oldParams
+        })
+    }
+
+    function handleSearchChange(event: React.ChangeEvent<HTMLInputElement>) {
+        const value = event.target.value
+
+        setSearchParameters(oldParams => {
+            oldParams.set("search", value)
+            return oldParams
+        })
+    }
+
+    function handlePageChange(event: PaginationChangedEvent) {
+        // only update the search parameter when the page is actually changed
+        // (not during rendering process)
+        if (gridReference.current && event.newPage) {
+            setSearchParameters(oldParams => {
+                oldParams.set("page", String(gridReference.current?.paginationGetCurrentPage()))
+                return oldParams
+            })
+        }
+    }
+
+    function resumePagePosition() {
+        // set the table's page if user is navigating back from somewhere else
+        // and only if it was on a different page than starting
+        if (gridReference.current && currentPage !== 0)
+            gridReference.current.paginationGoToPage(currentPage)
+    }
+
     // query the database again for groups data (in case its become outdated, such as new items added, checked out, etc.)
-    //! if performance is an issue, implement this as a button; otherwise, it runs every time the page loads
+    //! if performance is an issue, implement this as a button; otherwise, it happens every time the page loads
     function refreshDatabase() {
         // fetch inventory groups data from API
     }
@@ -199,6 +245,7 @@ export default function Inventory() {
 
     function getFilteredRows() {
 
+        //! could un-nest this function for optimization if needed
         function objectContainsSearchValue(object: Object): boolean {
             // somewhere this function is getting called with an empty object on occasion
             if (!object)
@@ -224,6 +271,7 @@ export default function Inventory() {
             //
 
         } else if (itemTypeFilter) {
+            //! could use a switch statement for optimization if needed
             if (itemTypeFilter === "book") {
                 if (!inventoryGroups?.books)
                     return emptyRowData
@@ -351,25 +399,6 @@ export default function Inventory() {
         return emptyRowData
     }
 
-    function filterByItemType(itemType?: string) {
-        setSearchParameters(oldParams => {
-            if (itemTypeFilter === itemType || !itemType)
-                oldParams.delete("itemType")
-            else
-                oldParams.set("itemType", itemType)
-            return oldParams
-        })
-    }
-
-    function handleSearchChange(event: React.ChangeEvent<HTMLInputElement>) {
-        const value = event.target.value
-
-        setSearchParameters(oldParams => {
-            oldParams.set("search", value)
-            return oldParams
-        })
-    }
-
 
 
     return (
@@ -391,12 +420,17 @@ export default function Inventory() {
                 spellCheck={false}
             />
             <br />
-            {/* {`${Math.floor(37 / 12)}'${37 % 12}"`} */}
 
             <div className="ag-theme-alpine" style={{ height: 400, width: "100%" }}>
                 <AgGridReact
-                    pagination={true} paginationPageSize={10} paginationPageSizeSelector={[10, 25, 50, 100]}
-                    columnDefs={selectedColumns} rowData={rowData}
+                    onGridReady={({ api }) => gridReference.current = api}
+                    onFirstDataRendered={resumePagePosition}
+                    onPaginationChanged={handlePageChange}
+                    pagination={true}
+                    paginationPageSize={10}
+                    paginationPageSizeSelector={[10, 25, 50, 100]}
+                    columnDefs={selectedColumns}
+                    rowData={rowData}
                 />
             </div>
         </div>

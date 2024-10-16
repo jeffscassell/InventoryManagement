@@ -31,6 +31,7 @@ export default function AddIO_Cable() {
     const [inventorySerials, setInventorySerials] = React.useState<string[]>([])
     const [isSubmitted, setIsSubmitted] = React.useState(false)
 
+    // TODO ensure length is an integer, not float
     const LENGTH_REGEX = /^[0-9]{1,3}$/
     const POWER_REGEX = /^[0-9]{1,5}$/
     const QUANTITY_REGEX = /^[0-9]{1,2}$/

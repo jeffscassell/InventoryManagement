@@ -30,7 +30,6 @@ export default function NavBar() {
                 <>
                     <NavLink to="/" className={({ isActive }) => isActive ? "nav-current" : ""}>Home</NavLink>--
                     <NavLink to="/inventory" className={({ isActive }) => isActive ? "nav-current" : ""}>Inventory</NavLink>--
-                    <NavLink to="/inventory2" className={({ isActive }) => isActive ? "nav-current" : ""}>Inventory 2</NavLink>--
                     {isAdmin && <><NavLink to="/admin" className={({ isActive }) => isActive ? "nav-current" : ""}>Admin</NavLink>--</>}
                     <NavLink to="/history" className={({ isActive }) => isActive ? "nav-current" : ""}>History</NavLink>--
                     <NavLink to="/logout" className={({ isActive }) => isActive ? "nav-current" : ""}>Logout</NavLink>

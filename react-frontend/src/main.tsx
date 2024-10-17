@@ -18,13 +18,7 @@ import Profile from './pages/Profile.tsx'
 import RecordDetail from './pages/RecordDetail.tsx'
 import ItemDetail from './pages/ItemDetail.tsx'
 
-import Inventory2 from './pages/Inventory.tsx'
-import InventoryLayout from './components/InventoryLayout.tsx'
-import Inventory from './pages/SearchInventory/Inventory.tsx'
-import BookTable from './pages/SearchInventory/BookTable.tsx'
-import DeviceTable from './pages/SearchInventory/DeviceTable.tsx'
-import IO_CableTable from './pages/SearchInventory/IO_CableTable.tsx'
-import EquipmentTable from './pages/SearchInventory/EquipmentTable.tsx'
+import Inventory from './pages/Inventory.tsx'
 
 import NotFound from './pages/NotFound.tsx'
 
@@ -70,14 +64,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
                      <Route path="profile" element={<Profile />} />
                      <Route path="record/:id" element={<RecordDetail />} />
                      <Route path="item/:serial" element={<ItemDetail />} />
-                     <Route path="inventory2" element={<Inventory2 />} />
-                     <Route path="inventory" element={<InventoryLayout />} >
-                        <Route index element={<Inventory />} />
-                        <Route path="book-table" element={<BookTable />}/>
-                        <Route path="device-table" element={<DeviceTable />}/>
-                        <Route path="io-cable-table" element={<IO_CableTable />}/>
-                        <Route path="equipment-table" element={<EquipmentTable />}/>
-                     </Route>
+                     <Route path="inventory" element={<Inventory />} />
 
                      <Route element={<AuthorizationRequired adminRequired={true} />}>
                         <Route path="admin" element={<AdminLayout />}>

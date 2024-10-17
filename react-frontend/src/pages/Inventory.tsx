@@ -7,6 +7,7 @@ import 'ag-grid-community/styles/ag-theme-alpine.css'
 import {
     GridApi,
     PaginationChangedEvent,
+    RowClassParams,
     RowClickedEvent,
     ValueGetterParams
 } from 'ag-grid-community'
@@ -196,13 +197,19 @@ export default function Inventory() {
         { field: "outputMilliamps", headerName: "Milliamps", flex: 1 }
     ], [])
 
+    // styling rules for table rows
+    const rowClassRules = useMemo(() => ({
+        "red-row": (params: RowClassParams) => 
+            Number.parseFloat(params.data.availability) === 0 || params.data.availability === "No"
+    }), [])
+
     // items queried from the database
     const [inventoryItemGroups, setInventoryGroups] = React.useState<InventoryItemGroups>()
     const [inventoryItems, setInventoryItems] = React.useState<Book[] | Device[] | Equipment[] | IO_Cable[]>([])
 
     // display the chosen filters so they can be cleared with buttons
-    const [itemTypeButton, setItemTypeButton] = React.useState("")
-    const [itemGroupButton, setItemGroupFilterButton] = React.useState("")
+    const [itemTypeFilterButton, setItemTypeFilterButton] = React.useState("")
+    const [itemGroupFilterButton, setItemGroupFilterButton] = React.useState("")
 
     // table data
     const [selectedColumns, setSelectedColumns] = React.useState<Object[]>([])
@@ -222,19 +229,28 @@ export default function Inventory() {
 
 
 
+    function restoreTableState() {
+        // set the table's page if user is navigating back from somewhere else
+        // and only if it was on a different page than starting
+        if (gridReference.current) {
+            if (currentPage !== 0)
+                gridReference.current.paginationGoToPage(currentPage)
+        }
+    }
+
     function filterByItemType(itemType?: string) {
         if (!itemType || itemType === itemTypeFilter) {
             setSearchParameters(oldParams => {
                 oldParams.delete("itemType")
                 return oldParams
             })
-            setItemTypeButton("")
+            setItemTypeFilterButton("")
         } else {
             setSearchParameters(oldParams => {
                 oldParams.set("itemType", itemType)
                 return oldParams
             })
-            setItemTypeButton(itemType)
+            setItemTypeFilterButton(itemType)
         }
     }
 
@@ -379,13 +395,6 @@ export default function Inventory() {
         }
     }
 
-    function restorePagePosition() {
-        // set the table's page if user is navigating back from somewhere else
-        // and only if it was on a different page than starting
-        if (gridReference.current && currentPage !== 0)
-            gridReference.current.paginationGoToPage(currentPage)
-    }
-
     // query the database again for groups data (in case its become outdated, such as new items added, checked out, etc.)
     //! if performance is an issue, implement this as a button; otherwise, it happens every time the page loads
     function refreshDatabase() {
@@ -410,51 +419,73 @@ export default function Inventory() {
                     return objectContainsSearchValue(value)
             })
         }
-        
+
         function getMatchedObjects(objects: Object[]) {
             return objects.filter(object => objectContainsSearchValue(object))
         }
-        
+
         type ItemType = Book | Device | Equipment | IO_Cable; // Define your specific types
         type ItemGroupType = BookGroup | DeviceGroup | EquipmentGroup | IO_CableGroup; // Define your specific types
 
         function getMatchedRows(itemData: ItemGroupType[] | ItemType[]) {
-            return itemData.map(item => { 
+            return itemData.map(item => {
                 let availability = "ERROR"; // Default availability message
-                let authors = "No authors"; // Initialize authors with a default value
-        
+                let authors = "ERROR"; // Initialize authors with a default value
+
                 // Check if the item is of type ItemType
                 if ("isAvailable" in item) {
-                    availability = item.isAvailable ? "Yes" : "No"; 
-                } 
+                    availability = item.isAvailable ? "Yes" : "No";
+                }
                 // Check if the item is of type ItemGroupType
                 else if ("numAvailable" in item && "numTotal" in item) {
                     availability = `${item.numAvailable}/${item.numTotal}`; // Correctly using template literals
                 }
-        
+
                 // Check if authors exist in the item
                 if ("authors" in item) {
-                    // If authors is an array and has at least one entry, take the first author
-                    if (Array.isArray(item.authors) && item.authors.length > 0) {
-                        authors = item.authors[0]; // Start with the first author
-                        
-                        // Handle multiple authors if they exist
-                        if (item.authors.length > 1) {
-                            authors = item.authors.slice(1).reduce((acc, author) => `${acc}, ${author}`, authors); // Concatenate remaining authors
-                        }
+                    authors = item.authors[0]; // Start with the first author
+
+                    // Handle multiple authors if they exist
+                    if (item.authors.length > 1) {
+                        authors = item.authors.slice(1).reduce((acc, author) =>
+                            `${acc}, ${author}`, authors); // Concatenate remaining authors
                     }
                 }
-        
-                // Return an object with availability, authors, and other properties
-                return { 
+
+                let id = "ERROR"
+                if ("bookId" in item) {
+                    id = item.bookId
+                } else if ("deviceId" in item) {
+                    id = item.deviceId
+                } else if ("equipmentId" in item) {
+                    id = item.equipmentId
+                } else if ("cableId" in item){
+                    id = item.cableId
+                }
+
+                const modifiedKeys = [
+                    "isAvailable",
+                    "numAvailable",
+                    "numTotal",
+                    "authors",
+                    "bookId",
+                    "deviceId",
+                    "equipmentId",
+                    "cableId",
+                ]
+                return {
+                    id,
                     availability,
                     authors,
                     ...Object.fromEntries(Object.keys(item).map(key => 
-                        (key !== 'authors' && key !== 'availability')? [key, item[key as keyof typeof item]] : [] // Exclude authors as it's already added
+                        (key !in modifiedKeys)
+                            ? [key, item[key as keyof typeof item]]
+                            : [] // Exclude authors as it's already added
                     ))
                 };
             });
         }
+
         function getMatchedBookRows(books: BookGroup[] | Book[]) {
             return books.map(book => {
                 let availability = "ERROR"
@@ -547,24 +578,29 @@ export default function Inventory() {
             return emptyRowData
 
         if (selectedGroupFilter) {
-            if (!inventoryItems)
+            if (inventoryItems.length === 0)
                 return emptyRowData
 
-            if ("bookId" in inventoryItems[0]){
+            if ("bookId" in inventoryItems[0]) {
                 const matchedBooks = getMatchedObjects(inventoryItems) as Book[]
-                const matchedRows = getMatchedBookRows(matchedBooks)
+                const matchedRows: BookRow[] = getMatchedBookRows(matchedBooks)
                 setSelectedColumns(bookColumns)
                 return matchedRows || emptyRowData
-            } else if ("deviceId" in inventoryItems[0]) { 
+            } else if ("deviceId" in inventoryItems[0]) {
                 const matchedDevices = getMatchedObjects(inventoryItems) as Device[]
-                const matchedRows = getMatchedDeviceRows(matchedDevices)
+                const matchedRows: DeviceRow[] = getMatchedDeviceRows(matchedDevices)
                 setSelectedColumns(deviceColumns)
                 return matchedRows || emptyRowData
-                //
             } else if ("equipmentId" in inventoryItems[0]) {
-                //
+                const matchedEquipment = getMatchedObjects(inventoryItems) as Equipment[]
+                const matchedRows: EquipmentRow[] = getMatchedEquipmentRows(matchedEquipment)
+                setSelectedColumns(equipmentColumns)
+                return matchedRows || emptyRowData
             } else if ("cableId" in inventoryItems[0]) {
-                //
+                const matchedCables = getMatchedObjects(inventoryItems) as IO_Cable[]
+                const matchedRows: CableRow[] = getMatchedCableRows(matchedCables)
+                setSelectedColumns(cableColumns)
+                return matchedRows || emptyRowData
             }
 
         } else if (itemTypeFilter) {
@@ -584,8 +620,8 @@ export default function Inventory() {
                         return emptyRowData
 
                     const matchedDeviceGroups = getMatchedObjects(inventoryItemGroups.devices) as DeviceGroup[]
-                    const matchedRows = getMatchedRows(matchedDeviceGroups)
-                    // const matchedRows = getMatchedDeviceRows(matchedDeviceGroups)
+                    // const matchedRows = getMatchedRows(matchedDeviceGroups)
+                    const matchedRows = getMatchedDeviceRows(matchedDeviceGroups)
                     setSelectedColumns(deviceColumns)
                     return matchedRows || emptyRowData
                 }
@@ -594,8 +630,8 @@ export default function Inventory() {
                         return emptyRowData
 
                     const matchedEquipmentGroups = getMatchedObjects(inventoryItemGroups.equipment) as EquipmentGroup[]
-                    const matchedRows = getMatchedRows(matchedEquipmentGroups)
-                    // const matchedRows = getMatchedEquipmentRows(matchedEquipmentGroups)
+                    // const matchedRows = getMatchedRows(matchedEquipmentGroups)
+                    const matchedRows = getMatchedEquipmentRows(matchedEquipmentGroups)
                     setSelectedColumns(equipmentColumns)
                     return matchedRows || emptyRowData
                 }
@@ -604,8 +640,8 @@ export default function Inventory() {
                         return emptyRowData
 
                     const matchedCableGroups = getMatchedObjects(inventoryItemGroups.cables) as IO_CableGroup[]
-                    const matchedRows = getMatchedRows(matchedCableGroups)
-                    // const matchedRows = getMatchedCableRows(matchedCableGroups)
+                    // const matchedRows = getMatchedRows(matchedCableGroups)
+                    const matchedRows = getMatchedCableRows(matchedCableGroups)
                     setSelectedColumns(cableColumns)
                     return matchedRows || emptyRowData
                 }
@@ -613,7 +649,7 @@ export default function Inventory() {
 
         } else {
             // iterate through all inventory groups and search them for a matching value,
-            // returning all matched item groups into an array one layer less deep
+            // returning all matched item groups into an array one layer shallower
             // (e.g., [book, book, device, cable, ...])
             const matchedGroups = Object.values(inventoryItemGroups).flatMap(itemGroups => {
                 return itemGroups.filter((itemGroup: Object) => objectContainsSearchValue(itemGroup))
@@ -675,14 +711,14 @@ export default function Inventory() {
             <br />
 
             {"Applied Filters: "}
-            {itemTypeButton &&
+            {itemTypeFilterButton &&
                 <button type="button" onMouseUp={() => filterByItemType()}>
-                    {itemTypeButton}
+                    {itemTypeFilterButton}
                 </button>
             }
-            {itemGroupButton &&
+            {itemGroupFilterButton &&
                 <button type="button" onMouseUp={() => filterByItemGroup()}>
-                    {itemGroupButton}
+                    {itemGroupFilterButton}
                 </button>
             }
             <br />
@@ -704,7 +740,7 @@ export default function Inventory() {
             <div className="ag-theme-alpine" style={{ height: 400, width: "100%" }}>
                 <AgGridReact
                     onGridReady={({ api }) => gridReference.current = api}
-                    onFirstDataRendered={restorePagePosition}
+                    onFirstDataRendered={restoreTableState}
                     onPaginationChanged={handlePageChange}
                     pagination={true}
                     paginationPageSize={10}
@@ -712,6 +748,7 @@ export default function Inventory() {
                     columnDefs={selectedColumns}
                     rowData={rowData}
                     onRowClicked={handleRowClick}
+                    rowClassRules={rowClassRules}
                 />
             </div>
         </div>

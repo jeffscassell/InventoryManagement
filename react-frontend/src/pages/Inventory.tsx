@@ -199,7 +199,7 @@ export default function Inventory() {
 
     // styling rules for table rows
     const rowClassRules = useMemo(() => ({
-        "red-row": (params: RowClassParams) => 
+        "red-row": (params: RowClassParams) =>
             Number.parseFloat(params.data.availability) === 0 || params.data.availability === "No"
     }), [])
 
@@ -222,7 +222,7 @@ export default function Inventory() {
         setInventoryGroups(sampleInventoryItemGroups)
     }, [])
 
-    // keep table updated when inventory or any search options change
+    // keep table updated when inventory or any filters change
     React.useEffect(() => {
         setRowData(getFilteredRows())
     }, [inventoryItemGroups, inventoryItems, searchFilter, itemTypeFilter, selectedGroupFilter])
@@ -364,25 +364,8 @@ export default function Inventory() {
     }
 
     function handleRowClick(event: RowClickedEvent) {
+        // if itemType isn't in the row, it means we're looking at a specific item type, so pull it from filter
         const itemType = event.data.itemType || itemTypeFilter
-
-        // let itemType, id = ""
-        // if ("id" in row) {
-        //     itemType = row.itemType
-        //     id = row.id
-        // } else if ("bookId" in row) {
-        //     itemType = ItemType.BOOK
-        //     id = row.bookId
-        // } else if ("deviceId" in row) {
-        //     itemType = ItemType.DEVICE
-        //     id = row.deviceId
-        // } else if ("equipment" in row) {
-        //     itemType = ItemType.EQUIPMENT
-        //     id = row.equipmentId
-        // } else if ("cableId" in row) {
-        //     itemType = ItemType.CABLE
-        //     id = row.cableId
-        // }
 
         // if clicking a group, set group filter
         if (!selectedGroupFilter) {
@@ -417,6 +400,8 @@ export default function Inventory() {
                 // recurse if the value is another object (really it's an array...)
                 else if (typeof value === "object")
                     return objectContainsSearchValue(value)
+
+                return false
             })
         }
 
@@ -424,75 +409,17 @@ export default function Inventory() {
             return objects.filter(object => objectContainsSearchValue(object))
         }
 
-        type ItemType = Book | Device | Equipment | IO_Cable; // Define your specific types
-        type ItemGroupType = BookGroup | DeviceGroup | EquipmentGroup | IO_CableGroup; // Define your specific types
-
-        function getMatchedRows(itemData: ItemGroupType[] | ItemType[]) {
-            return itemData.map(item => {
-                let availability = "ERROR"; // Default availability message
-                let authors = "ERROR"; // Initialize authors with a default value
-
-                // Check if the item is of type ItemType
-                if ("isAvailable" in item) {
-                    availability = item.isAvailable ? "Yes" : "No";
-                }
-                // Check if the item is of type ItemGroupType
-                else if ("numAvailable" in item && "numTotal" in item) {
-                    availability = `${item.numAvailable}/${item.numTotal}`; // Correctly using template literals
-                }
-
-                // Check if authors exist in the item
-                if ("authors" in item) {
-                    authors = item.authors[0]; // Start with the first author
-
-                    // Handle multiple authors if they exist
-                    if (item.authors.length > 1) {
-                        authors = item.authors.slice(1).reduce((acc, author) =>
-                            `${acc}, ${author}`, authors); // Concatenate remaining authors
-                    }
-                }
-
-                let id = "ERROR"
-                if ("bookId" in item) {
-                    id = item.bookId
-                } else if ("deviceId" in item) {
-                    id = item.deviceId
-                } else if ("equipmentId" in item) {
-                    id = item.equipmentId
-                } else if ("cableId" in item){
-                    id = item.cableId
-                }
-
-                const modifiedKeys = [
-                    "isAvailable",
-                    "numAvailable",
-                    "numTotal",
-                    "authors",
-                    "bookId",
-                    "deviceId",
-                    "equipmentId",
-                    "cableId",
-                ]
-                return {
-                    id,
-                    availability,
-                    authors,
-                    ...Object.fromEntries(Object.keys(item).map(key => 
-                        (key !in modifiedKeys)
-                            ? [key, item[key as keyof typeof item]]
-                            : [] // Exclude authors as it's already added
-                    ))
-                };
-            });
+        function createAvailabilityString(object: Object) {
+            if ("isAvailable" in object)
+                return object.isAvailable ? "Yes" : "No"
+            else if ("numAvailable" in object && "numTotal" in object)
+                return `${object.numAvailable}/${object.numTotal}`
+            return "ERROR"
         }
 
         function getMatchedBookRows(books: BookGroup[] | Book[]) {
             return books.map(book => {
-                let availability = "ERROR"
-                if ("isAvailable" in book)
-                    availability = book.isAvailable ? "Yes" : "No"
-                else if ("numAvailable" in book && "numTotal" in book)
-                    availability = `${book.numAvailable}/${book.numTotal}`
+                const availability = createAvailabilityString(book)
 
                 let authors = book.authors[0]
                 if (book.authors.length > 1)
@@ -516,11 +443,7 @@ export default function Inventory() {
 
         function getMatchedDeviceRows(devices: DeviceGroup[] | Device[]) {
             return devices.map(device => {
-                let availability = "ERROR"
-                if ("isAvailable" in device)
-                    availability = device.isAvailable ? "Yes" : "No"
-                else if ("numAvailable" in device && "numTotal" in device)
-                    availability = `${device.numAvailable}/${device.numTotal}`
+                const availability = createAvailabilityString(device)
 
                 return {
                     id: device.deviceId,
@@ -536,11 +459,7 @@ export default function Inventory() {
 
         function getMatchedEquipmentRows(equipment: EquipmentGroup[] | Equipment[]) {
             return equipment.map(singleEquipment => {
-                let availability = "ERROR"
-                if ("isAvailable" in singleEquipment)
-                    availability = singleEquipment.isAvailable ? "Yes" : "No"
-                else if ("numAvailable" in singleEquipment && "numTotal" in singleEquipment)
-                    availability = `${singleEquipment.numAvailable}/${singleEquipment.numTotal}`
+                const availability = createAvailabilityString(singleEquipment)
 
                 return {
                     id: singleEquipment.equipmentId,
@@ -551,13 +470,10 @@ export default function Inventory() {
                 }
             })
         }
+
         function getMatchedCableRows(cables: IO_CableGroup[] | IO_Cable[]) {
             return cables.map(cable => {
-                let availability = "ERROR"
-                if ("isAvailable" in cable)
-                    availability = cable.isAvailable ? "Yes" : "No"
-                else if ("numAvailable" in cable && "numTotal" in cable)
-                    availability = `${cable.numAvailable}/${cable.numTotal}`
+                const availability = createAvailabilityString(cable)
 
                 return {
                     id: cable.cableId,

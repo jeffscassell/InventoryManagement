@@ -6,14 +6,16 @@ const userToken = {
 	"firstName": "John",
 	"lastName": "Smith",
 	"phone": "210.555.1234",
-	"isAdmin": false
+	"isAdmin": false,
+	"isFrozen": false
 }
 
 const adminToken = {
 	"firstName": "Tyler",
 	"lastName": "Durden",
 	"phone": "210.555.1234",
-	"isAdmin": true
+	"isAdmin": true,
+	"isFrozen": false
 }
 
 export const authenticatedUsers: UserAuthentication[] = [

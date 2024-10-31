@@ -4,6 +4,7 @@ import { Navigate, useLocation, useNavigate } from "react-router-dom"
 import Email from '../components/inputs/Email'
 import Password from '../components/inputs/Password'
 import useAuthorization from '../hooks/useAuthorization'
+import axios from '../api/axios'
 
 // TODO remove after development
 import { authenticatedUsers } from '../sampleUsers'
@@ -17,7 +18,6 @@ export default function Login() {
     const navigate = useNavigate()
     const location = useLocation()
     const previousUrl = location?.state?.from?.pathname || "/"
-    const LOGIN_URL = "/api/login"
 
     const formStartingState = {
         email: "",
@@ -32,40 +32,41 @@ export default function Login() {
     async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault()
 
-        // try {
-        //     const response = await axios.post(
-        //         LOGIN_URL,
-        //         JSON.stringify({ email: formData.email, password: formData.password }),
-        //         {
-        //             headers: {"Content-Type": "application/json" },
-        //             withCredentials: true
-        //         }
-        //     )
-        //     const data = response.data
-        //     const firstName = data?.firstName
-        //     const lastName = data?.lastName
-        //     const phone = data?.phone
-        //     const accessToken = data?.accessToken
-        //     setAuthorization({ email: formData.email, firstName, lastName, phone, accessToken })
-        //     setFormData(formStartingState)
+        try {
+            const response = await axios.post(
+                "/authenticate",
+                JSON.stringify({ email: formData.email, password: formData.password }),
+                {
+                    headers: {"Content-Type": "application/json" },
+                    withCredentials: true
+                }
+            )
+            const data = response.data
+            console.log(data)
+            // const accessToken = data?.accessToken
+            // console.log(accessToken)
+            // setAuthorization({ email: formData.email, accessToken })
+            // setFormData(formStartingState)
 
-        //     navigate(previousUrl, { replace: true })
-        // } catch (error) {
-        //     if (!error?.response)
-        //         setFeedback("No response from server")
-        //     else if (error.response?.status === 400)
-        //         setFeedback("Missing username or password")
-        //     else if (error.response?.status === 401)
-        //         setFeedback("Unauthorized")
-        //     else
-        //         setFeedback("Login failed")
-        // }
+            // navigate(previousUrl, { replace: true })
+        } catch (error: any) {
+            if (!error?.response) {
+                setFeedback("No response from server")
+            } else if (error.response?.status === 400) {
+                console.log(error.response.data.error)
+                setFeedback(error.response.data.error)
+            } else if (error.response?.status === 401) {
+                setFeedback("Unauthorized")
+            } else {
+                setFeedback("Login failed")
+            }
+        }
 
         // TODO remove after development
-        if (formData.email === "tyler.durden@utsa.edu" && formData.password === "abc123")
-            setAuthorization(authenticatedUsers[0])
-        if (formData.email === "john.smith@utsa.edu" && formData.password === "password")
-            setAuthorization(authenticatedUsers[1])
+        // if (formData.email === "tyler.durden@utsa.edu" && formData.password === "abc123")
+        //     setAuthorization(authenticatedUsers[0])
+        // if (formData.email === "john.smith@utsa.edu" && formData.password === "password")
+        //     setAuthorization(authenticatedUsers[1])
 
     }
 

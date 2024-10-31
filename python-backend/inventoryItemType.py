@@ -2,10 +2,10 @@ from enum import Enum
 
 
 class InventoryItemType(Enum):
-    BOOK = "book"
-    DEVICE = "device"
-    IO_CABLE = "io_cable"
-    EQUIPMENT = "equipment"
+    BOOK = "Books"
+    DEVICE = "Devices"
+    IO_CABLE = "IO_Cables"
+    EQUIPMENT = "Equipment"
 
     def __str__(self):
         return self.value

@@ -607,7 +607,7 @@ export default function Inventory() {
 
 
 
-    // TODO evaluate availability string for future formatting: Number.parseFloat("1/20") > 0 
+    // TODO convert to using objects to greatly simplify processing
 
     return (
         <div>

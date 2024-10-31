@@ -1,6 +1,6 @@
 import re
 
-from .inventory_item_attributes import InventoryItemAttributes
+from inventoryItemAttributes import InventoryItemAttributes
 # from abstract_database import Database
 
 

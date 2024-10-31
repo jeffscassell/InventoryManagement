@@ -1,11 +1,13 @@
-from .abstract_database import Database
-from ..deprecated.abstract_database_item import DatabaseItem
-from ..deprecated.database_interface_mysql import MySqlDatabaseInterface
-from .exceptions import DatabaseConnectionError
-
 import hashlib
+import os
+from dotenv import load_dotenv
 import mysql.connector
 from mysql.connector import errorcodes
+
+from abstractDatabase import Database
+from exceptions import DatabaseConnectionError
+
+
 
 class MySqlDatabase(Database):
     """
@@ -17,9 +19,13 @@ class MySqlDatabase(Database):
     Application -> MySQL server: commit changes to database (not actually made until this point)
     """
 
+    load_dotenv()
+    DATABASE_USERNAME = os.getenv("DATABASE_USERNAME")
+    DATABASE_PASSWORD = os.getenv("DATABASE_PASSWORD")
+
     __databaseHost: str = "localhost"
-    __databaseUsername: str = "webuser"
-    __databasePassword: str = "changeme"
+    __databaseUsername: str = DATABASE_USERNAME  # loaded from .env
+    __databasePassword: str = DATABASE_PASSWORD
     __databaseSchema: str = "iot_lab"
 
     __databaseConnection: mysql.connector.connection.MySQLConnection

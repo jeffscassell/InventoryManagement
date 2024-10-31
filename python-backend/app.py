@@ -1,0 +1,212 @@
+from flask import Flask, jsonify, redirect, url_for, render_template, request, session, make_response, Response
+from flask_cors import CORS
+import jwt
+import datetime
+from typing import Callable, Any
+from functools import wraps
+import os
+from dotenv import load_dotenv
+
+#from database.database_mysql import MySqlDatabase
+from databaseMock import MockDatabase
+from attributeValidator import AttributeValidator
+from user import User
+from record import Record
+from exceptions import DatabaseConnectionError
+
+
+
+### SETUP ###
+
+# if the folder names don't match these defaults, they must be specified here
+# template_folder = templates -- HTML pages to be processed and then served to users
+# static_folder = static -- static objects like pictures, CSS sheets
+app = Flask("LabInventory", static_folder="staticFiles")
+
+# flask_session
+# performs server-side session management (Flask's built-in session management goes into client side)
+# ref: https://flask-session.readthedocs.io/en/latest/
+SESSION_TYPE = "filesystem"  # slow because it stores on disk rather than memory, but no setup/server
+PERMANENT_SESSION_LIFETIME = 1800  # sessions last 30 minutes, or 1,800 seconds
+app.config.from_object(__name__)  # reads the above variables into the app's config directly from this file
+
+# configure specifics for CORS (cross origin resource sharing)
+CORS(app, resources={
+    r"/authenticate": {
+        "origins": ["http://localhost:*"],
+        "methods": ["GET", "POST", "PUT", "DELETE"],
+        "allow_headers": ["Content-Type", "Authorization"],
+        "expose_headers": ["Content-Type", "Authorization"],
+        "supports_credentials": True
+    }, r"/*": {  # all other routes
+        "origins": ["http://localhost"],
+        "methods": ["GET", "POST", "PUT", "DELETE"],
+        "allow_headers": ["Content-Type"]
+    },
+})
+
+# read JWT secrets from .env file
+load_dotenv()  # read the stored file's variables into environment
+ACCESS_TOKEN_SECRET = os.getenv("ACCESS_TOKEN_SECRET")  # read the variables from the environment
+REFRESH_TOKEN_SECRET = os.getenv("REFRESH_TOKEN_SECRET")
+
+database: MockDatabase = MockDatabase()
+unallowedCharacters = ["/", ";"]
+
+
+
+### ROUTES ###
+
+# TODO make wrapper function for secure routes
+def tokenRequired(function: Callable[..., Any]) -> Callable[..., Any]:
+    @wraps(function)
+    def processToken(*args, **kwargs):
+
+
+@app.route("/authenticate", methods=["POST"])
+def login():
+    if not database.isConnected():
+        return {"error": "Problem connecting to database"}, 500
+
+    if request.method == "POST":
+        userFormData: dict = request.get_json()  # parse the data being sent from frontend into JSON
+        userEmail = userFormData.get("email")
+        userPassword = userFormData.get("password")
+        
+        # gatekeepers
+        if not userEmail or not userPassword:
+            return {"error": "Missing username or password"}, 400
+        # elif not inputIsSanitary(userEmail, 40):
+        #     return {"error": f"Email max length is 40 characters, and the following characters are unallowed: {unallowedCharacters}"}, 400
+        # elif not inputIsSanitary(userPassword, 20):
+        #     return {"error": f"Password max length is 20 characters, and the following characters are unallowed: {unallowedCharacters}"}, 400
+        elif not database.isValidLogin(userEmail, userPassword):  # TODO what was the best practice way to check for username/password?
+            return {"error": "Invalid login credentials"}, 401
+        
+        # if we made it past the gatekeepers, do work
+        user = database.readUserByEmail(userEmail)
+        
+        # TODO make access token
+        accessToken = jwt.
+        
+        # TODO make refresh token
+        
+        # TODO save refresh token to DB for login persistence, and so we can clear on /logout
+        
+        return {"email": user.email, "accessToken": "sample"}
+    
+
+@app.route("/register", methods=["POST"])
+def register():
+    return
+
+
+@app.route("/logout")
+def logout():
+    session.pop("user", None)
+    return redirect("/")
+
+
+@app.route("/books", methods=["GET", "POST"])
+def books():
+    # convert JSON to InventoryItemAttributes
+
+    # validate
+
+    # if validation errors, return to page and populate page's fields, report errors
+
+    # if no errors, create inventory item in database
+
+    # return to same page, empty the fields, report success
+
+    ...
+
+
+@app.route("/add/device", methods=["GET", "POST"])
+def addDevice():
+    ...
+
+
+@app.route("/add/equipment", methods=["GET", "POST"])
+def addEquipment():
+    ...
+
+
+@app.route("/add/io_cable", methods=["GET", "POST"])
+def addIO_Cable():
+    ...
+
+
+# search through the entire inventory
+@app.route("/inventory")
+def inventory():
+    
+    # don't forget to disable caching
+    pass
+
+
+# view a specific item in the inventory
+@app.route("/item/<inventorySerial>")
+def viewItem(inventorySerial):
+    return inventorySerial
+
+@app.route("/admin")
+def admin():
+    if "user" not in session: 
+        return render_template("login.html")
+    
+    user: User = session["user"]
+    if not user.isAdmin:
+        return redirect("/")
+
+    adminSubPage = request.args.get("adminSubPage", default="checkInInventory")
+    # use different buttons for showing all users, all inventory, etc.
+    # records will be the only thing that an admin can't delete
+
+    response = make_response(render_template("admin.html", adminSubPage=adminSubPage))
+    disableCaching(response)
+    return response
+
+
+
+##### FUNCTIONS #####
+
+def databaseIsConnected() -> bool:
+    if database.isConnected():
+        return True
+    else:
+        session["notification"] = "No database connection"
+        return False
+
+def inputIsSanitary(input: str, maxLength: int):
+    """
+    Checks the passed string for adherence to whatever limitations we impose (6 characters
+    in the username, etc.)
+    """
+
+    if len(input) > maxLength:
+        return False
+    for character in unallowedCharacters:
+        if character in input:
+            return False
+        
+    return True
+
+def disableCaching(response: Response):
+    """
+    Prevents the caching of a response to a client (meaning the end user's page won't cache, which
+    should be used on sensitive areas of the application that require authentication).
+    """
+
+    response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"  # HTTP 1.1
+    response.headers["Pragma"] = "no-cache"  # HTTP 1.0
+    response.headers["Expires"] = "0"  # proxies
+
+
+
+if __name__ == "__main__":
+    app.run(debug=True)
+
+
+class UnsanitaryInputError(Exception):
+    pass

@@ -1,10 +1,10 @@
 import unittest
 import datetime
 
-from database.attribute_validator import AttributeValidator
-from database.inventory_item_attributes import InventoryItemAttributes
-from database.abstract_database import Database
-from database.database_mock import MockDatabase
+from attribute_validator import AttributeValidator
+from inventory_item_attributes import InventoryItemAttributes
+from abstract_database import Database
+from database_mock import MockDatabase
 
 # from database.database_mysql import MySqlDatabase
 # from database.user_dao import UserDao, User

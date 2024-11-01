@@ -90,7 +90,7 @@ def authorizationRequired(adminRequired: bool = False) -> Callable:
             # check if access token is in header
             authorizationHeader = request.headers.get("Authorization")
             if (not authorizationHeader):
-                return {"error": "Missing access token"}, 401
+                return makeErrorResponse("Missing access token"), 401
             
             try:
                 # extract token from header, in format "Bearer <token>"
@@ -99,14 +99,14 @@ def authorizationRequired(adminRequired: bool = False) -> Callable:
                 # verify token
                 tokenData: JwtToken = jwt.decode(token, ACCESS_TOKEN_SECRET, algorithms=["HS256"])
             except jwt.ExpiredSignatureError:
-                return {"error": "Access token has expired"}, 401
+                return makeErrorResponse("Access token has expired"), 401
             except jwt.InvalidTokenError:
-                return {"error": "Invalid access token"}, 403
+                return makeErrorResponse("Invalid access token"), 403
             
             # check for admin privilege when required
             if (adminRequired):
                 if (tokenData["user"]["isAdmin"] != True):
-                    return {}, 403
+                    return makeErrorResponse("Admin privileges are required"), 403
             
             return function(tokenData, *args, **kwargs)
         
@@ -119,7 +119,7 @@ def authorizationRequired(adminRequired: bool = False) -> Callable:
 @app.route("/authenticate", methods=["POST"])
 def login():
     if not database.isConnected():
-        return jsonify({"error": "Problem connecting to database"}), 500
+        return makeErrorResponse("Problem connecting to database"), 500
 
     if request.method == "POST":
         userFormData: dict = request.get_json()  # parse the data being sent from frontend into JSON
@@ -128,20 +128,20 @@ def login():
         
         # gatekeepers
         if not userEmail or not userPassword:
-            return {"error": "Missing username or password"}, 400
+            return makeErrorResponse("Missing username or password"), 400
         # elif not inputIsSanitary(userEmail, 40):
         #     return {"error": f"Email max length is 40 characters, and the following characters are unallowed: {unallowedCharacters}"}, 400
         # elif not inputIsSanitary(userPassword, 20):
         #     return {"error": f"Password max length is 20 characters, and the following characters are unallowed: {unallowedCharacters}"}, 400
         #? what was the best practice way to check for username/password?
         elif not database.isValidLogin(userEmail, userPassword):
-            return jsonify({"error": "Invalid login credentials"}), 401
+            return makeErrorResponse("Invalid login credentials"), 401
         
         # if we made it past the gatekeepers, do work
         try:
             user = database.readUserByEmail(userEmail)
         except:
-            return jsonify({"error": "User not found in database"}), 404
+            return makeErrorResponse("User not found in database"), 404
         
         # short-lived access token JWT, only valid for 15 minutes
         accessToken = jwt.encode({
@@ -190,7 +190,41 @@ def login():
         
         return response
     
-    return {}, 404
+    return makeErrorResponse("HTTP method is not supported on this endpoint"), 404
+
+
+@app.route("/refresh", methods=["POST"])
+def refresh():
+    # get refresh token from cookie
+    refreshToken = request.cookies.get("refreshToken")
+    
+    if not refreshToken:
+        return makeErrorResponse("Refresh token is missing"), 401
+    
+    try:
+        # verify token. will raise an exception if invalid
+        tokenData: JwtToken = jwt.decode(refreshToken, REFRESH_TOKEN_SECRET, algorithms=["HS256"])
+        
+        newAccessToken = jwt.encode({
+            "user": {
+                "id": tokenData["user"]["id"],
+                "firstName": tokenData["user"]["firstName"],
+                "lastName": tokenData["user"]["lastName"],
+                "phone": tokenData["user"]["phone"],
+                "isAdmin": tokenData["user"]["isAdmin"],
+                "isFrozen": tokenData["user"]["isFrozen"]
+            },
+            "exp": datetime.datetime.now() + datetime.timedelta(minutes=15),
+            "iat": datetime.datetime.now(),
+            "sub": "access"
+        }, ACCESS_TOKEN_SECRET, algorithm="HS256")
+        
+        return jsonify({"accessToken": newAccessToken})
+    
+    except jwt.ExpiredSignatureError:
+        return makeErrorResponse("error": "Refresh token has expired"), 401
+    except jwt.InvalidTokenError:
+        return makeErrorResponse("Invalid refresh token"), 401
     
 
 @app.route("/register", methods=["POST"])
@@ -271,9 +305,12 @@ def admin():
 def databaseIsConnected() -> bool:
     if database.isConnected():
         return True
-    else:
-        session["notification"] = "No database connection"
-        return False
+
+    session["notification"] = "No database connection"
+    return False
+
+def makeErrorResponse(error: str) -> Response:
+    return jsonify({"error": error})
 
 def inputIsSanitary(input: str, maxLength: int):
     """

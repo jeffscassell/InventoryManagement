@@ -1,9 +1,9 @@
+import { Link } from 'react-router-dom'
 import { jwtDecode } from 'jwt-decode'
 
 import useAuthorization from '../hooks/useAuthorization'
 import { AccessToken } from '../types'
 import { TimeUtilities as utils } from '../utils'
-import { Link } from 'react-router-dom'
 
 
 
@@ -13,11 +13,11 @@ export default function Banner() {
 
     let firstName, lastName, isAdmin
 
-    if (authorization?.email) {
+    if (authorization?.accessToken) {
         const token: AccessToken = jwtDecode(authorization.accessToken)
-        firstName = token.firstName
-        lastName = token.lastName
-        isAdmin = token.isAdmin
+        firstName = token.user.firstName
+        lastName = token.user.lastName
+        isAdmin = token.user.isAdmin
     }
 
 
@@ -25,7 +25,7 @@ export default function Banner() {
     // TODO replace date with current one after development
     return (
         <div>
-            { authorization?.email
+            { authorization?.accessToken
                 ? isAdmin
                     ? <>
                         <span style={{ color: "red" }}>Administrator</span>

@@ -12,8 +12,6 @@ export default function LoginPersistence() {
     const [isLoading, setIsLoading] = React.useState(true)
     const refresh = useRefreshToken()
 
-
-
     React.useEffect(() => {
         async function verifyRefreshToken() {
             try {
@@ -25,6 +23,7 @@ export default function LoginPersistence() {
             }
         }
 
+        // only run when we lack an access token (e.g., page is refreshed)
         !authorization?.accessToken ? verifyRefreshToken() : setIsLoading(false)
     }, [])
 

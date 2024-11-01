@@ -3,6 +3,7 @@ from inventoryItem import InventoryItem
 from user import User
 from inventoryItemAttributes import InventoryItemAttributes
 from inventoryItem import InventoryItem
+from exceptions import InvalidLoginError
 
 
 
@@ -10,16 +11,13 @@ class MockDatabase():
 
     authors: list[str] = ["Dan Abnett", "OccupyTheWeb", "Glen Cook", "Brandon Sanderson"]
     
-    def connect(self):
-        return True
-    
     def isValidLogin(self, email, password):
-        if (email == "tyler.durden@utsa.edu" & password == "abc123"):
+        if (email == "tyler.durden@utsa.edu" and password == "abc123"):
             return True
-        if (email == "john.smith@utsa.edu" & password == "password"):
+        if (email == "john.smith@utsa.edu" and password == "password"):
             return True
         
-        raise Exception
+        raise InvalidLoginError
         
     def getNewInventorySerial(self) -> str:
         return "ICF-1000"
@@ -54,7 +52,8 @@ class MockDatabase():
                 isFrozen = False
             )
         
-        #? handle differently in real module
+        # necessary to make type checking happy, but in the real module
+        # this will always return a user (isValidLogin is called first)
         raise Exception("User email could not be found")
 
     def readAllUsers(self) -> list[User]: ...

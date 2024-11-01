@@ -17,14 +17,13 @@ import Signup from './pages/Signup.tsx'
 import Profile from './pages/Profile.tsx'
 import RecordDetail from './pages/RecordDetail.tsx'
 import ItemDetail from './pages/ItemDetail.tsx'
-
 import Inventory from './pages/Inventory.tsx'
-
 import NotFound from './pages/NotFound.tsx'
 
 // AUTHORIZATION
 import { AuthorizationProvider } from './components/AuthorizationProvider.tsx'
 import AuthorizationRequired from './components/AuthorizationRequired.tsx'
+import LoginPersistence from './components/LoginPersistence.tsx'
 
 //======
 // ADMIN
@@ -58,26 +57,28 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
                   <Route path="signup" element={<Signup />} />
                   <Route path="logout" element={<Logout />} />
 
-                  <Route element={<AuthorizationRequired />}>
-                     <Route index element={<Home />} />
-                     <Route path="history" element={<History />} />
-                     <Route path="profile" element={<Profile />} />
-                     <Route path="record/:id" element={<RecordDetail />} />
-                     <Route path="item/:serial" element={<ItemDetail />} />
-                     <Route path="inventory" element={<Inventory />} />
+                  <Route element={<LoginPersistence />}>
+                     <Route element={<AuthorizationRequired />}>
+                        <Route index element={<Home />} />
+                        <Route path="history" element={<History />} />
+                        <Route path="profile" element={<Profile />} />
+                        <Route path="record/:id" element={<RecordDetail />} />
+                        <Route path="item/:serial" element={<ItemDetail />} />
+                        <Route path="inventory" element={<Inventory />} />
 
-                     <Route element={<AuthorizationRequired adminRequired={true} />}>
-                        <Route path="admin" element={<AdminLayout />}>
-                           <Route index element={<CheckInInventory />} />
-                           <Route path="add-book" element={<AddBook />} />
-                           <Route path="add-device" element={<AddDevice />} />
-                           <Route path="add-equipment" element={<AddEquipment />} />
-                           <Route path="add-io-cable" element={<AddIO_Cable />} />
-                           <Route path="edit-inventory" element={<EditInventory />} />
-                           <Route path="retire-inventory" element={<RetireInventory />} />
+                        <Route element={<AuthorizationRequired adminRequired={true} />}>
+                           <Route path="admin" element={<AdminLayout />}>
+                              <Route index element={<CheckInInventory />} />
+                              <Route path="add-book" element={<AddBook />} />
+                              <Route path="add-device" element={<AddDevice />} />
+                              <Route path="add-equipment" element={<AddEquipment />} />
+                              <Route path="add-io-cable" element={<AddIO_Cable />} />
+                              <Route path="edit-inventory" element={<EditInventory />} />
+                              <Route path="retire-inventory" element={<RetireInventory />} />
 
-                           <Route path="manage-users" element={<ManageUsers />} />
-                           <Route path="user-records/:id" element={<UserRecords />} />
+                              <Route path="manage-users" element={<ManageUsers />} />
+                              <Route path="user-records/:id" element={<UserRecords />} />
+                           </Route>
                         </Route>
                      </Route>
                   </Route>

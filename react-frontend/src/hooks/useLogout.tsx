@@ -1,26 +1,22 @@
-// import axios from "../api/axios";
-// import useAuthorization from "./useAuthorization";
+import axios from "../api/axios";
+import useAuthorization from "./useAuthorization";
 
 
 
-// export default function useLogout() {
-//     const { setAuthorization } = useAuthorization()
+export default function useLogout() {
+    const { setAuthorization } = useAuthorization()
     
-//     async function logout() {
-//         setAuthorization({
-//             email: "",
-//             firstName: "",
-//             lastName: "",
-//             phone: "",
-//             accessToken: ""
-//         })
+    async function logout() {
+        setAuthorization({
+            accessToken: ""
+        })
         
-//         try {
-//             await axios("/logout", { withCredentials: true })
-//         } catch (error) {
-//             console.error(error)
-//         }
-//     }
+        try {
+            await axios.post("/logout", { withCredentials: true })
+        } catch (error) {
+            console.error(error)
+        }
+    }
 
-//     return logout
-// }
+    return logout
+}

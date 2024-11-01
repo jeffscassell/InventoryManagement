@@ -22,7 +22,7 @@ export default function AuthorizationRequired({ adminRequired = false }: Props) 
 
 
     // user is not logged in
-    if (!authorization?.email) {
+    if (!authorization?.accessToken) {
         // replace the browser's original attempted URL navigation with this next login page,
         // to avoid recursive back navigation to the login page (e.g., prevent going back to the same page
         // that redirects to /login over and over)
@@ -30,7 +30,7 @@ export default function AuthorizationRequired({ adminRequired = false }: Props) 
     } else {
         // user is logged in, but admin privileges are required
         if (adminRequired) {
-            const { isAdmin }: AccessToken = jwtDecode(authorization.accessToken)
+            const { user: isAdmin }: AccessToken = jwtDecode(authorization.accessToken)
 
             if (!isAdmin)
                 return <Navigate to="/" replace />

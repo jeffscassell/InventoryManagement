@@ -4,7 +4,6 @@ import { UserAuthentication } from "../types"
 
 
 
-//! TYPESCRIPT WHY ARE YOU LIKE THIS
 // typescript is being weird about accepting React.FC (functional component) alone as a type,
 // so this is required to shut up type checking
 interface AuthChildren {
@@ -24,11 +23,8 @@ export const AuthorizationContext = React.createContext<AuthContextType>({}) // 
 
 // provide the context to sub-components (children) wrapped by this component
 export function AuthorizationProvider({ children }: AuthChildren) {
-    const emptyUser: UserAuthentication = {
-        email: "",
-        accessToken: ""
-    }
-    const [authorization, setAuthorization] = React.useState<UserAuthentication>(emptyUser)
+
+    const [authorization, setAuthorization] = React.useState<UserAuthentication>({ accessToken: "" })
 
 
     

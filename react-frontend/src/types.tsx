@@ -1,5 +1,4 @@
 export interface UserAuthentication {
-    email: string,
     accessToken: string
 }
 
@@ -14,10 +13,18 @@ export interface User {
 }
 
 export interface AccessToken {
-    firstName: string,
-    lastName: string,
-    phone: string,
-    isAdmin: boolean
+    user: {
+        id: string,
+        email: string,
+        firstName: string,
+        lastName: string,
+        phone: string,
+        isAdmin: boolean,
+        isFrozen: boolean
+    },
+    exp: string,
+    iat: string,
+    sub: string
 }
 
 export interface Feature {

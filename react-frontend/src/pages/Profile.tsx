@@ -9,8 +9,8 @@ export default function Profile() {
 
     // user info
     const { authorization } = useAuthorization()
-    const { email, accessToken } = authorization
-    const { firstName, lastName, phone, isAdmin }: AccessToken = jwtDecode(accessToken)
+    const { accessToken } = authorization
+    const { user: { firstName, lastName, email, phone, isAdmin }}: AccessToken = jwtDecode(accessToken)
 
 
 

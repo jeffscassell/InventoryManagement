@@ -3,11 +3,17 @@ import { User, UserAuthentication } from "./types"
 
 
 const userToken = {
-	"firstName": "John",
-	"lastName": "Smith",
-	"phone": "210.555.1234",
-	"isAdmin": false,
-	"isFrozen": false
+	"user": {
+		"id": "0",
+		"firstName": "John",
+		"lastName": "Smith",
+		"phone": "(210) 555-4321",
+		"isAdmin": false,
+		"isFrozen": false
+	},
+	"exp": "2024-10-31 16:45:00:0000",
+	"iat": "2024-10-31 16:30:00:0000",
+	"sub": "access"
 }
 
 const adminToken = {

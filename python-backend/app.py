@@ -1,4 +1,4 @@
-from flask import Flask, jsonify, redirect, url_for, render_template, request, make_response, Response
+from flask import Flask, jsonify, redirect, request, make_response, Response
 from flask_cors import CORS
 import jwt
 import datetime
@@ -16,7 +16,10 @@ from exceptions import DatabaseConnectionError, InvalidLoginError
 
 
 
-### SETUP ###
+#======
+# SETUP
+#======
+
 
 # if the folder names don't match these defaults, they must be specified here
 # template_folder = templates -- HTML pages to be processed and then served to users
@@ -30,19 +33,21 @@ SESSION_TYPE = "filesystem"  # slow because it stores on disk rather than memory
 PERMANENT_SESSION_LIFETIME = 1800  # sessions last 30 minutes, or 1,800 seconds
 app.config.from_object(__name__)  # reads the above variables into the app's config directly from this file
 
+#! current configuration isn't specific and allows all methods and authorization on all routes
 # configure specifics for CORS (cross origin resource sharing)
 CORS(app, resources={
-    r"/authenticate": {
+    r"/*": {  # all routes
         "origins": ["http://localhost:*"],
         "methods": ["GET", "POST", "PUT", "DELETE"],
         "allow_headers": ["Content-Type", "Authorization"],
-        "expose_headers": ["Content-Type", "Authorization"],
+        "expose_headers": ["Content-Type", "Authorization", "Set-Cookie"],
         "supports_credentials": True
-    }, r"/*": {  # all other routes
-        "origins": ["http://localhost"],
-        "methods": ["GET", "POST", "PUT", "DELETE"],
-        "allow_headers": ["Content-Type"]
-    },
+    }
+    # r"/authenticate": {  # specific route
+    #     "origins": ["http://localhost"],
+    #     "methods": ["GET", "POST", "PUT", "DELETE"],
+    #     "allow_headers": ["Content-Type"]
+    # },
 })
 
 # read JWT secrets from .env file
@@ -51,7 +56,7 @@ ACCESS_TOKEN_SECRET = os.getenv("ACCESS_TOKEN_SECRET")  # read the variables fro
 REFRESH_TOKEN_SECRET = os.getenv("REFRESH_TOKEN_SECRET")
 
 if not ACCESS_TOKEN_SECRET or not REFRESH_TOKEN_SECRET:
-    raise Exception("Problem retrieving JWT token secrets from environment variables")
+    raise Exception("Problem retrieving JWT secrets from environment variables")
 
 database: MockDatabase = MockDatabase()
 unallowedCharacters = ["/", ";"]
@@ -62,6 +67,7 @@ class UserDict(TypedDict):
     id: str
     firstName: str
     lastName: str
+    email: str
     phone: str
     isAdmin: bool
     isFrozen: bool
@@ -71,66 +77,26 @@ class JwtToken(TypedDict):
     exp: datetime.datetime
     iat: datetime.datetime
     sub: str
-    
-    
 
-### ROUTES ###
 
-# wrapper function for secure routes
-# accepts a function that takes in any number/type of arguments, and returns any value
-# this is also true for this function's return type
-def authorizationRequired(adminRequired: bool = False) -> Callable:
-    
-    def tokenRequired(function: Callable[..., Any]) -> Callable[..., Any]:
-        
-        @wraps(function)
-        def verifyToken(*args, **kwargs):
-            token = None
-            
-            # check if access token is in header
-            authorizationHeader = request.headers.get("Authorization")
-            if (not authorizationHeader):
-                return makeErrorMessage("Missing access token"), 401
-            
-            try:
-                # extract token from header, in format "Bearer <token>"
-                token = authorizationHeader.split(" ")[1]
-                
-                # verify token
-                tokenData: JwtToken = jwt.decode(token, ACCESS_TOKEN_SECRET, algorithms=["HS256"])
-            except jwt.ExpiredSignatureError:
-                return makeErrorMessage("Access token has expired"), 401
-            except jwt.InvalidTokenError:
-                return makeErrorMessage("Invalid access token"), 403
-            
-            # check for admin privilege when required
-            if (adminRequired):
-                if (tokenData["user"]["isAdmin"] != True):
-                    return makeErrorMessage("Admin privileges are required"), 403
-            
-            return function(tokenData, *args, **kwargs)
-        
-        return verifyToken
-    
-    return tokenRequired
-      
+#=======
+# ROUTES
+#=======
 
 
 @app.route("/authenticate", methods=["POST"])
 def login():
-    if (request.method != "POST"):
-        return makeErrorMessage("HTTP method is not supported on this endpoint"), 404
-        
+
     userFormData: dict = request.get_json()  # parse the data being sent from frontend into JSON
     userEmail = userFormData.get("email")
     userPassword = userFormData.get("password")
     
     # gatekeepers
-    if not userEmail or not userPassword:  # missing email or password
+    if (not userEmail or not userPassword):  # missing email or password
         return makeErrorMessage("Missing username or password"), 400
-    # elif not inputIsSanitary(userEmail, 40):  # TODO email validation
+    # elif (not inputIsSanitary(userEmail, 40)):  # TODO email validation
     #     return {"error": f"Email max length is 40 characters, and the following characters are unallowed: {unallowedCharacters}"}, 400
-    # elif not inputIsSanitary(userPassword, 20):  # TODO password validation
+    # elif (not inputIsSanitary(userPassword, 20)):  # TODO password validation
     #     return {"error": f"Password max length is 20 characters, and the following characters are unallowed: {unallowedCharacters}"}, 400
     try:
         database.isValidLogin(userEmail, userPassword)
@@ -139,7 +105,7 @@ def login():
     except DatabaseConnectionError:
         return makeErrorMessage("Problem connecting to database"), 500
 
-        
+    
     # if we made it past the gatekeepers, do work
     try:
         user: User = database.readUserByEmail(userEmail)
@@ -147,19 +113,7 @@ def login():
         return makeErrorMessage("Problem connecting to database"), 500
     
     # short-lived access token JWT, only valid for 15 minutes
-    accessToken = jwt.encode({
-        "user": {
-            "id": user.id,
-            "firstName": user.firstName,
-            "lastName": user.lastName,
-            "phone": user.phone,
-            "isAdmin": user.isAdmin,
-            "isFrozen": user.isFrozen
-        },
-        "exp": datetime.datetime.now() + datetime.timedelta(minutes=15),
-        "iat": datetime.datetime.now(),
-        "sub": "access"
-    }, ACCESS_TOKEN_SECRET, algorithm="HS256")
+    accessToken = makeAccessToken(user)
     
     # long-lived refresh token JWT, good for 24 hours
     refreshToken = jwt.encode({
@@ -167,6 +121,7 @@ def login():
             "id": user.id,
             "firstName": user.firstName,
             "lastName": user.lastName,
+            "email": user.email,
             "phone": user.phone,
             "isAdmin": user.isAdmin,
             "isFrozen": user.isFrozen
@@ -178,7 +133,6 @@ def login():
     
     # send access token in response body
     response = make_response(jsonify({
-        "email": user.email,
         "accessToken": accessToken
     }))
     
@@ -194,8 +148,9 @@ def login():
     return response
 
 
-@app.route("/refresh", methods=["POST"])
+@app.route("/refresh", methods=["GET"])
 def refresh():
+    
     # get refresh token from cookie
     refreshToken = request.cookies.get("refreshToken")
     
@@ -203,45 +158,38 @@ def refresh():
         return makeErrorMessage("Refresh token is missing"), 401
     
     try:
-        # verify token. will raise an exception if invalid
+        # verify refresh token
         tokenData: JwtToken = jwt.decode(refreshToken, REFRESH_TOKEN_SECRET, algorithms=["HS256"])
         
-        newAccessToken = jwt.encode({
-            "user": {
-                "id": tokenData["user"]["id"],
-                "firstName": tokenData["user"]["firstName"],
-                "lastName": tokenData["user"]["lastName"],
-                "phone": tokenData["user"]["phone"],
-                "isAdmin": tokenData["user"]["isAdmin"],
-                "isFrozen": tokenData["user"]["isFrozen"]
-            },
-            "exp": datetime.datetime.now() + datetime.timedelta(minutes=15),
-            "iat": datetime.datetime.now(),
-            "sub": "access"
-        }, ACCESS_TOKEN_SECRET, algorithm="HS256")
+        # extract user data from refresh token to create new access token
+        userData: UserDict = tokenData.get("user")
+        user: User = User(**userData)
+        
+        newAccessToken = makeAccessToken(user)
         
         return jsonify({"accessToken": newAccessToken})
     
     except jwt.ExpiredSignatureError:
-        return makeErrorMessage("Refresh token has expired"), 401
+        return makeErrorMessage("Refresh token has expired"), 403
     except jwt.InvalidTokenError:
         return makeErrorMessage("Invalid refresh token"), 401
     
 
 @app.route("/register", methods=["POST"])
 def register():
+    # TODO add user registration
     return {}
 
 
-@app.route("/logout")
+@app.route("/logout", methods=["POST"])
 def logout():
+    
     response = make_response(makeMessage("Logged out successfully"))
     
     # clear the client's refresh token cookie
     response.set_cookie("refreshToken", "", expires=0)
     
     return response
-    
 
 
 @app.route("/books", methods=["GET", "POST"])
@@ -288,15 +236,44 @@ def viewItem(inventorySerial):
     return inventorySerial
 
 
+#==========
+# FUNCTIONS
+#==========
 
-##### FUNCTIONS #####
 
-def checkDatabaseConnection() -> tuple[Response, int] | None:
-    try:
-        database.connect()
-        return
-    except DatabaseConnectionError:
-        return makeErrorMessage("Problem connecting to database"), 500
+# accepts a function that takes in any number/type of arguments, and returns any value
+# this is also true for this function's return type
+def tokenRequired(function: Callable[..., Any]) -> Callable[..., Any]:
+    """ Decorator function for routes requiring authentication. """
+    
+    @wraps(function)
+    def verifyToken(*args, **kwargs):
+        token = None
+        
+        # check if access token is in header
+        authorizationHeader = request.headers.get("Authorization")
+        if (not authorizationHeader):
+            return makeErrorMessage("Missing access token"), 401
+        
+        try:
+            # extract token from header, in format "Bearer <token>"
+            token = authorizationHeader.split(" ")[1]
+            
+            # verify token
+            tokenData: JwtToken = jwt.decode(token, ACCESS_TOKEN_SECRET, algorithms=["HS256"])
+        except jwt.ExpiredSignatureError:
+            return makeErrorMessage("Access token has expired"), 403
+        except jwt.InvalidTokenError:
+            return makeErrorMessage("Invalid access token"), 401
+        
+        # check for admin privilege when required
+        # if (adminRequired):
+        #     if (tokenData["user"]["isAdmin"] != True):
+        #         return makeErrorMessage("Admin privileges are required"), 403
+        
+        return function(tokenData, *args, **kwargs)
+    
+    return verifyToken
 
 
 def makeErrorMessage(error: str) -> Response:
@@ -305,6 +282,23 @@ def makeErrorMessage(error: str) -> Response:
 
 def makeMessage(message: str) -> Response:
     return jsonify({"message": message})
+
+
+def makeAccessToken(user: User) -> str:
+    return jwt.encode({
+        "user": {
+            "id": user.id,
+            "firstName": user.firstName,
+            "lastName": user.lastName,
+            "email": user.email,
+            "phone": user.phone,
+            "isAdmin": user.isAdmin,
+            "isFrozen": user.isFrozen
+        },
+        "exp": datetime.datetime.now() + datetime.timedelta(seconds=30),
+        "iat": datetime.datetime.now(),
+        "sub": "access"
+    }, ACCESS_TOKEN_SECRET, algorithm="HS256")
 
 
 def inputIsSanitary(input: str, maxLength: int):

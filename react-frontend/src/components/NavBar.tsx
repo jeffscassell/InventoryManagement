@@ -10,12 +10,12 @@ import Banner from "./Banner"
 export default function NavBar() {
 
     const { authorization } = useAuthorization()
-    const isLoggedIn = authorization?.email ? true : false
+    const isLoggedIn = authorization?.accessToken ? true : false
 
     let isAdmin
     if (isLoggedIn) {
         const accessToken: AccessToken = jwtDecode(authorization.accessToken)
-        isAdmin = accessToken.isAdmin
+        isAdmin = accessToken.user.isAdmin
     } else
         isAdmin = false
 

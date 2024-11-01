@@ -6,9 +6,6 @@ import Password from '../components/inputs/Password'
 import useAuthorization from '../hooks/useAuthorization'
 import axios from '../api/axios'
 
-// TODO remove after development
-import { authenticatedUsers } from '../sampleUsers'
-
 
 
 export default function Login() {
@@ -43,22 +40,28 @@ export default function Login() {
             )
             const data = response.data
             console.log(data)
-            // const accessToken = data?.accessToken
-            // console.log(accessToken)
-            // setAuthorization({ email: formData.email, accessToken })
-            // setFormData(formStartingState)
+            const accessToken = data?.accessToken
+            console.log(accessToken)
 
-            // navigate(previousUrl, { replace: true })
+            setAuthorization({ accessToken })
+            setFormData(formStartingState)
+
+            navigate(previousUrl, { replace: true })
+
         } catch (error: any) {
             if (!error?.response) {
                 setFeedback("No response from server")
-            } else if (error.response?.status === 400) {
-                console.log(error.response.data.error)
-                setFeedback(error.response.data.error)
-            } else if (error.response?.status === 401) {
-                setFeedback("Unauthorized")
             } else {
-                setFeedback("Login failed")
+                const errorMessage = error.response?.data?.error
+                const status = error.response?.status
+
+                if (status === 400) {
+                    setFeedback(errorMessage)
+                } else if (status === 401) {
+                    setFeedback(errorMessage)
+                } else {
+                    setFeedback(errorMessage)
+                }
             }
         }
     }
@@ -92,7 +95,7 @@ export default function Login() {
 
 
     // if user is already authenticated, redirect
-    if (authorization?.email) {
+    if (authorization?.accessToken) {
         return <Navigate to={previousUrl} replace />
     }
 

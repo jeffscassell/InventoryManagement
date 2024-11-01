@@ -1,4 +1,4 @@
-from flask import Flask, jsonify, redirect, url_for, render_template, request, session, make_response, Response
+from flask import Flask, jsonify, redirect, url_for, render_template, request, make_response, Response
 from flask_cors import CORS
 import jwt
 import datetime
@@ -12,7 +12,7 @@ from databaseMock import MockDatabase
 from attributeValidator import AttributeValidator
 from user import User
 from record import Record
-from exceptions import DatabaseConnectionError
+from exceptions import DatabaseConnectionError, InvalidLoginError
 
 
 
@@ -90,7 +90,7 @@ def authorizationRequired(adminRequired: bool = False) -> Callable:
             # check if access token is in header
             authorizationHeader = request.headers.get("Authorization")
             if (not authorizationHeader):
-                return makeErrorResponse("Missing access token"), 401
+                return makeErrorMessage("Missing access token"), 401
             
             try:
                 # extract token from header, in format "Bearer <token>"
@@ -99,14 +99,14 @@ def authorizationRequired(adminRequired: bool = False) -> Callable:
                 # verify token
                 tokenData: JwtToken = jwt.decode(token, ACCESS_TOKEN_SECRET, algorithms=["HS256"])
             except jwt.ExpiredSignatureError:
-                return makeErrorResponse("Access token has expired"), 401
+                return makeErrorMessage("Access token has expired"), 401
             except jwt.InvalidTokenError:
-                return makeErrorResponse("Invalid access token"), 403
+                return makeErrorMessage("Invalid access token"), 403
             
             # check for admin privilege when required
             if (adminRequired):
                 if (tokenData["user"]["isAdmin"] != True):
-                    return makeErrorResponse("Admin privileges are required"), 403
+                    return makeErrorMessage("Admin privileges are required"), 403
             
             return function(tokenData, *args, **kwargs)
         
@@ -118,79 +118,80 @@ def authorizationRequired(adminRequired: bool = False) -> Callable:
 
 @app.route("/authenticate", methods=["POST"])
 def login():
-    if not database.isConnected():
-        return makeErrorResponse("Problem connecting to database"), 500
-
-    if request.method == "POST":
-        userFormData: dict = request.get_json()  # parse the data being sent from frontend into JSON
-        userEmail = userFormData.get("email")
-        userPassword = userFormData.get("password")
+    if (request.method != "POST"):
+        return makeErrorMessage("HTTP method is not supported on this endpoint"), 404
         
-        # gatekeepers
-        if not userEmail or not userPassword:
-            return makeErrorResponse("Missing username or password"), 400
-        # elif not inputIsSanitary(userEmail, 40):
-        #     return {"error": f"Email max length is 40 characters, and the following characters are unallowed: {unallowedCharacters}"}, 400
-        # elif not inputIsSanitary(userPassword, 20):
-        #     return {"error": f"Password max length is 20 characters, and the following characters are unallowed: {unallowedCharacters}"}, 400
-        #? what was the best practice way to check for username/password?
-        elif not database.isValidLogin(userEmail, userPassword):
-            return makeErrorResponse("Invalid login credentials"), 401
-        
-        # if we made it past the gatekeepers, do work
-        try:
-            user = database.readUserByEmail(userEmail)
-        except:
-            return makeErrorResponse("User not found in database"), 404
-        
-        # short-lived access token JWT, only valid for 15 minutes
-        accessToken = jwt.encode({
-            "user": {
-                "id": user.id,
-                "firstName": user.firstName,
-                "lastName": user.lastName,
-                "phone": user.phone,
-                "isAdmin": user.isAdmin,
-                "isFrozen": user.isFrozen
-            },
-            "exp": datetime.datetime.now() + datetime.timedelta(minutes=15),
-            "iat": datetime.datetime.now(),
-            "sub": "access"
-        }, ACCESS_TOKEN_SECRET, algorithm="HS256")
-        
-        # long-lived refresh token JWT, good for 24 hours
-        refreshToken = jwt.encode({
-            "user": {
-                "id": user.id,
-                "firstName": user.firstName,
-                "lastName": user.lastName,
-                "phone": user.phone,
-                "isAdmin": user.isAdmin,
-                "isFrozen": user.isFrozen
-            },
-            "exp": datetime.datetime.now() + datetime.timedelta(days=1),
-            "iat": datetime.datetime.now(),
-            "sub": "refresh"
-        }, REFRESH_TOKEN_SECRET, algorithm="HS256")
-        
-        # send access token in response body
-        response = make_response(jsonify({
-            "email": user.email,
-            "accessToken": accessToken
-        }))
-        
-        # send refresh token in an HTTP-only cookie (Javascript cannot access it)
-        response.set_cookie(
-            "refreshToken", refreshToken,
-            max_age=24 * 60 * 60,  # valid for 24 hours
-            httponly=True,  # prevent JS access to cookie
-            # secure=True,  # for HTTPS connections
-            samesite="Lax"  # CSRF protection
-        )
-        
-        return response
+    userFormData: dict = request.get_json()  # parse the data being sent from frontend into JSON
+    userEmail = userFormData.get("email")
+    userPassword = userFormData.get("password")
     
-    return makeErrorResponse("HTTP method is not supported on this endpoint"), 404
+    # gatekeepers
+    if not userEmail or not userPassword:  # missing email or password
+        return makeErrorMessage("Missing username or password"), 400
+    # elif not inputIsSanitary(userEmail, 40):  # TODO email validation
+    #     return {"error": f"Email max length is 40 characters, and the following characters are unallowed: {unallowedCharacters}"}, 400
+    # elif not inputIsSanitary(userPassword, 20):  # TODO password validation
+    #     return {"error": f"Password max length is 20 characters, and the following characters are unallowed: {unallowedCharacters}"}, 400
+    try:
+        database.isValidLogin(userEmail, userPassword)
+    except InvalidLoginError:
+        return makeErrorMessage("Invalid login credentials"), 401
+    except DatabaseConnectionError:
+        return makeErrorMessage("Problem connecting to database"), 500
+
+        
+    # if we made it past the gatekeepers, do work
+    try:
+        user: User = database.readUserByEmail(userEmail)
+    except DatabaseConnectionError:
+        return makeErrorMessage("Problem connecting to database"), 500
+    
+    # short-lived access token JWT, only valid for 15 minutes
+    accessToken = jwt.encode({
+        "user": {
+            "id": user.id,
+            "firstName": user.firstName,
+            "lastName": user.lastName,
+            "phone": user.phone,
+            "isAdmin": user.isAdmin,
+            "isFrozen": user.isFrozen
+        },
+        "exp": datetime.datetime.now() + datetime.timedelta(minutes=15),
+        "iat": datetime.datetime.now(),
+        "sub": "access"
+    }, ACCESS_TOKEN_SECRET, algorithm="HS256")
+    
+    # long-lived refresh token JWT, good for 24 hours
+    refreshToken = jwt.encode({
+        "user": {
+            "id": user.id,
+            "firstName": user.firstName,
+            "lastName": user.lastName,
+            "phone": user.phone,
+            "isAdmin": user.isAdmin,
+            "isFrozen": user.isFrozen
+        },
+        "exp": datetime.datetime.now() + datetime.timedelta(days=1),
+        "iat": datetime.datetime.now(),
+        "sub": "refresh"
+    }, REFRESH_TOKEN_SECRET, algorithm="HS256")
+    
+    # send access token in response body
+    response = make_response(jsonify({
+        "email": user.email,
+        "accessToken": accessToken
+    }))
+    
+    # send refresh token in an HTTP-only cookie (Javascript cannot access it)
+    response.set_cookie(
+        "refreshToken", refreshToken,
+        max_age=24 * 60 * 60,  # valid for 24 hours
+        httponly=True,  # prevent JS access to cookie
+        # secure=True,  # for HTTPS connections
+        samesite="Lax"  # CSRF protection
+    )
+    
+    return response
 
 
 @app.route("/refresh", methods=["POST"])
@@ -199,7 +200,7 @@ def refresh():
     refreshToken = request.cookies.get("refreshToken")
     
     if not refreshToken:
-        return makeErrorResponse("Refresh token is missing"), 401
+        return makeErrorMessage("Refresh token is missing"), 401
     
     try:
         # verify token. will raise an exception if invalid
@@ -222,9 +223,9 @@ def refresh():
         return jsonify({"accessToken": newAccessToken})
     
     except jwt.ExpiredSignatureError:
-        return makeErrorResponse("error": "Refresh token has expired"), 401
+        return makeErrorMessage("Refresh token has expired"), 401
     except jwt.InvalidTokenError:
-        return makeErrorResponse("Invalid refresh token"), 401
+        return makeErrorMessage("Invalid refresh token"), 401
     
 
 @app.route("/register", methods=["POST"])
@@ -234,8 +235,13 @@ def register():
 
 @app.route("/logout")
 def logout():
-    session.pop("user", None)
-    return redirect("/")
+    response = make_response(makeMessage("Logged out successfully"))
+    
+    # clear the client's refresh token cookie
+    response.set_cookie("refreshToken", "", expires=0)
+    
+    return response
+    
 
 
 @app.route("/books", methods=["GET", "POST"])
@@ -250,22 +256,22 @@ def books():
 
     # return to same page, empty the fields, report success
 
-    ...
+    return {}
 
 
 @app.route("/add/device", methods=["GET", "POST"])
 def addDevice():
-    ...
+    return {}
 
 
 @app.route("/add/equipment", methods=["GET", "POST"])
 def addEquipment():
-    ...
+    return {}
 
 
 @app.route("/add/io_cable", methods=["GET", "POST"])
 def addIO_Cable():
-    ...
+    return {}
 
 
 # search through the entire inventory
@@ -273,7 +279,7 @@ def addIO_Cable():
 def inventory():
     
     # don't forget to disable caching
-    pass
+    return {}
 
 
 # view a specific item in the inventory
@@ -281,36 +287,25 @@ def inventory():
 def viewItem(inventorySerial):
     return inventorySerial
 
-@app.route("/admin")
-def admin():
-    if "user" not in session: 
-        return render_template("login.html")
-    
-    user: User = session["user"]
-    if not user.isAdmin:
-        return redirect("/")
-
-    adminSubPage = request.args.get("adminSubPage", default="checkInInventory")
-    # use different buttons for showing all users, all inventory, etc.
-    # records will be the only thing that an admin can't delete
-
-    response = make_response(render_template("admin.html", adminSubPage=adminSubPage))
-    disableCaching(response)
-    return response
-
 
 
 ##### FUNCTIONS #####
 
-def databaseIsConnected() -> bool:
-    if database.isConnected():
-        return True
+def checkDatabaseConnection() -> tuple[Response, int] | None:
+    try:
+        database.connect()
+        return
+    except DatabaseConnectionError:
+        return makeErrorMessage("Problem connecting to database"), 500
 
-    session["notification"] = "No database connection"
-    return False
 
-def makeErrorResponse(error: str) -> Response:
+def makeErrorMessage(error: str) -> Response:
     return jsonify({"error": error})
+
+
+def makeMessage(message: str) -> Response:
+    return jsonify({"message": message})
+
 
 def inputIsSanitary(input: str, maxLength: int):
     """
@@ -326,21 +321,11 @@ def inputIsSanitary(input: str, maxLength: int):
         
     return True
 
-def disableCaching(response: Response):
-    """
-    Prevents the caching of a response to a client (meaning the end user's page won't cache, which
-    should be used on sensitive areas of the application that require authentication).
-    """
-
-    response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"  # HTTP 1.1
-    response.headers["Pragma"] = "no-cache"  # HTTP 1.0
-    response.headers["Expires"] = "0"  # proxies
-
 
 
 if __name__ == "__main__":
     app.run(debug=True)
 
 
-class UnsanitaryInputError(Exception):
-    pass
+
+class UnsanitaryInputError(Exception): ...

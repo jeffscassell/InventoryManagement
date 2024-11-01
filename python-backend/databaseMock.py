@@ -10,7 +10,7 @@ class MockDatabase():
 
     authors: list[str] = ["Dan Abnett", "OccupyTheWeb", "Glen Cook", "Brandon Sanderson"]
     
-    def isConnected(self):
+    def connect(self):
         return True
     
     def isValidLogin(self, email, password):
@@ -19,7 +19,7 @@ class MockDatabase():
         if (email == "john.smith@utsa.edu" & password == "password"):
             return True
         
-        return False
+        raise Exception
         
     def getNewInventorySerial(self) -> str:
         return "ICF-1000"

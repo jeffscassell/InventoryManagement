@@ -4,7 +4,7 @@ export interface UserAuthentication {
 }
 
 export interface User {
-    userId: number,
+    userId: string,
     email: string,
     firstName: string,
     lastName: string,

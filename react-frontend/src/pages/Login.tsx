@@ -61,13 +61,6 @@ export default function Login() {
                 setFeedback("Login failed")
             }
         }
-
-        // TODO remove after development
-        // if (formData.email === "tyler.durden@utsa.edu" && formData.password === "abc123")
-        //     setAuthorization(authenticatedUsers[0])
-        // if (formData.email === "john.smith@utsa.edu" && formData.password === "password")
-        //     setAuthorization(authenticatedUsers[1])
-
     }
 
     function handleChange(event: React.ChangeEvent<HTMLInputElement>) {

@@ -13,7 +13,7 @@ class InventoryItem():
 
     def __init__(
             self,
-            inventorySerial: int,
+            inventorySerial: str,
             inventoryName: str,
             isBroken: bool,
             attributes: InventoryItemAttributes

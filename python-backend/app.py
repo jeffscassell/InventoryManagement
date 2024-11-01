@@ -2,7 +2,7 @@ from flask import Flask, jsonify, redirect, url_for, render_template, request, s
 from flask_cors import CORS
 import jwt
 import datetime
-from typing import Callable, Any
+from typing import Callable, Any, TypedDict
 from functools import wraps
 import os
 from dotenv import load_dotenv
@@ -50,23 +50,76 @@ load_dotenv()  # read the stored file's variables into environment
 ACCESS_TOKEN_SECRET = os.getenv("ACCESS_TOKEN_SECRET")  # read the variables from the environment
 REFRESH_TOKEN_SECRET = os.getenv("REFRESH_TOKEN_SECRET")
 
+if not ACCESS_TOKEN_SECRET or not REFRESH_TOKEN_SECRET:
+    raise Exception("Problem retrieving JWT token secrets from environment variables")
+
 database: MockDatabase = MockDatabase()
 unallowedCharacters = ["/", ";"]
 
 
 
+class UserDict(TypedDict):
+    id: str
+    firstName: str
+    lastName: str
+    phone: str
+    isAdmin: bool
+    isFrozen: bool
+
+class JwtToken(TypedDict):
+    user: UserDict
+    exp: datetime.datetime
+    iat: datetime.datetime
+    sub: str
+    
+    
+
 ### ROUTES ###
 
-# TODO make wrapper function for secure routes
-def tokenRequired(function: Callable[..., Any]) -> Callable[..., Any]:
-    @wraps(function)
-    def processToken(*args, **kwargs):
+# wrapper function for secure routes
+# accepts a function that takes in any number/type of arguments, and returns any value
+# this is also true for this function's return type
+def authorizationRequired(adminRequired: bool = False) -> Callable:
+    
+    def tokenRequired(function: Callable[..., Any]) -> Callable[..., Any]:
+        
+        @wraps(function)
+        def verifyToken(*args, **kwargs):
+            token = None
+            
+            # check if access token is in header
+            authorizationHeader = request.headers.get("Authorization")
+            if (not authorizationHeader):
+                return {"error": "Missing access token"}, 401
+            
+            try:
+                # extract token from header, in format "Bearer <token>"
+                token = authorizationHeader.split(" ")[1]
+                
+                # verify token
+                tokenData: JwtToken = jwt.decode(token, ACCESS_TOKEN_SECRET, algorithms=["HS256"])
+            except jwt.ExpiredSignatureError:
+                return {"error": "Access token has expired"}, 401
+            except jwt.InvalidTokenError:
+                return {"error": "Invalid access token"}, 403
+            
+            # check for admin privilege when required
+            if (adminRequired):
+                if (tokenData["user"]["isAdmin"] != True):
+                    return {}, 403
+            
+            return function(tokenData, *args, **kwargs)
+        
+        return verifyToken
+    
+    return tokenRequired
+      
 
 
 @app.route("/authenticate", methods=["POST"])
 def login():
     if not database.isConnected():
-        return {"error": "Problem connecting to database"}, 500
+        return jsonify({"error": "Problem connecting to database"}), 500
 
     if request.method == "POST":
         userFormData: dict = request.get_json()  # parse the data being sent from frontend into JSON
@@ -80,25 +133,69 @@ def login():
         #     return {"error": f"Email max length is 40 characters, and the following characters are unallowed: {unallowedCharacters}"}, 400
         # elif not inputIsSanitary(userPassword, 20):
         #     return {"error": f"Password max length is 20 characters, and the following characters are unallowed: {unallowedCharacters}"}, 400
-        elif not database.isValidLogin(userEmail, userPassword):  # TODO what was the best practice way to check for username/password?
-            return {"error": "Invalid login credentials"}, 401
+        #? what was the best practice way to check for username/password?
+        elif not database.isValidLogin(userEmail, userPassword):
+            return jsonify({"error": "Invalid login credentials"}), 401
         
         # if we made it past the gatekeepers, do work
-        user = database.readUserByEmail(userEmail)
+        try:
+            user = database.readUserByEmail(userEmail)
+        except:
+            return jsonify({"error": "User not found in database"}), 404
         
-        # TODO make access token
-        accessToken = jwt.
+        # short-lived access token JWT, only valid for 15 minutes
+        accessToken = jwt.encode({
+            "user": {
+                "id": user.id,
+                "firstName": user.firstName,
+                "lastName": user.lastName,
+                "phone": user.phone,
+                "isAdmin": user.isAdmin,
+                "isFrozen": user.isFrozen
+            },
+            "exp": datetime.datetime.now() + datetime.timedelta(minutes=15),
+            "iat": datetime.datetime.now(),
+            "sub": "access"
+        }, ACCESS_TOKEN_SECRET, algorithm="HS256")
         
-        # TODO make refresh token
+        # long-lived refresh token JWT, good for 24 hours
+        refreshToken = jwt.encode({
+            "user": {
+                "id": user.id,
+                "firstName": user.firstName,
+                "lastName": user.lastName,
+                "phone": user.phone,
+                "isAdmin": user.isAdmin,
+                "isFrozen": user.isFrozen
+            },
+            "exp": datetime.datetime.now() + datetime.timedelta(days=1),
+            "iat": datetime.datetime.now(),
+            "sub": "refresh"
+        }, REFRESH_TOKEN_SECRET, algorithm="HS256")
         
-        # TODO save refresh token to DB for login persistence, and so we can clear on /logout
+        # send access token in response body
+        response = make_response(jsonify({
+            "email": user.email,
+            "accessToken": accessToken
+        }))
         
-        return {"email": user.email, "accessToken": "sample"}
+        # send refresh token in an HTTP-only cookie (Javascript cannot access it)
+        response.set_cookie(
+            "refreshToken", refreshToken,
+            max_age=24 * 60 * 60,  # valid for 24 hours
+            httponly=True,  # prevent JS access to cookie
+            # secure=True,  # for HTTPS connections
+            samesite="Lax"  # CSRF protection
+        )
+        
+        return response
+    
+    return {}, 404
     
 
 @app.route("/register", methods=["POST"])
 def register():
-    return
+    return {}
 
 
 @app.route("/logout")

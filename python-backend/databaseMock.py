@@ -21,7 +21,7 @@ class MockDatabase():
         
         return False
         
-    def getNewInventorySerial() -> str:
+    def getNewInventorySerial(self) -> str:
         return "ICF-1000"
 
     def readBook(self, inventorySerial: str) -> InventoryItem: ...
@@ -53,11 +53,14 @@ class MockDatabase():
                 isAdmin = False,
                 isFrozen = False
             )
+        
+        #? handle differently in real module
+        raise Exception("User email could not be found")
 
-    def readAllUsers() -> list[User]: ...
-    def readCurrentRecordsOfUser(email: str): pass
-    def readRecord(id: str): pass
-    def readRecordsOverdueInNumDays(): pass
+    def readAllUsers(self) -> list[User]: ...
+    def readCurrentRecordsOfUser(self, email: str): pass
+    def readRecord(self, id: str): pass
+    def readRecordsOverdueInNumDays(self): pass
 
 
 class Book():

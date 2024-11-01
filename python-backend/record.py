@@ -42,5 +42,5 @@ class Record():
         self.userAbc = userAbc
 
     
-    def setUser(user: User) -> None:
+    def setUser(self, user: User) -> None:
         pass

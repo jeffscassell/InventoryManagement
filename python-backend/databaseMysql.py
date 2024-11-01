@@ -23,6 +23,9 @@ class MySqlDatabase(Database):
     DATABASE_USERNAME = os.getenv("DATABASE_USERNAME")
     DATABASE_PASSWORD = os.getenv("DATABASE_PASSWORD")
 
+    if not DATABASE_USERNAME or not DATABASE_PASSWORD:
+        raise Exception("Missing environment variables for database connection")
+        
     __databaseHost: str = "localhost"
     __databaseUsername: str = DATABASE_USERNAME  # loaded from .env
     __databasePassword: str = DATABASE_PASSWORD

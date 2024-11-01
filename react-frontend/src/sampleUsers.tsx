@@ -11,11 +11,17 @@ const userToken = {
 }
 
 const adminToken = {
-	"firstName": "Tyler",
-	"lastName": "Durden",
-	"phone": "210.555.1234",
-	"isAdmin": true,
-	"isFrozen": false
+	"user": {
+		"id": "0",
+		"firstName": "Tyler",
+		"lastName": "Durden",
+		"phone": "(210) 555-1234",
+		"isAdmin": true,
+		"isFrozen": false
+	},
+	"exp": "2024-10-31 16:45:00:0000",
+	"iat": "2024-10-31 16:30:00:0000",
+	"sub": "access"
 }
 
 export const authenticatedUsers: UserAuthentication[] = [
@@ -30,7 +36,7 @@ export const authenticatedUsers: UserAuthentication[] = [
 
 export const users: User[] = [
 	{
-		userId: 0,
+		userId: "0",
 		email: "tyler.durden@utsa.edu",
 		firstName: "Tyler",
 		lastName: "Durden",
@@ -38,7 +44,7 @@ export const users: User[] = [
 		isAdmin: true,
 		isFrozen: false
 	}, {
-		userId: 1,
+		userId: "1",
 		email: "john.smith@utsa.edu",
 		firstName: "John",
 		lastName: "Smith",
@@ -46,7 +52,7 @@ export const users: User[] = [
 		isAdmin: false,
 		isFrozen: false
 	}, {
-		userId: 2,
+		userId: "2",
 		email: "jane.doe@utsa.edu",
 		firstName: "Jane",
 		lastName: "Doe",
@@ -54,7 +60,7 @@ export const users: User[] = [
 		isAdmin: false,
 		isFrozen: false
 	}, {
-		userId: 3,
+		userId: "3",
 		email: "edward.norton@utsa.edu",
 		firstName: "Edward",
 		lastName: "Norton",
@@ -62,7 +68,7 @@ export const users: User[] = [
 		isAdmin: false,
 		isFrozen: false
 	}, {
-		userId: 4,
+		userId: "4",
 		email: "margot.robbie@utsa.edu",
 		firstName: "Margot",
 		lastName: "Robbie",

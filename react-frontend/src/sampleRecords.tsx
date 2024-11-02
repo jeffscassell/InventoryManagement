@@ -5,7 +5,7 @@ import { Record } from "./types"
 export const sampleAllRecords: Record[] = [
     // almost due -- should show a warning (within 1 day?)
     {
-        recordId: 1,
+        id: 1,
         name: "Linux Basics for Hackers",
         inventorySerial: "ICF-1000",
         inventoryType: "Book",
@@ -15,7 +15,7 @@ export const sampleAllRecords: Record[] = [
     },
     // overdue -- should show an alert
     {
-        recordId: 2,
+        id: 2,
         name: "Raspberry Pi 2 Kit",
         inventorySerial: "ICF-1001",
         inventoryType: "Equipment",
@@ -25,7 +25,7 @@ export const sampleAllRecords: Record[] = [
     },
     // checked in already -- display normally
     {
-        recordId: 3,
+        id: 3,
         name: "USB Wi-Fi Network Adapter",
         inventorySerial: "ICF-1002",
         inventoryType: "Equipment",
@@ -38,7 +38,7 @@ export const sampleAllRecords: Record[] = [
 export const sampleCurrentRecords: Record[] = [
     // almost due (within 1 day?) -- should show a warning
     {
-        recordId: 1,
+        id: 1,
         name: "Linux Basics for Hackers",
         inventorySerial: "ICF-1012",
         inventoryType: "Book",
@@ -48,7 +48,7 @@ export const sampleCurrentRecords: Record[] = [
     },
     // overdue -- should show an alert
     {
-        recordId: 2,
+        id: 2,
         name: "Raspberry Pi 2 Kit",
         inventorySerial: "ICF-1001",
         inventoryType: "Equipment",

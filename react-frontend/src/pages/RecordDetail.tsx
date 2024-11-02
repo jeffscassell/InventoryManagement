@@ -33,14 +33,14 @@ export default function RecordDetail() {
         getItem()
 
         // TODO update after API development
-        setRecord(sampleAllRecords.find(record => record.recordId === recordId))
+        setRecord(sampleAllRecords.find(record => record.id === recordId))
     })
 
 
 
     return (
         <>
-            Record ID: {record?.recordId}
+            Record ID: {record?.id}
             <br />
             Inventory serial number: <Link to={`/item/${record?.inventorySerial}?type=${record?.inventoryType}`}>{record?.inventorySerial}</Link>
             <br />

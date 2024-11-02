@@ -238,22 +238,6 @@ export default function Inventory() {
         }
     }
 
-    function filterByItemType(itemType?: string) {
-        if (!itemType || itemType === itemTypeFilter) {
-            setSearchParameters(oldParams => {
-                oldParams.delete("itemType")
-                return oldParams
-            })
-            setItemTypeFilterButton("")
-        } else {
-            setSearchParameters(oldParams => {
-                oldParams.set("itemType", itemType)
-                return oldParams
-            })
-            setItemTypeFilterButton(itemType)
-        }
-    }
-
     async function fetchItems(itemType: string, itemId: string) {
         let items: Book[] | Device[] | Equipment[] | IO_Cable[] = []
 
@@ -274,6 +258,22 @@ export default function Inventory() {
         }
 
         setInventoryItems(items)
+    }
+
+    function filterByItemType(itemType?: string) {
+        if (!itemType || itemType === itemTypeFilter) {
+            setSearchParameters(oldParams => {
+                oldParams.delete("itemType")
+                return oldParams
+            })
+            setItemTypeFilterButton("")
+        } else {
+            setSearchParameters(oldParams => {
+                oldParams.set("itemType", itemType)
+                return oldParams
+            })
+            setItemTypeFilterButton(itemType)
+        }
     }
 
     function filterByItemGroup(itemType?: string, itemId?: string) {
@@ -409,7 +409,7 @@ export default function Inventory() {
             return objects.filter(object => objectContainsSearchValue(object))
         }
 
-        function createAvailabilityString(object: Object) {
+        function makeAvailabilityString(object: Object) {
             if ("isAvailable" in object)
                 return object.isAvailable ? "Yes" : "No"
             else if ("numAvailable" in object && "numTotal" in object)
@@ -419,7 +419,7 @@ export default function Inventory() {
 
         function getMatchedBookRows(books: BookGroup[] | Book[]) {
             return books.map(book => {
-                const availability = createAvailabilityString(book)
+                const availability = makeAvailabilityString(book)
 
                 let authors = book.authors[0]
                 if (book.authors.length > 1)
@@ -443,7 +443,7 @@ export default function Inventory() {
 
         function getMatchedDeviceRows(devices: DeviceGroup[] | Device[]) {
             return devices.map(device => {
-                const availability = createAvailabilityString(device)
+                const availability = makeAvailabilityString(device)
 
                 return {
                     id: device.deviceId,
@@ -459,7 +459,7 @@ export default function Inventory() {
 
         function getMatchedEquipmentRows(equipment: EquipmentGroup[] | Equipment[]) {
             return equipment.map(singleEquipment => {
-                const availability = createAvailabilityString(singleEquipment)
+                const availability = makeAvailabilityString(singleEquipment)
 
                 return {
                     id: singleEquipment.equipmentId,
@@ -473,7 +473,7 @@ export default function Inventory() {
 
         function getMatchedCableRows(cables: IO_CableGroup[] | IO_Cable[]) {
             return cables.map(cable => {
-                const availability = createAvailabilityString(cable)
+                const availability = makeAvailabilityString(cable)
 
                 return {
                     id: cable.cableId,

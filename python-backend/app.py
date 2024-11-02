@@ -8,6 +8,7 @@ from typing import Callable, Any, TypedDict
 from functools import wraps
 import os
 from dotenv import load_dotenv
+from http import HTTPStatus
 
 #from database.database_mysql import MySqlDatabase
 from databaseMock import MockDatabase
@@ -85,6 +86,39 @@ class JwtToken(TypedDict):
 #=======
 
 
+# decorator for routes that require authentication
+def tokenRequired(function: Callable) -> Callable:
+    """ Decorator function for routes requiring authentication. """
+    
+    @wraps(function)
+    def verifyToken(*args, **kwargs):
+        token = None
+        
+        # check if access token is in header
+        authorizationHeader = request.headers.get("Authorization")
+        if (not authorizationHeader):
+            return makeMessage("Missing access token"), HTTPStatus.UNAUTHORIZED
+        
+        try:
+            # extract token from header, in format "Bearer <token>"
+            token = authorizationHeader.split(" ")[1]
+            
+            # verify token
+            tokenData: JwtToken = jwt.decode(token, ACCESS_TOKEN_SECRET, algorithms=["HS256"])
+            
+            userData = tokenData.get("user")
+            user: User = User(**userData)
+            
+        except jwt.ExpiredSignatureError:
+            return makeMessage("Access token has expired"), HTTPStatus.FORBIDDEN
+        except jwt.InvalidTokenError:
+            return makeMessage("Invalid access token"), HTTPStatus.UNAUTHORIZED
+        
+        return function(user=user, *args, **kwargs)
+    
+    return verifyToken
+
+
 @app.route("/authenticate", methods=["POST"])
 def login():
 
@@ -94,14 +128,14 @@ def login():
     
     # gatekeepers
     if (not userEmail or not userPassword):  # missing email or password
-        return makeMessage("Missing username or password"), 400
+        return makeMessage("Missing username or password"), HTTPStatus.BAD_REQUEST
     
     # todo input validation
     
     try:
         database.isValidLogin(userEmail, userPassword)
     except InvalidLoginError:
-        return makeMessage("Invalid login credentials"), 401
+        return makeMessage("Invalid login credentials"), HTTPStatus.UNAUTHORIZED
     except DatabaseConnectionError:
         returnDatabaseConnectionError()
 
@@ -132,7 +166,7 @@ def login():
         samesite="Lax"  # CSRF protection
     )
     
-    return response
+    return response, HTTPStatus.OK
 
 
 @app.route("/refresh", methods=["GET"])
@@ -147,7 +181,7 @@ def refreshAccessToken():
     refreshToken = request.cookies.get("refreshToken")
     
     if not refreshToken:
-        return makeMessage("Refresh token is missing"), 401
+        return makeMessage("Refresh token is missing"), HTTPStatus.UNAUTHORIZED
     
     try:
         # verify refresh token
@@ -159,12 +193,12 @@ def refreshAccessToken():
         
         newAccessToken = makeAccessToken(user)
         
-        return jsonify({"accessToken": newAccessToken})
+        return jsonify({"accessToken": newAccessToken}), HTTPStatus.OK
     
     except jwt.ExpiredSignatureError:
-        return makeMessage("Refresh token has expired"), 403
+        return makeMessage("Refresh token has expired"), HTTPStatus.FORBIDDEN
     except jwt.InvalidTokenError:
-        return makeMessage("Invalid refresh token"), 401
+        return makeMessage("Invalid refresh token"), HTTPStatus.UNAUTHORIZED
 
 
 @app.route("/logout", methods=["POST"])
@@ -176,7 +210,7 @@ def logout():
     # response.set_cookie("refreshToken", "", expires=0)
     response.delete_cookie("refreshToken", "/", "localhost")
     
-    return response
+    return response, HTTPStatus.OK
     
 
 @app.route("/register", methods=["POST"])
@@ -190,7 +224,7 @@ def register():
     password: str = formData.get("password", "")
     
     if (not email or not firstName or not lastName or not password):
-        return makeMessage("Email, first and last name, and password are required fields"), 400
+        return makeMessage("Email, first and last name, and password are required fields"), HTTPStatus.BAD_REQUEST
     
     # TODO validate inputs
     
@@ -198,7 +232,7 @@ def register():
     try:
         database.checkNewEmailExists(email)
     except EmailAlreadyExistsError:
-        return makeMessage("Email is already registered"), 409
+        return makeMessage("Email is already registered"), HTTPStatus.CONFLICT
     except DatabaseConnectionError:
         returnDatabaseConnectionError()
         
@@ -215,11 +249,13 @@ def register():
     except DatabaseConnectionError:
         returnDatabaseConnectionError()
     
-    return makeMessage("User registered successfully"), 201
+    return makeMessage("User registered successfully"), HTTPStatus.CREATED
 
 
-@app.route("/books", methods=["GET", "POST"])
-def books():
+@app.route("/book", defaults={"id": None}, methods=["POST"])
+@app.route("/book/<int:id>", methods=["GET"])
+@tokenRequired
+def books(user: User, id: int):
     # convert JSON to InventoryItemAttributes
 
     # validate
@@ -248,9 +284,11 @@ def addIO_Cable():
     return {}
 
 
-# return inventory groups
+# return all inventory groups (4 of Book A, 3 Ring Doorbells, etc.)
 @app.route("/inventory")
 def inventory():
+    
+    # TODO implement caching
     
     return {}
 
@@ -283,43 +321,8 @@ def passwordsMatch(password: str, hashedPassword: str) -> bool:
     return bcrypt.checkpw(password.encode(), base64.b64decode(hashedPassword.encode()))
 
 
-# accepts a function that takes in any number/type of arguments, and returns any value
-# this is also true for this function's return type
-def tokenRequired(function: Callable[..., Any]) -> Callable[..., Any]:
-    """ Decorator function for routes requiring authentication. """
-    
-    @wraps(function)
-    def verifyToken(*args, **kwargs):
-        token = None
-        
-        # check if access token is in header
-        authorizationHeader = request.headers.get("Authorization")
-        if (not authorizationHeader):
-            return makeMessage("Missing access token"), 401
-        
-        try:
-            # extract token from header, in format "Bearer <token>"
-            token = authorizationHeader.split(" ")[1]
-            
-            # verify token
-            tokenData: JwtToken = jwt.decode(token, ACCESS_TOKEN_SECRET, algorithms=["HS256"])
-        except jwt.ExpiredSignatureError:
-            return makeMessage("Access token has expired"), 403
-        except jwt.InvalidTokenError:
-            return makeMessage("Invalid access token"), 401
-        
-        # check for admin privilege when required
-        # if (adminRequired):
-        #     if (tokenData["user"]["isAdmin"] != True):
-        #         return makeErrorMessage("Admin privileges are required"), 403
-        
-        return function(tokenData, *args, **kwargs)
-    
-    return verifyToken
-
-
 def returnDatabaseConnectionError() -> tuple[Response, int]:
-    return makeMessage("Problem connecting to database"), 500
+    return makeMessage("Problem connecting to database"), HTTPStatus.INTERNAL_SERVER_ERROR
 
 
 def makeMessage(message: str) -> Response:

@@ -73,7 +73,7 @@ export default function PaginatedRecords(props: Props) {
                             key={index}
                             className={!record.dateCheckedIn && utils.getDaysRemaing(record.dateDue) < 0 ? "overdue" : ""}
                             style={{ cursor: "pointer" }}
-                            onMouseUp={() => handleRowClick(record.recordId)}
+                            onMouseUp={() => handleRowClick(record.id)}
                         >
                             <td>{record.name}</td>
                             <td>{utils.getTimeStamp(record.dateCheckedOut)}</td>

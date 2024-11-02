@@ -41,20 +41,20 @@ export default function ManageUsers() {
 
     function generatePermissionButton(user: User) {
         if (user.isAdmin)
-            return <button onMouseUp={() => removeAdmin(user.userId)}>Remove Admin</button>
+            return <button onMouseUp={() => removeAdmin(user.id)}>Remove Admin</button>
         else
-            return <button onMouseUp={() => grantAdmin(user.userId)}>Grant Admin</button>
+            return <button onMouseUp={() => grantAdmin(user.id)}>Grant Admin</button>
     }
 
     function generateRecordsButton(user: User) {
-        return <Link to={`/admin/user-records/${user.userId}`}><button>Records</button></Link>
+        return <Link to={`/admin/user-records/${user.id}`}><button>Records</button></Link>
     }
 
     function generateFreezeButton(user: User) {
         if (user.isFrozen)
-            return <button onMouseUp={() => unFreezeUser(user.userId)}>Unfreeze</button>
+            return <button onMouseUp={() => unFreezeUser(user.id)}>Unfreeze</button>
         else
-            return <button onMouseUp={() => freezeUser(user.userId)}>Freeze</button>
+            return <button onMouseUp={() => freezeUser(user.id)}>Freeze</button>
     }
 
     
@@ -63,7 +63,7 @@ export default function ManageUsers() {
         // TODO update after API development
 
         setUsers(oldUsers => oldUsers.map(user => {
-            if (user.userId === userId)
+            if (user.id === userId)
                 return { ...user, isAdmin: true }
             else
                 return user
@@ -74,7 +74,7 @@ export default function ManageUsers() {
         // TODO update after API development
         
         setUsers(oldUsers => oldUsers.map(user => {
-            if (user.userId === userId)
+            if (user.id === userId)
                 return { ...user, isAdmin: false }
             else
                 return user
@@ -85,7 +85,7 @@ export default function ManageUsers() {
         // TODO update after API development
 
         setUsers(oldUsers => oldUsers.map(user => {
-            if (user.userId === userId)
+            if (user.id === userId)
                 return { ...user, isFrozen: true }
             else
                 return user
@@ -96,7 +96,7 @@ export default function ManageUsers() {
         // TODO update after API development
 
         setUsers(oldUsers => oldUsers.map(user => {
-            if (user.userId === userId)
+            if (user.id === userId)
                 return { ...user, isFrozen: false }
             else
                 return user

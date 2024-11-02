@@ -3,7 +3,7 @@ export interface UserAuthentication {
 }
 
 export interface User {
-    userId: string,
+    id: string,
     email: string,
     firstName: string,
     lastName: string,
@@ -13,15 +13,7 @@ export interface User {
 }
 
 export interface AccessToken {
-    user: {
-        id: string,
-        email: string,
-        firstName: string,
-        lastName: string,
-        phone: string,
-        isAdmin: boolean,
-        isFrozen: boolean
-    },
+    user: User,
     exp: string,
     iat: string,
     sub: string
@@ -32,10 +24,15 @@ export interface Feature {
     checked: boolean
 }
 
-
+export enum ItemType {
+    BOOK = "Books",
+    DEVICE = "Devices",
+    EQUIPMENT = "Equipment",
+    CABLE = "Cables"
+}
 
 export interface Record {
-    recordId: number,
+    id: number,
     name: string,
     inventorySerial: string,
     inventoryType: string,

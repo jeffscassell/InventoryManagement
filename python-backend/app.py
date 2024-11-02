@@ -187,7 +187,8 @@ def logout():
     response = make_response(makeMessage("Logged out successfully"))
     
     # clear the client's refresh token cookie
-    response.set_cookie("refreshToken", "", expires=0)
+    # response.set_cookie("refreshToken", "", expires=0)
+    response.delete_cookie("refreshToken", "/", "localhost")
     
     return response
 
@@ -295,7 +296,7 @@ def makeAccessToken(user: User) -> str:
             "isAdmin": user.isAdmin,
             "isFrozen": user.isFrozen
         },
-        "exp": datetime.datetime.now() + datetime.timedelta(seconds=30),
+        "exp": datetime.datetime.now() + datetime.timedelta(minutes=15),
         "iat": datetime.datetime.now(),
         "sub": "access"
     }, ACCESS_TOKEN_SECRET, algorithm="HS256")

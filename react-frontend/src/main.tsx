@@ -12,7 +12,6 @@ import Layout from './components/Layout.tsx'
 import Home from './pages/Home.tsx'
 import History from './pages/History.tsx'
 import Login from './pages/Login.tsx'
-import Logout from './pages/Logout.tsx'
 import Signup from './pages/Signup.tsx'
 import Profile from './pages/Profile.tsx'
 import RecordDetail from './pages/RecordDetail.tsx'
@@ -52,12 +51,11 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
       <AuthorizationProvider>
          <BrowserRouter>
             <Routes>
-               <Route path="/" element={<Layout />}>
-                  <Route path="login" element={<Login />} />
-                  <Route path="signup" element={<Signup />} />
-                  <Route path="logout" element={<Logout />} />
+               <Route element={<LoginPersistence />}>
+                  <Route path="/" element={<Layout />}>
+                     <Route path="login" element={<Login />} />
+                     <Route path="signup" element={<Signup />} />
 
-                  <Route element={<LoginPersistence />}>
                      <Route element={<AuthorizationRequired />}>
                         <Route index element={<Home />} />
                         <Route path="history" element={<History />} />
@@ -83,7 +81,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
                      </Route>
                   </Route>
                </Route>
-               
+
                <Route path="*" element={<NotFound />} />
             </Routes>
          </BrowserRouter>

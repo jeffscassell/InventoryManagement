@@ -10,8 +10,8 @@ export default function AdminNavBar() {
             <br />
 
             <div className="nav-list">
-                <span style={{ fontWeight: "bold" }}>Add Inventory</span>
-                <br />
+                {/* <span style={{ fontWeight: "bold" }}>Add Inventory</span>
+                <br /> */}
                 <NavLink to="/admin/add-book" className={({ isActive }) => isActive ? "nav-current" : ""}>Add Book</NavLink>
                 <br />
                 <NavLink to="/admin/add-device" className={({ isActive }) => isActive ? "nav-current" : ""}>Add Device</NavLink>

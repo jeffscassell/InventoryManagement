@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import Text from '../components/inputs/Text'
 import Email from '../components/inputs/Email'
 import Password from '../components/inputs/Password'
+import axios from '../api/axios'
 
 
 
@@ -34,7 +35,7 @@ export default function Signup() {
     const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{10,}$/
     const PHONE_REGEX = /^\d{3}[-. ]?\d{3}[-. ]?\d{4}$/
 
-    const SIGNUP_URL = "/api/signup"
+    const SIGNUP_URL = "/register"
     const navigate = useNavigate()
 
 
@@ -54,36 +55,43 @@ export default function Signup() {
         event.preventDefault()
 
         // if any errors, stop
-        if (errors.email || errors.firstName || errors.lastName || errors.phone || errors.password || errors.matchPassword)
+        if (Object.values(errors).some(error => error !== ""))
             return
 
         // TODO submit to API
-        // try {
-        //     const response = await axios.post(
-        //         SIGNUP_URL,
-        //         JSON.stringify({
-        //             email: formData.email,
-        //             firstName: formData.firstName,
-        //             lastName: formData.lastName,
-        //             phone: formData.phone,
-        //             password: formData.password
-        //         }),
-        //         {
-        //             headers: { "Content-Type": "application/json" },
-        //             withCredentials: true  // use the JWT http-only cookie
-        //         }
-        //     )
+        try {
+            const response = await axios.post(
+                SIGNUP_URL,
+                JSON.stringify({
+                    email: formData.email,
+                    firstName: formData.firstName,
+                    lastName: formData.lastName,
+                    phone: formData.phone,
+                    password: formData.password
+                }),
+                {
+                    headers: { "Content-Type": "application/json" },
+                    withCredentials: true  // use the JWT http-only cookie
+                }
+            )
 
-        //     // if we made it this far without any errors, continue to login page
-        //     navigate("/login")
-        // } catch (error) {
-        //     if (!error?.response)
-        //         setFeedback("No response from server")
-        //     else if (error.response?.status === 409)
-        //         setFeedback("Email is already registered")
-        //     else
-        //         setFeedback("Sign-up failed, unknown error")
-        // }
+            // TODO add navigation to email verification
+
+            // if we made it this far without any errors, continue to login page
+            navigate("/login")
+
+        } catch (error: any) {
+            if (!error?.response)
+                setFeedback("No response from server")
+            else {
+                const errorMessage = error.response?.data?.message
+
+                if (error.response?.status === 409)
+                    setFeedback(errorMessage)
+                else
+                    setFeedback("Sign-up failed, unknown error")
+            }
+        }
 
         // TODO remove after development
         console.log(formData)

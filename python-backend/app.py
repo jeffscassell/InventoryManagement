@@ -2,6 +2,7 @@ from flask import Flask, jsonify, redirect, request, make_response, Response
 from flask_cors import CORS
 import jwt
 import bcrypt
+import base64
 import datetime
 from typing import Callable, Any, TypedDict
 from functools import wraps
@@ -164,6 +165,18 @@ def refreshAccessToken():
         return makeMessage("Refresh token has expired"), 403
     except jwt.InvalidTokenError:
         return makeMessage("Invalid refresh token"), 401
+
+
+@app.route("/logout", methods=["POST"])
+def logout():
+    
+    response = make_response(makeMessage("Logged out successfully"))
+    
+    # clear the client's refresh token cookie
+    # response.set_cookie("refreshToken", "", expires=0)
+    response.delete_cookie("refreshToken", "/", "localhost")
+    
+    return response
     
 
 @app.route("/register", methods=["POST"])
@@ -173,8 +186,8 @@ def register():
     email = formData.get("email")
     firstName = formData.get("firstName")
     lastName = formData.get("lastName")
-    phone = formData.get("phone", "")  # use an empty string if blank, since it's an optional field
-    password: str = formData.get("password", "")  # if password isn't there, use an empty string (for typing)
+    phone = formData.get("phone", "")  # use an empty string if blank, for typing
+    password: str = formData.get("password", "")
     
     if (not email or not firstName or not lastName or not password):
         return makeMessage("Email, first and last name, and password are required fields"), 400
@@ -189,34 +202,20 @@ def register():
     except DatabaseConnectionError:
         returnDatabaseConnectionError()
         
-    # hash password for secure storage in database
-    passwordBytes = password.encode()  # convert string to bytes
-    hashedPassword = bcrypt.hashpw(passwordBytes, bcrypt.gensalt())
+    hashedPassword = hashPassword(password)
     
     try:
         database.createUser(
             email = email,
             firstName = firstName,
             lastName = lastName,
-            password = password,
+            hashedPassword = hashedPassword,
             phone = phone
         )
     except DatabaseConnectionError:
         returnDatabaseConnectionError()
     
     return makeMessage("User registered successfully"), 201
-
-
-@app.route("/logout", methods=["POST"])
-def logout():
-    
-    response = make_response(makeMessage("Logged out successfully"))
-    
-    # clear the client's refresh token cookie
-    # response.set_cookie("refreshToken", "", expires=0)
-    response.delete_cookie("refreshToken", "/", "localhost")
-    
-    return response
 
 
 @app.route("/books", methods=["GET", "POST"])
@@ -265,6 +264,23 @@ def viewItem(inventorySerial):
 #==========
 # FUNCTIONS
 #==========
+
+
+def hashPassword(password: str) -> str:
+    passwordBytes = password.encode()  # convert password string to bytes
+    hashedPasswordBytes = bcrypt.hashpw(passwordBytes, bcrypt.gensalt())  # hash and salt the bytes
+    
+    # convert raw hashed bytes (e.g., 0xFE) into base64 encoded bytes (still 0x0e, or similiar). this is crucial,
+    # because the bytes have now been grouped in such a way that they can be represented as ASCII (e.g., aeT79p==).
+    # this is necessary because raw bytes (0xFF) could potentially be a non-printable character that cannot convert into a string
+    # (e.g., linefeed, carriage return, etc.)
+    base64HashedPasswordBytes = base64.b64encode(hashedPasswordBytes)
+    base64HashedPasswordString = base64HashedPasswordBytes.decode()  # convert bytes back into string
+    return base64HashedPasswordString
+
+
+def passwordsMatch(password: str, hashedPassword: str) -> bool:
+    return bcrypt.checkpw(password.encode(), base64.b64decode(hashedPassword.encode()))
 
 
 # accepts a function that takes in any number/type of arguments, and returns any value

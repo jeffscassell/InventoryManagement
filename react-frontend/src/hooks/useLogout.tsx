@@ -12,7 +12,10 @@ export default function useLogout() {
         })
         
         try {
-            await axios.post("/logout", {}, { withCredentials: true })
+            await axios.post("/logout",
+                {},
+                { withCredentials: true }
+            )
         } catch (error) {
             console.error(error)
         }

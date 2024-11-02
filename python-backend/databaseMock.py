@@ -24,7 +24,7 @@ class MockDatabase():
             raise EmailAlreadyExistsError
         return
         
-    def createUser(self, email: str, firstName: str, lastName: str, password: str, phone: str = "") -> None:
+    def createUser(self, email: str, firstName: str, lastName: str, hashedPassword: str, phone: str = "") -> None:
         return
         
     def getNewInventorySerial(self) -> str:

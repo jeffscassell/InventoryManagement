@@ -1,6 +1,7 @@
 from flask import Flask, jsonify, redirect, request, make_response, Response
 from flask_cors import CORS
 import jwt
+import bcrypt
 import datetime
 from typing import Callable, Any, TypedDict
 from functools import wraps
@@ -12,7 +13,7 @@ from databaseMock import MockDatabase
 from attributeValidator import AttributeValidator
 from user import User
 from record import Record
-from exceptions import DatabaseConnectionError, InvalidLoginError
+from exceptions import DatabaseConnectionError, InvalidLoginError, EmailAlreadyExistsError
 
 
 
@@ -59,7 +60,6 @@ if not ACCESS_TOKEN_SECRET or not REFRESH_TOKEN_SECRET:
     raise Exception("Problem retrieving JWT secrets from environment variables")
 
 database: MockDatabase = MockDatabase()
-unallowedCharacters = ["/", ";"]
 
 
 
@@ -93,43 +93,29 @@ def login():
     
     # gatekeepers
     if (not userEmail or not userPassword):  # missing email or password
-        return makeErrorMessage("Missing username or password"), 400
-    # elif (not inputIsSanitary(userEmail, 40)):  # TODO email validation
-    #     return {"error": f"Email max length is 40 characters, and the following characters are unallowed: {unallowedCharacters}"}, 400
-    # elif (not inputIsSanitary(userPassword, 20)):  # TODO password validation
-    #     return {"error": f"Password max length is 20 characters, and the following characters are unallowed: {unallowedCharacters}"}, 400
+        return makeMessage("Missing username or password"), 400
+    
+    # todo input validation
+    
     try:
         database.isValidLogin(userEmail, userPassword)
     except InvalidLoginError:
-        return makeErrorMessage("Invalid login credentials"), 401
+        return makeMessage("Invalid login credentials"), 401
     except DatabaseConnectionError:
-        return makeErrorMessage("Problem connecting to database"), 500
+        returnDatabaseConnectionError()
 
     
     # if we made it past the gatekeepers, do work
     try:
         user: User = database.readUserByEmail(userEmail)
     except DatabaseConnectionError:
-        return makeErrorMessage("Problem connecting to database"), 500
+        returnDatabaseConnectionError()
     
     # short-lived access token JWT, only valid for 15 minutes
     accessToken = makeAccessToken(user)
     
     # long-lived refresh token JWT, good for 24 hours
-    refreshToken = jwt.encode({
-        "user": {
-            "id": user.id,
-            "firstName": user.firstName,
-            "lastName": user.lastName,
-            "email": user.email,
-            "phone": user.phone,
-            "isAdmin": user.isAdmin,
-            "isFrozen": user.isFrozen
-        },
-        "exp": datetime.datetime.now() + datetime.timedelta(days=1),
-        "iat": datetime.datetime.now(),
-        "sub": "refresh"
-    }, REFRESH_TOKEN_SECRET, algorithm="HS256")
+    refreshToken = makeRefreshToken(user)
     
     # send access token in response body
     response = make_response(jsonify({
@@ -149,13 +135,18 @@ def login():
 
 
 @app.route("/refresh", methods=["GET"])
-def refresh():
+def refreshAccessToken():
+    """
+    When a client's access token has expired it requests a new one from this function.
+    The client will send their refresh token, which lives in a HTTP-only cookie, to create
+    the new access token.
+    """
     
     # get refresh token from cookie
     refreshToken = request.cookies.get("refreshToken")
     
     if not refreshToken:
-        return makeErrorMessage("Refresh token is missing"), 401
+        return makeMessage("Refresh token is missing"), 401
     
     try:
         # verify refresh token
@@ -170,15 +161,50 @@ def refresh():
         return jsonify({"accessToken": newAccessToken})
     
     except jwt.ExpiredSignatureError:
-        return makeErrorMessage("Refresh token has expired"), 403
+        return makeMessage("Refresh token has expired"), 403
     except jwt.InvalidTokenError:
-        return makeErrorMessage("Invalid refresh token"), 401
+        return makeMessage("Invalid refresh token"), 401
     
 
 @app.route("/register", methods=["POST"])
 def register():
-    # TODO add user registration
-    return {}
+    formData: dict = request.get_json()
+    
+    email = formData.get("email")
+    firstName = formData.get("firstName")
+    lastName = formData.get("lastName")
+    phone = formData.get("phone", "")  # use an empty string if blank, since it's an optional field
+    password: str = formData.get("password", "")  # if password isn't there, use an empty string (for typing)
+    
+    if (not email or not firstName or not lastName or not password):
+        return makeMessage("Email, first and last name, and password are required fields"), 400
+    
+    # TODO validate inputs
+    
+    # check for duplicate in database
+    try:
+        database.checkNewEmailExists(email)
+    except EmailAlreadyExistsError:
+        return makeMessage("Email is already registered"), 409
+    except DatabaseConnectionError:
+        returnDatabaseConnectionError()
+        
+    # hash password for secure storage in database
+    passwordBytes = password.encode()  # convert string to bytes
+    hashedPassword = bcrypt.hashpw(passwordBytes, bcrypt.gensalt())
+    
+    try:
+        database.createUser(
+            email = email,
+            firstName = firstName,
+            lastName = lastName,
+            password = password,
+            phone = phone
+        )
+    except DatabaseConnectionError:
+        returnDatabaseConnectionError()
+    
+    return makeMessage("User registered successfully"), 201
 
 
 @app.route("/logout", methods=["POST"])
@@ -223,15 +249,14 @@ def addIO_Cable():
     return {}
 
 
-# search through the entire inventory
+# return inventory groups
 @app.route("/inventory")
 def inventory():
     
-    # don't forget to disable caching
     return {}
 
 
-# view a specific item in the inventory
+# retrieve a specific item from inventory
 @app.route("/item/<inventorySerial>")
 def viewItem(inventorySerial):
     return inventorySerial
@@ -254,7 +279,7 @@ def tokenRequired(function: Callable[..., Any]) -> Callable[..., Any]:
         # check if access token is in header
         authorizationHeader = request.headers.get("Authorization")
         if (not authorizationHeader):
-            return makeErrorMessage("Missing access token"), 401
+            return makeMessage("Missing access token"), 401
         
         try:
             # extract token from header, in format "Bearer <token>"
@@ -263,9 +288,9 @@ def tokenRequired(function: Callable[..., Any]) -> Callable[..., Any]:
             # verify token
             tokenData: JwtToken = jwt.decode(token, ACCESS_TOKEN_SECRET, algorithms=["HS256"])
         except jwt.ExpiredSignatureError:
-            return makeErrorMessage("Access token has expired"), 403
+            return makeMessage("Access token has expired"), 403
         except jwt.InvalidTokenError:
-            return makeErrorMessage("Invalid access token"), 401
+            return makeMessage("Invalid access token"), 401
         
         # check for admin privilege when required
         # if (adminRequired):
@@ -277,11 +302,12 @@ def tokenRequired(function: Callable[..., Any]) -> Callable[..., Any]:
     return verifyToken
 
 
-def makeErrorMessage(error: str) -> Response:
-    return jsonify({"error": error})
+def returnDatabaseConnectionError() -> tuple[Response, int]:
+    return makeMessage("Problem connecting to database"), 500
 
 
 def makeMessage(message: str) -> Response:
+    """ Creates a JSON with a "message" key, with the passed argument as its value. For use as a Response object. """
     return jsonify({"message": message})
 
 
@@ -300,21 +326,23 @@ def makeAccessToken(user: User) -> str:
         "iat": datetime.datetime.now(),
         "sub": "access"
     }, ACCESS_TOKEN_SECRET, algorithm="HS256")
-
-
-def inputIsSanitary(input: str, maxLength: int):
-    """
-    Checks the passed string for adherence to whatever limitations we impose (6 characters
-    in the username, etc.)
-    """
-
-    if len(input) > maxLength:
-        return False
-    for character in unallowedCharacters:
-        if character in input:
-            return False
-        
-    return True
+    
+    
+def makeRefreshToken(user: User) -> str:
+    return jwt.encode({
+        "user": {
+            "id": user.id,
+            "firstName": user.firstName,
+            "lastName": user.lastName,
+            "email": user.email,
+            "phone": user.phone,
+            "isAdmin": user.isAdmin,
+            "isFrozen": user.isFrozen
+        },
+        "exp": datetime.datetime.now() + datetime.timedelta(days=1),
+        "iat": datetime.datetime.now(),
+        "sub": "refresh"
+    }, REFRESH_TOKEN_SECRET, algorithm="HS256")
 
 
 

@@ -28,6 +28,7 @@ export default function Login() {
     // async due to interacting with API
     async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault()
+        setFeedback("")
 
         try {
             const response = await axios.post(
@@ -38,10 +39,7 @@ export default function Login() {
                     withCredentials: true
                 }
             )
-            const data = response.data
-            console.log(data)
-            const accessToken = data?.accessToken
-            console.log(accessToken)
+            const accessToken = response?.data?.accessToken
 
             setAuthorization({ accessToken })
             setFormData(formStartingState)
@@ -52,7 +50,7 @@ export default function Login() {
             if (!error?.response) {
                 setFeedback("No response from server")
             } else {
-                const errorMessage = error.response?.data?.error
+                const errorMessage = error.response?.data?.message
                 const status = error.response?.status
 
                 if (status === 400) {

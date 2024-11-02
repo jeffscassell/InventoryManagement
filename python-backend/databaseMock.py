@@ -3,7 +3,7 @@ from inventoryItem import InventoryItem
 from user import User
 from inventoryItemAttributes import InventoryItemAttributes
 from inventoryItem import InventoryItem
-from exceptions import InvalidLoginError
+from exceptions import InvalidLoginError, EmailAlreadyExistsError
 
 
 
@@ -18,6 +18,14 @@ class MockDatabase():
             return True
         
         raise InvalidLoginError
+    
+    def checkNewEmailExists(self, email: str) -> None:
+        if (email == "tyler.durden@utsa.edu" or email == "john.smith@utsa.edu"):
+            raise EmailAlreadyExistsError
+        return
+        
+    def createUser(self, email: str, firstName: str, lastName: str, password: str, phone: str = "") -> None:
+        return
         
     def getNewInventorySerial(self) -> str:
         return "ICF-1000"

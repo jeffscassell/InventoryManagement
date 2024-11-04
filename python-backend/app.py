@@ -167,7 +167,7 @@ def login():
 def refreshAccessToken():
     """
     When a client's access token has expired it requests a new one from this function.
-    The client will send their refresh token, which lives in a HTTP-only cookie, to create
+    The client will send their refresh token, which lives in an HTTP-only cookie, to create
     the new access token.
     """
     
@@ -245,8 +245,8 @@ def register():
 # todo fetch single inventory item (need serial number)
 
 
-@app.route("/inventoryItem/<string:type>", defaults={"id": None}, methods=["POST"])
-@app.route("/inventoryItem/<string:type>/<int:id>", methods=["GET", "PATCH", "DELETE"])
+@app.route("/allItems/<string:type>", defaults={"id": None}, methods=["POST"])
+@app.route("/allItems/<string:type>/<int:id>", methods=["GET", "PATCH", "DELETE"])
 @tokenRequired
 def handleInventoryItem(user: User, type: str, id: int):
     if (not type in ItemTypes):
@@ -282,7 +282,7 @@ def handleInventoryItem(user: User, type: str, id: int):
     
         # todo figure out how (or if) i want to return the exact errors to the frontend
         if (len(errors) > 0):
-            return makeMessage("Validation errors!"), HTTPStatus.BAD_REQUEST
+            return jsonify({"errors": errors}), HTTPStatus.BAD_REQUEST
         
         # todo implement ORM instead of raw SQL.. it's just gonna save a lot of time
         # todo return the serial numbers for every item added
@@ -297,18 +297,43 @@ def handleInventoryItem(user: User, type: str, id: int):
         return jsonify({"serials": serials}), HTTPStatus.CREATED
     
     
-    ### with id (fetching, updating, or deleting an item)
-    
-    # fetch does not require admin privilege
     if (id and request.method == "GET"):
         items = database.readAllItemsById(type, id)
         return jsonify(items)
     
-    # patch requires admin privilege
     
-    # delete requires admin privilege
+    if (id and request.method == "PATCH"):
+        if (not user.isAdmin):
+            return HTTPStatus.FORBIDDEN
+        
+        # todo implement updates to all items of a matching id
+    
+    
+    if (id and request.method == "DELETE"):
+        if (not user.isAdmin):
+            return HTTPStatus.FORBIDDEN
+        
+        # todo implement soft delete of all items of a matching id
+    
     
     return {}, HTTPStatus.NOT_FOUND
+
+
+# access a single, specific item from inventory
+@app.route("/singleItem/<string:inventorySerial>", methods=["GET", "PATCH", "DELETE"])
+@tokenRequired
+def viewItem(user: User, inventorySerial: str):
+    
+    # todo implement fetching an item
+    # no admin required
+    
+    # todo implement updating an item
+    # admin required
+    
+    # todo implement soft deleting an item
+    # admin required
+    
+    return {}
 
 
 # return all inventory groups (4 of Book A, 3 Ring Doorbells, etc.)
@@ -318,12 +343,6 @@ def inventory():
     # TODO implement caching
     
     return {}
-
-
-# retrieve a specific item from inventory
-@app.route("/item/<inventorySerial>")
-def viewItem(inventorySerial):
-    return inventorySerial
 
 
 #==========
@@ -353,7 +372,11 @@ def returnDatabaseConnectionError() -> tuple[Response, int]:
 
 
 def makeMessage(message: str) -> Response:
-    """ Creates a JSON with a "message" key, with the passed argument as its value. For use as a Response object. """
+    """
+    Creates a JSON with a "message" key, with the passed argument as its value. For use as a Response object.
+    Can be used in conjuction with HTTP status codes, such as:
+    return makeMessage("Success"), 200
+    """
     return jsonify({"message": message})
 
 

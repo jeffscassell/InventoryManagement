@@ -1,11 +1,11 @@
 import React from 'react'
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom'
-import { Book, IO_Cable, Device, Equipment } from '../sampleItems'
+import { Book, Cable, Device, Equipment } from '../sampleItems'
 
 
 import { sampleInventoryItems } from '../sampleItems'
 
-export type ItemType = Book | Device | Equipment | IO_Cable
+export type ItemType = Book | Device | Equipment | Cable
 
 export default function ItemDetail() {
     const navigate = useNavigate()

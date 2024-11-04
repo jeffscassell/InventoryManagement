@@ -28,8 +28,8 @@ export default function AdminNavBar() {
             <NavLink to="/admin/edit-inventory" className={({ isActive }) => isActive ? "nav-current" : ""}>Edit Inventory</NavLink>
             <br />
 
-            <NavLink to="/admin/retire-inventory" className={({ isActive }) => isActive ? "nav-current" : ""}>Retire Inventory</NavLink>
-            <br />
+            {/* <NavLink to="/admin/retire-inventory" className={({ isActive }) => isActive ? "nav-current" : ""}>Retire Inventory</NavLink>
+            <br /> */}
 
             <NavLink to="/admin/manage-users" className={({ isActive }) => isActive ? "nav-current" : ""}>Manage Users</NavLink>
             <br />

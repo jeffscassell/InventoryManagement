@@ -38,7 +38,7 @@ import AddIO_Cable from './pages/Admin/AddInventory/AddIO_Cable.tsx'
 // managing inventory
 import CheckInInventory from './pages/Admin/CheckInInventory.tsx'
 import EditInventory from './pages/Admin/EditInventory.tsx'
-import RetireInventory from './pages/Admin/RetireInventory.tsx'
+// import RetireInventory from './pages/Admin/RetireInventory.tsx'
 
 // managing users
 import ManageUsers from './pages/Admin/ManageUsers.tsx'
@@ -72,7 +72,6 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
                               <Route path="add-equipment" element={<AddEquipment />} />
                               <Route path="add-io-cable" element={<AddIO_Cable />} />
                               <Route path="edit-inventory" element={<EditInventory />} />
-                              <Route path="retire-inventory" element={<RetireInventory />} />
 
                               <Route path="manage-users" element={<ManageUsers />} />
                               <Route path="user-records/:id" element={<UserRecords />} />

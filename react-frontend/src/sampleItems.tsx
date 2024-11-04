@@ -297,7 +297,7 @@ export const equipment: Equipment[] = [
     }
 ]
 
-export interface IO_CableGroup {
+export interface CableGroup {
     cableId: string,
     type: string,
     version: string | null,
@@ -311,7 +311,7 @@ export interface IO_CableGroup {
     inventorySerials: string[]
 }
 
-export const cableGroups: IO_CableGroup[] = [
+export const cableGroups: CableGroup[] = [
     {
         cableId: "0",
         type: "Power",
@@ -351,7 +351,7 @@ export const cableGroups: IO_CableGroup[] = [
     }
 ]
 
-export interface IO_Cable {
+export interface Cable {
     itemId: string,
     cableId: string,
     inventorySerial: string,
@@ -366,7 +366,7 @@ export interface IO_Cable {
     currentHolder: string | null
 }
 
-export const cables: IO_Cable[] = [
+export const cables: Cable[] = [
     {
         itemId: "8",
         cableId: "0",

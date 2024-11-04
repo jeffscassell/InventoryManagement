@@ -126,6 +126,7 @@ def login():
     
     # todo input validation
     
+    # todo replace with ORM
     try:
         database.isValidLogin(userEmail, userPassword)
     except InvalidLoginError:
@@ -135,6 +136,7 @@ def login():
 
     
     # if we made it past the gatekeepers, do work
+    # todo replace with ORM
     try:
         user: User = database.readUserByEmail(userEmail)
     except DatabaseConnectionError:
@@ -224,6 +226,8 @@ def register():
     
     hashedPassword = hashPassword(password)
     
+    # todo replace with ORM
+    
     try:
         database.createUser(
             email = email,
@@ -240,20 +244,21 @@ def register():
     return makeMessage("User registered successfully"), HTTPStatus.CREATED
 
 
-# todo fetch all inventory groups
-# todo fetch all groups of a single inventory item (need type and id)
-# todo fetch single inventory item (need serial number)
-
-
-@app.route("/allItems/<string:type>", defaults={"id": None}, methods=["POST"])
-@app.route("/allItems/<string:type>/<int:id>", methods=["GET", "PATCH", "DELETE"])
+@app.route("/allItems/<string:type>", defaults={"id": None}, methods=["POST"])  # add a new item
+@app.route("/allItems/<string:type>/<int:id>", methods=["GET", "PATCH", "DELETE"])  # fetch, update, or delete an item group
 @tokenRequired
 def handleInventoryItem(user: User, type: str, id: int):
+    """
+    Handle a single group of a single inventory item (need type, optional id for a specific item).
+    i.e., retrieve information on all instances of the "Linux Basics for Hackers" book.
+    """
+    
     if (not type in ItemTypes):
         return makeMessage("Invalid item type"), HTTPStatus.BAD_REQUEST
     
     
-    if (not id and request.method == "POST"):
+    # add new item
+    if (id == None and request.method == "POST"):
         if (not user.isAdmin):
             return makeMessage("Admin privilege required"), HTTPStatus.FORBIDDEN
     
@@ -277,7 +282,7 @@ def handleInventoryItem(user: User, type: str, id: int):
                 errors = AttributeValidator.validateDevice(itemData)
             case ItemTypes.EQUIPMENT:
                 errors = AttributeValidator.validateEquipment(itemData)
-            case ItemTypes.IO_CABLE:
+            case ItemTypes.CABLE:
                 errors = AttributeValidator.validateIO_Cable(itemData)
     
         # todo figure out how (or if) i want to return the exact errors to the frontend
@@ -297,32 +302,44 @@ def handleInventoryItem(user: User, type: str, id: int):
         return jsonify({"serials": serials}), HTTPStatus.CREATED
     
     
-    if (id and request.method == "GET"):
-        items = database.readAllItemsById(type, id)
+    # get all items of item id
+    if (id != None and request.method == "GET"):
+        items: list[dict[str, Any]] = []
+        
+        # todo update with ORM
+        try:
+            items = database.readAllItemsById(type, id)
+        except DatabaseConnectionError:
+            returnDatabaseConnectionError()
+            
         return jsonify(items)
     
     
-    if (id and request.method == "PATCH"):
+    # update all items of item id
+    if (id != None and request.method == "PATCH"):
         if (not user.isAdmin):
             return HTTPStatus.FORBIDDEN
         
         # todo implement updates to all items of a matching id
     
-    
-    if (id and request.method == "DELETE"):
+    # soft delete all items of item id
+    if (id != None and request.method == "DELETE"):
         if (not user.isAdmin):
             return HTTPStatus.FORBIDDEN
         
         # todo implement soft delete of all items of a matching id
     
     
-    return {}, HTTPStatus.NOT_FOUND
+    return makeMessage("Not found"), HTTPStatus.NOT_FOUND
 
 
-# access a single, specific item from inventory
 @app.route("/singleItem/<string:inventorySerial>", methods=["GET", "PATCH", "DELETE"])
 @tokenRequired
 def viewItem(user: User, inventorySerial: str):
+    """
+    Access a singular, specific item from inventory. Returns the item details as well as its type.
+    e.g., fetch the single "Linux Basics for Hackers" book with the specified inventory serial.
+    """
     
     # todo implement fetching an item
     # no admin required
@@ -333,16 +350,89 @@ def viewItem(user: User, inventorySerial: str):
     # todo implement soft deleting an item
     # admin required
     
-    return {}
+    return {}, HTTPStatus.NOT_FOUND
 
 
-# return all inventory groups (4 of Book A, 3 Ring Doorbells, etc.)
-@app.route("/inventory")
+# todo fetch features
+
+
+@app.route("/inventory", methods=["GET"])
 def inventory():
+    """
+    Return all inventory item groups of all item types. e.g., 4 "Linux Basics for Hackers" books and
+    2 "C Programming" books, 3 "Ring Doorbell" devices, etc.).
+    An expensive call to make to the database.
+    """
     
-    # TODO implement caching
+    # TODO implement caching (use a global to track when any of the items change to clear cache, or modify cache directly with change)
     
-    return {}
+    # fetch all book groups
+    bookGroups = []
+    try:
+        bookGroups = database.readAllItemGroups(ItemTypes.BOOK)
+    except DatabaseConnectionError:
+        returnDatabaseConnectionError()
+        
+    # fetch all device groups
+    deviceGroups = []
+    try:
+        deviceGroups = database.readAllItemGroups(ItemTypes.DEVICE)
+    except DatabaseConnectionError:
+        returnDatabaseConnectionError()
+    
+    # fetch all equipment groups
+    equipmentGroups = []
+    try:
+        equipmentGroups = database.readAllItemGroups(ItemTypes.EQUIPMENT)
+    except DatabaseConnectionError:
+        returnDatabaseConnectionError()
+        
+    # fetch all cable groups
+    cableGroups = []
+    try:
+        cableGroups = database.readAllItemGroups(ItemTypes.CABLE)
+    except DatabaseConnectionError:
+        returnDatabaseConnectionError()
+    
+    
+    itemGroups = {"itemGroups": {
+        "books": bookGroups,
+        "devices": deviceGroups,
+        "equipment": equipmentGroups,
+        "cables": cableGroups
+    }}
+    
+    return jsonify(itemGroups)
+
+
+@app.route("/users", defaults={"id": None}, methods=["GET"])
+@app.route("/users/<int:id>", methods=["PATCH", "DELETE"])
+@tokenRequired
+def handleUsers(user: User, id: int):
+    # admin required for everything
+    # todo get all users
+    
+    # todo update a user (freeze or make admin)
+    
+    # todo soft delete a user
+    
+    return {}, HTTPStatus.NOT_FOUND
+
+
+@app.route("/records", defaults={"id": None}, methods=["GET"])
+@app.route("/records/<int:id>", methods=["GET", "PATCH", "DELETE"])
+@tokenRequired
+def handleRecords(user: User, id: int):
+    # todo get all open records from current user
+    # no admin required
+    
+    # todo get all records, open and closed, from current user
+    # no admin required
+    
+    # todo get all records, open and closed, from a specific user
+    # admin required for pulling
+    
+    return {}, HTTPStatus.NOT_FOUND
 
 
 #==========
@@ -391,7 +481,7 @@ def makeAccessToken(user: User) -> str:
             "isAdmin": user.isAdmin,
             "isFrozen": user.isFrozen
         },
-        "exp": datetime.datetime.now() + datetime.timedelta(minutes=15),
+        "exp": datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=15),
         "iat": datetime.datetime.now(),
         "sub": "access"
     }, ACCESS_TOKEN_SECRET, algorithm="HS256")
@@ -408,7 +498,7 @@ def makeRefreshToken(user: User) -> str:
             "isAdmin": user.isAdmin,
             "isFrozen": user.isFrozen
         },
-        "exp": datetime.datetime.now() + datetime.timedelta(days=1),
+        "exp": datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=1),
         "iat": datetime.datetime.now(),
         "sub": "refresh"
     }, REFRESH_TOKEN_SECRET, algorithm="HS256")

@@ -4,8 +4,8 @@ from enum import StrEnum
 class ItemTypes(StrEnum):
     BOOK = "Books"
     DEVICE = "Devices"
-    IO_CABLE = "IO_Cables"
     EQUIPMENT = "Equipment"
+    CABLE = "Cables"
     
 class AddressTypes(StrEnum):
     IPV4 = "IPv4"

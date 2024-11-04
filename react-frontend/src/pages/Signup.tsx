@@ -32,7 +32,7 @@ export default function Signup() {
     
     const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]{1,}\.[a-zA-Z0-9._%+-]{1,}@(utsa|my.utsa).edu$/
     const NAME_REGEX = /^[a-zA-Z' -]{2,}$/
-    const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{10,}$/
+    const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@#$!%*?&])[A-Za-z\d@#$!%*?&]{10,}$/
     const PHONE_REGEX = /^\d{3}[-. ]?\d{3}[-. ]?\d{4}$/
 
     const SIGNUP_URL = "/register"
@@ -53,12 +53,12 @@ export default function Signup() {
 
     async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault()
+        setFeedback("")
 
         // if any errors, stop
         if (Object.values(errors).some(error => error !== ""))
             return
 
-        // TODO submit to API
         try {
             const response = await axios.post(
                 SIGNUP_URL,
@@ -71,7 +71,7 @@ export default function Signup() {
                 }),
                 {
                     headers: { "Content-Type": "application/json" },
-                    withCredentials: true  // use the JWT http-only cookie
+                    withCredentials: true  // use the refresh token stored in the http-only cookie
                 }
             )
 
@@ -84,17 +84,12 @@ export default function Signup() {
             if (!error?.response)
                 setFeedback("No response from server")
             else {
-                const errorMessage = error.response?.data?.message
-
                 if (error.response?.status === 409)
-                    setFeedback(errorMessage)
+                    setFeedback(error.response?.data?.message)
                 else
                     setFeedback("Sign-up failed, unknown error")
             }
         }
-
-        // TODO remove after development
-        console.log(formData)
     }
 
 
@@ -182,6 +177,9 @@ export default function Signup() {
     return (
         <div className="signup">
             <form onSubmit={handleSubmit}>
+                {feedback && <p style={{ color: "red" }}>{feedback}</p>}
+                <br />
+
                 <Email id="email" value={formData.email} label="Email" required={true} autoComplete="off" onChange={handleChange} />
                 {errors.email && <p style={{ color: "red" }}>{errors.email}</p>}
                 <br />

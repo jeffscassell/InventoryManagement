@@ -15,7 +15,8 @@ from databaseMock import MockDatabase
 from attributeValidator import AttributeValidator
 from user import User
 from record import Record
-from exceptions import DatabaseConnectionError, InvalidLoginError, EmailAlreadyExistsError
+from exceptions import DatabaseConnectionError, InvalidLoginError, EntryAlreadyExistsError
+from labTypes import ItemTypes, AddressTypes
 
 
 
@@ -29,19 +30,12 @@ from exceptions import DatabaseConnectionError, InvalidLoginError, EmailAlreadyE
 # static_folder = static -- static objects like pictures, CSS sheets
 app = Flask("LabInventory", static_folder="staticFiles")
 
-# flask_session
-# performs server-side session management (Flask's built-in session management goes into client side)
-# ref: https://flask-session.readthedocs.io/en/latest/
-SESSION_TYPE = "filesystem"  # slow because it stores on disk rather than memory, but no setup/server
-PERMANENT_SESSION_LIFETIME = 1800  # sessions last 30 minutes, or 1,800 seconds
-app.config.from_object(__name__)  # reads the above variables into the app's config directly from this file
-
 #! current configuration isn't specific and allows all methods and authorization on all routes
 # configure specifics for CORS (cross origin resource sharing)
 CORS(app, resources={
     r"/*": {  # all routes
         "origins": ["http://localhost:*"],
-        "methods": ["GET", "POST", "PUT", "DELETE"],
+        "methods": ["GET", "POST", "PATCH", "DELETE"],
         "allow_headers": ["Content-Type", "Authorization"],
         "expose_headers": ["Content-Type", "Authorization", "Set-Cookie"],
         "supports_credentials": True
@@ -220,7 +214,7 @@ def register():
     email = formData.get("email")
     firstName = formData.get("firstName")
     lastName = formData.get("lastName")
-    phone = formData.get("phone", "")  # use an empty string if blank, for typing
+    phone: str = formData.get("phone", "")  # use an empty string if blank, for typing
     password: str = formData.get("password", "")
     
     if (not email or not firstName or not lastName or not password):
@@ -228,14 +222,6 @@ def register():
     
     # TODO validate inputs
     
-    # check for duplicate in database
-    try:
-        database.checkNewEmailExists(email)
-    except EmailAlreadyExistsError:
-        return makeMessage("Email is already registered"), HTTPStatus.CONFLICT
-    except DatabaseConnectionError:
-        returnDatabaseConnectionError()
-        
     hashedPassword = hashPassword(password)
     
     try:
@@ -246,42 +232,83 @@ def register():
             hashedPassword = hashedPassword,
             phone = phone
         )
+    except EntryAlreadyExistsError:
+        return makeMessage("Email is already registered"), HTTPStatus.CONFLICT
     except DatabaseConnectionError:
         returnDatabaseConnectionError()
     
     return makeMessage("User registered successfully"), HTTPStatus.CREATED
 
 
-@app.route("/book", defaults={"id": None}, methods=["POST"])
-@app.route("/book/<int:id>", methods=["GET"])
+# todo fetch all inventory groups
+# todo fetch all groups of a single inventory item (need type and id)
+# todo fetch single inventory item (need serial number)
+
+
+@app.route("/inventoryItem/<string:type>", defaults={"id": None}, methods=["POST"])
+@app.route("/inventoryItem/<string:type>/<int:id>", methods=["GET", "PATCH", "DELETE"])
 @tokenRequired
-def books(user: User, id: int):
-    # convert JSON to InventoryItemAttributes
-
-    # validate
-
-    # if validation errors, return to page and populate page's fields, report errors
-
-    # if no errors, create inventory item in database
-
-    # return to same page, empty the fields, report success
-
-    return {}
-
-
-@app.route("/add/device", methods=["GET", "POST"])
-def addDevice():
-    return {}
-
-
-@app.route("/add/equipment", methods=["GET", "POST"])
-def addEquipment():
-    return {}
-
-
-@app.route("/add/io_cable", methods=["GET", "POST"])
-def addIO_Cable():
-    return {}
+def handleInventoryItem(user: User, type: str, id: int):
+    if (not type in ItemTypes):
+        return makeMessage("Invalid item type"), HTTPStatus.BAD_REQUEST
+    
+    
+    if (not id and request.method == "POST"):
+        if (not user.isAdmin):
+            return makeMessage("Admin privilege required"), HTTPStatus.FORBIDDEN
+    
+        itemData: dict = request.get_json()
+        quantityStr: str = itemData.get("quantity", "")
+        quantityInt: int  # to make typing happy about quantity being a str, convert to int ahead
+        
+        if (not quantityStr):
+            return makeMessage("Quantity required"), HTTPStatus.BAD_REQUEST
+        elif (quantityStr.isdecimal()):
+            quantityInt = int(quantityStr)
+        else:
+            return makeMessage("Quantity must be a positive number"), HTTPStatus.BAD_REQUEST
+        
+        errors = {}
+        
+        match type:
+            case ItemTypes.BOOK:
+                errors = AttributeValidator.validateBook(itemData)
+            case ItemTypes.DEVICE:
+                errors = AttributeValidator.validateDevice(itemData)
+            case ItemTypes.EQUIPMENT:
+                errors = AttributeValidator.validateEquipment(itemData)
+            case ItemTypes.IO_CABLE:
+                errors = AttributeValidator.validateIO_Cable(itemData)
+    
+        # todo figure out how (or if) i want to return the exact errors to the frontend
+        if (len(errors) > 0):
+            return makeMessage("Validation errors!"), HTTPStatus.BAD_REQUEST
+        
+        # todo implement ORM instead of raw SQL.. it's just gonna save a lot of time
+        # todo return the serial numbers for every item added
+        for _ in range(quantityInt):
+            break
+        
+        # todo remove after development
+        serials = []
+        for x in range(quantityInt):
+            serials.append(f"ICF-0000{x}")
+        
+        return jsonify({"serials": serials}), HTTPStatus.CREATED
+    
+    
+    ### with id (fetching, updating, or deleting an item)
+    
+    # fetch does not require admin privilege
+    if (id and request.method == "GET"):
+        items = database.readAllItemsById(type, id)
+        return jsonify(items)
+    
+    # patch requires admin privilege
+    
+    # delete requires admin privilege
+    
+    return {}, HTTPStatus.NOT_FOUND
 
 
 # return all inventory groups (4 of Book A, 3 Ring Doorbells, etc.)
@@ -367,7 +394,3 @@ def makeRefreshToken(user: User) -> str:
 
 if __name__ == "__main__":
     app.run(debug=True)
-
-
-
-class UnsanitaryInputError(Exception): ...

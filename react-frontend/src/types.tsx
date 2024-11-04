@@ -24,11 +24,17 @@ export interface Feature {
     checked: boolean
 }
 
-export enum ItemType {
+export enum ItemTypes {
     BOOK = "Books",
     DEVICE = "Devices",
     EQUIPMENT = "Equipment",
     CABLE = "Cables"
+}
+
+export enum AddressTypes {
+    IPV4 = "IPv4",
+    IPV6 = "IPv6",
+    MAC = "MAC"
 }
 
 export interface Record {

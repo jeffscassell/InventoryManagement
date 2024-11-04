@@ -1,4 +1,4 @@
-from inventoryItemAttributes import InventoryItemAttributes
+from inventoryItemAttributes import ItemAttributes
 
 class InventoryItem():
     """ A class for inventory objects. """
@@ -7,7 +7,7 @@ class InventoryItem():
     inventorySerial: str
     inventoryName: str
     isBroken: bool
-    attributes: InventoryItemAttributes
+    attributes: ItemAttributes
     # TODO add picture, location
 
 
@@ -16,7 +16,7 @@ class InventoryItem():
             inventorySerial: str,
             inventoryName: str,
             isBroken: bool,
-            attributes: InventoryItemAttributes
+            attributes: ItemAttributes
         ):
 
         self.inventorySerial = inventorySerial
@@ -24,5 +24,5 @@ class InventoryItem():
         self.isBroken = isBroken
         self.attributes = attributes
     
-    def getAttributes(self) -> InventoryItemAttributes:
+    def getAttributes(self) -> ItemAttributes:
         return self.attributes

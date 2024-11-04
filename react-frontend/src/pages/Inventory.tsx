@@ -380,9 +380,9 @@ export default function Inventory() {
 
     // query the database again for groups data (in case its become outdated, such as new items added, checked out, etc.)
     //! if performance is an issue, implement this as a button; otherwise, it happens every time the page loads
-    function refreshDatabase() {
-        // fetch inventory groups data from API
-    }
+    // function refreshDatabase() {
+    //     // fetch inventory groups data from API
+    // }
 
     function getFilteredRows() {
 

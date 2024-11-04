@@ -4,7 +4,7 @@ import Search from "../../../components/inputs/Search"
 import Text from "../../../components/inputs/Text"
 import Select from "../../../components/inputs/Select"
 import Checkbox from "../../../components/inputs/Checkbox"
-import { Feature } from "../../../types"
+import { Feature, AddressTypes } from "../../../types"
 
 
 
@@ -49,7 +49,6 @@ export default function AddDevice() {
             <br />
         </div>
     ))
-    const addressTypes = ["IPv4", "IPv6", "MAC"]
     const addedAddressesElements = addedAddresses.map(address => (
         <li key={`${address.type}-${address.value}`}>
             {address.type}: {address.value} <button type="button" onMouseUp={() => removeAddress(address.type, address.value)} disabled={isSubmitted}>x</button>
@@ -128,6 +127,9 @@ export default function AddDevice() {
     function addNewAddress() {
         // don't do anything if both fields aren't filled
         if (!addressType || !newAddress)
+            return
+
+        if (addedAddresses.length > 5)
             return
 
         // don't add duplicates
@@ -268,7 +270,7 @@ export default function AddDevice() {
                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewAddress(e.target.value)}
                 />
                 <Select
-                    value={addressType} id="addressSelection" disabled={isSubmitted} options={addressTypes}
+                    value={addressType} id="addressSelection" disabled={isSubmitted} options={Object.values(AddressTypes)}
                     onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setAddressType(e.target.value)}
                 />
                 <button type="button" onMouseUp={addNewAddress} disabled={isSubmitted}>Add New</button>

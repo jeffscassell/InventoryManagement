@@ -7,10 +7,13 @@ import useRefreshToken from "./useRefreshToken"
 
 
 export default function useAxiosPrivate() {
+    // handles attaching access token to each request via interceptors
+
     const refresh = useRefreshToken()
     const { authorization } = useAuthorization()
 
     React.useEffect(() => {
+
         const requestIntercept = axiosPrivate.interceptors.request.use(
             requestConfig => {
                 // if request does not have an authorization header, this is an initial request
@@ -30,7 +33,7 @@ export default function useAxiosPrivate() {
             async (error) => {  // if response has an error
                 const previousRequest = error?.config
 
-                // handle errors that have a status code of 403 (unauthorized)
+                // handle errors that have a status code of 403 (forbidden)
                 // this is assumed to be an expired access token
                 if (error?.response?.status === 403 && !previousRequest?.sent) {
                     previousRequest.sent = true  // so that the response does not recurse infinitely

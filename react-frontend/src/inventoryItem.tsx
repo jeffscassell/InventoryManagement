@@ -1,4 +1,4 @@
-import { ItemType } from "./types"
+import { ItemTypes } from "./types"
 
 
 
@@ -11,9 +11,9 @@ interface Properties {
 // abstract
 class InventoryItem {
     #itemAttributes: ItemAttributes
-    #itemType: ItemType
+    #itemType: ItemTypes
     
-    constructor(itemAttributes: ItemAttributes, itemType: ItemType) {
+    constructor(itemAttributes: ItemAttributes, itemType: ItemTypes) {
         this.#itemAttributes = itemAttributes
         this.#itemType = itemType
     }
@@ -48,7 +48,7 @@ class ItemAttributes {
 
 class Book extends InventoryItem {
     constructor(itemAttributes: ItemAttributes) {
-        super(itemAttributes, ItemType.BOOK)
+        super(itemAttributes, ItemTypes.BOOK)
     }
 
     getDisplayName(): string {

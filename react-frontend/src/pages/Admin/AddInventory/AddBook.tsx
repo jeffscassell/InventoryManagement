@@ -47,6 +47,55 @@ export default function AddBook() {
 
 
 
+    function handleFormChange(event: React.ChangeEvent<HTMLInputElement>) {
+        const {name, value} = event.currentTarget
+
+        setFormData(oldFormData => ({
+            ...oldFormData,
+            [name]: value
+        }))
+    }
+
+    function addAuthor() {
+        // append query to author list if it isn't already in it
+        if (!authors.includes(authorQuery))
+            setAuthors(oldAuthors => [ ...oldAuthors, authorQuery ])
+
+        setAuthorQuery("")
+    }
+
+    function removeAuthor(authorToRemove: string) {
+        setAuthors(oldAuthors => oldAuthors.filter(author => author !== authorToRemove))
+    }
+
+    function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+        event.preventDefault()
+
+        // stop processing if there are any errors reported
+        if (Object.values(errors).some(error => error !== ""))
+            return
+        
+        // TODO submit to API after development
+        console.log(formData)
+
+        // TODO receive the inventory serials from API after successful submission
+        setInventorySerials([...Array(Number(formData.quantity))].map((_, index) => `ICF-000${index}`))
+
+        // disable all inputs and enable the Clear button
+        setIsSubmitted(true)
+    }
+
+    function clearForm() {
+        setFormData(formStartingState)
+        setErrors(errorsStartingState)
+        setAuthorQuery("")
+        setAuthors([])
+        setInventorySerials([])
+        setIsSubmitted(false)
+    }
+
+
+
     React.useEffect(() => {
         // TODO retrieve author list through API
         setFetchedAuthors(["Dan Abnett", "OccupyTheWeb", "Glen Cook", "Brandon Sanderson"])
@@ -128,55 +177,6 @@ export default function AddBook() {
                 quantity: ""
             }))
     }, [formData.quantity])
-
-
-
-    function handleFormChange(event: React.ChangeEvent<HTMLInputElement>) {
-        const {name, value} = event.currentTarget
-
-        setFormData(oldFormData => ({
-            ...oldFormData,
-            [name]: value
-        }))
-    }
-
-    function addAuthor() {
-        // append query to author list if it isn't already in it
-        if (!authors.includes(authorQuery))
-            setAuthors(oldAuthors => [ ...oldAuthors, authorQuery ])
-
-        setAuthorQuery("")
-    }
-
-    function removeAuthor(authorToRemove: string) {
-        setAuthors(oldAuthors => oldAuthors.filter(author => author !== authorToRemove))
-    }
-
-    function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-        event.preventDefault()
-
-        // stop processing if there are any errors reported
-        if (Object.values(errors).some(error => error !== ""))
-            return
-        
-        // TODO submit to API after development
-        console.log(formData)
-
-        // TODO receive the inventory serials from API after successful submission
-        setInventorySerials([...Array(Number(formData.quantity))].map((_, index) => `ICF-000${index}`))
-
-        // disable all inputs and enable the Clear button
-        setIsSubmitted(true)
-    }
-
-    function clearForm() {
-        setFormData(formStartingState)
-        setErrors(errorsStartingState)
-        setAuthorQuery("")
-        setAuthors([])
-        setInventorySerials([])
-        setIsSubmitted(false)
-    }
 
 
 

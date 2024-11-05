@@ -21,7 +21,13 @@ import {
     EquipmentGroup,
     CableGroup
 } from '../sampleItems'
-import { Book, Equipment, Cable as Cable, Device } from '../sampleItems'
+import { Book, Equipment, Cable, Device } from '../sampleItems'
+
+
+
+//! current bugs to fix
+// 1. select an item, go to single item's page, go back. table is empty, url still has all previous filters. clear filters restores everything.
+// 2. go to second page of table, select item, de-select item. page in the url indicates 2nd page, but displayed page is 1st again
 
 
 
@@ -77,19 +83,8 @@ interface CableRow {
     outputMilliamps: string
 }
 
+
 export default function Inventory() {
-
-    // TODO allow filtering based on any of the data in the table
-    // searching for a serial will show the associated group
-
-    // should any filters persist between page loads? if so, store variables in session storage rather than params
-    // page variable can be in params, don't care if that persists between page loads
-    // TODO allow filtering based on item sub-types, like device type, equipment type, etc.
-    // TODO display all current filters individually (each is displayed as a tiny card, or something)
-    // TODO allow clearing individual filters (selected item group, item type, ...). there's an x you can click in the button?
-    // example UI element: (Linux Basics for Hackers x) (Books x)
-
-
 
     /*
 
@@ -131,7 +126,7 @@ export default function Inventory() {
     4. display filtered rows
 
     TODO convert to using objects to greatly simplify processing
-        
+    
     */
 
     const [searchParameters, setSearchParameters] = useSearchParams()
@@ -219,12 +214,6 @@ export default function Inventory() {
 
     // fetch item groups from backend
     React.useEffect(() => {
-        async function fetchItemGroups(){
-            const response = await axiosPrivate.get("/inventory")
-            const itemGroups = response.data?.itemGroups
-            setItemGroups(itemGroups)
-        }
-
         try {
             fetchItemGroups()
         } catch (error: any) {
@@ -238,11 +227,11 @@ export default function Inventory() {
         }
     }, [])
 
+
     // keep table updated when inventory or any filters change
     React.useEffect(() => {
         setRowData(getFilteredRows())
     }, [itemGroups, items, searchFilter, itemTypeFilter, selectedItemFilter])
-
 
 
     function restoreTableState() {
@@ -253,6 +242,7 @@ export default function Inventory() {
                 gridReference.current.paginationGoToPage(currentPage)
         }
     }
+
 
     // fetch all items of a single group
     async function fetchItems(itemType: string, itemId: string) {
@@ -270,13 +260,16 @@ export default function Inventory() {
 
     }
 
+
     function filterByItemType(itemType?: string) {
+        // if itemType isn't selected, or matches current selection, clear
         if (!itemType || itemType === itemTypeFilter) {
             setSearchParameters(oldParams => {
                 oldParams.delete("itemType")
                 return oldParams
             })
             setItemTypeFilterButton("")
+
         } else {
             setSearchParameters(oldParams => {
                 oldParams.set("itemType", itemType)
@@ -286,9 +279,19 @@ export default function Inventory() {
         }
     }
 
+
     function filterByItem(itemType?: string, itemId?: string) {
         if (!itemGroups)
             throw Error
+
+        if (!itemType && !itemId){
+            setSearchParameters(oldParams => {
+                oldParams.delete("item")
+                return oldParams
+            })
+            setItems([])
+            setItemFilterButton("")
+        }
 
         if (itemType && itemId) {
             setSearchParameters(oldParams => {
@@ -338,20 +341,15 @@ export default function Inventory() {
                     }
                     break
             }
-        } else {
-            setSearchParameters(oldParams => {
-                oldParams.delete("item")
-                return oldParams
-            })
-
-            setItemFilterButton("")
         }
     }
+
 
     function clearAllFilters() {
         filterByItem()
         filterByItemType()
     }
+
 
     function handleSearchChange(event: React.ChangeEvent<HTMLInputElement>) {
         const value = event.target.value
@@ -361,6 +359,7 @@ export default function Inventory() {
             return oldParams
         })
     }
+
 
     function handlePageChange(event: PaginationChangedEvent) {
         // only update the search parameter when the page is actually changed
@@ -373,12 +372,14 @@ export default function Inventory() {
         }
     }
 
+
     function handleRowClick(event: RowClickedEvent) {
         // if itemType isn't in the row, it means we're looking at a specific item type, so pull it from filter
         const itemType = event.data.itemType || itemTypeFilter
 
         // if clicking a group, set group filter
         if (!selectedItemFilter) {
+            filterByItem() // clear items previously fetched
             filterByItem(itemType, event.data.id)
         }
 
@@ -388,11 +389,16 @@ export default function Inventory() {
         }
     }
 
-    // query the database again for groups data (in case its become outdated, such as new items added, checked out, etc.)
+
+    // query the database for all item groups data (default view when page loads)
     //! if performance is an issue, implement this as a button; otherwise, it happens every time the page loads
-    // function refreshDatabase() {
-    //     // fetch inventory groups data from API
-    // }
+    //! in the useEffect at the top
+    async function fetchItemGroups(){
+        const response = await axiosPrivate.get("/inventory")
+        const itemGroups = response.data?.itemGroups
+        setItemGroups(itemGroups)
+    }
+
 
     //! could use some optimization, maybe with classes
     function getFilteredRows() {
@@ -497,6 +503,7 @@ export default function Inventory() {
                 }
             })
         }
+
 
         const emptyRowData: Object[] = []
 
@@ -651,6 +658,7 @@ export default function Inventory() {
             <button type="button" onMouseUp={clearAllFilters}>Clear All</button>
             <br />
             <br />
+            
             {feedback && <p style={{ color: "red" }}>{feedback}</p>}
 
             <input

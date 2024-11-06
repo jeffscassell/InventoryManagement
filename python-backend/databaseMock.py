@@ -1,3 +1,5 @@
+import datetime
+
 from inventoryItem import InventoryItem
 # from .abstract_database import Database
 from user import User
@@ -27,10 +29,15 @@ class MockDatabase():
         if (email == "tyler.durden@utsa.edu" or email == "john.smith@utsa.edu"):
             raise EntryAlreadyExistsError
         return
+
+    def modifyUserFreeze(self, id: int, state: bool) -> None: ...
+    def modifyUserAdmin(self, id: int, state: bool) -> None: ...
         
     def createBook(self, title: str, authors: list[str], quantity: int, isbn: str, edition: str = "", year: str = "", pageCount: str = "") -> None:
         return
 
+    def readItemType(self, type: str) -> str: ...
+    
     def readBook(self, inventorySerial: str) -> InventoryItem: ...
     def readDevice(self, inventorySerial: str) -> InventoryItem: ...
     def readEquipment(self, inventorySerial: str) -> InventoryItem: ...
@@ -39,7 +46,7 @@ class MockDatabase():
     def createInventoryItem(self, inventoryAttributes: ItemAttributes) -> None:
         ...
         
-    def readAllItemGroups(self, type: str) -> list[dict]:
+    def readAllItemGroupsByType(self, type: str) -> list[dict]:
         match type:
             case ItemTypes.BOOK:
                 return [
@@ -374,9 +381,43 @@ class MockDatabase():
         raise Exception("User email could not be found")
 
     def readAllUsers(self) -> list[User]: ...
-    def readCurrentRecordsOfUser(self, email: str): pass
-    def readRecord(self, id: str): pass
-    def readRecordsOverdueInNumDays(self): pass
+    def readOpenRecordsOfUser(self, id: int):
+        return [{
+            "id": "1",
+            "userId": "0",
+            "name": "Linux Basics for Hackers",
+            "inventorySerial": "ICF-1012",
+            "itemType": ItemTypes.BOOK,
+            "dateCheckedOut": datetime.datetime.fromisoformat("2024-08-22 10:30"),
+            "dateDue": datetime.datetime.fromisoformat("2024-09-22 10:30"),
+            "dateCheckedIn": None,
+            "daysRemaining": 1
+        }, {
+            "id": "2",
+            "userId": "0",
+            "name": "Raspberry Pi 2 Kit",
+            "inventorySerial": "ICF-1001",
+            "itemType": ItemTypes.EQUIPMENT,
+            "dateCheckedOut": datetime.datetime.fromisoformat("2024-08-22 10:30"),
+            "dateDue": datetime.datetime.fromisoformat("2024-09-20 10:30"),
+            "dateCheckedIn": None,
+            "daysRemaining": -1
+        }]
+    
+    def readRecord(self, id: int) -> dict:
+        return {
+            "id": "3",
+            "userId": "4",
+            "name": "USB Wi-Fi Network Adapter",
+            "inventorySerial": "ICF-1002",
+            "itemType": ItemTypes.EQUIPMENT,
+            "dateCheckedOut": datetime.datetime.fromisoformat("2024-08-22 10:31"),
+            "dateDue": datetime.datetime.fromisoformat("2024-09-22 10:31"),
+            "dateCheckedIn": datetime.datetime.fromisoformat("2024-09-19 11:20"),
+            "daysRemaining": 4
+        }
+    
+    def readRecordsOverdueInNumDays(self): ...
 
 
 class Book():

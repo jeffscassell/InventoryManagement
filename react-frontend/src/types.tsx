@@ -38,11 +38,126 @@ export enum AddressTypes {
 }
 
 export interface Record {
-    id: number,
+    id: string,
+    userId: string,
     name: string,
     inventorySerial: string,
-    inventoryType: string,
-    dateCheckedOut: Date,
-    dateDue: Date,
-    dateCheckedIn: Date | null
+    itemType: string,
+    dateCheckedOut: string,
+    dateDue: string,
+    dateCheckedIn: string | null,
+    daysRemaining: number
+}
+
+export interface BookGroup {
+    bookId: string,
+    title: string,
+    authors: string[],
+    isbn: string,
+    edition: string | null,
+    year: string | null,
+    pageCount: string | null,
+    numAvailable: string,
+    numTotal: string,
+    inventorySerials: string[]
+}
+
+export interface Address {
+    type: string,
+    value: string
+}
+
+export interface DeviceGroup {
+    deviceId: string,
+    name: string,
+    manufacturer: string,
+    type: string,
+    features: string[],
+    model: string | null,
+    version: string | null,
+    addresses: Address[] | null,
+    numAvailable: string,
+    numTotal: string,
+    inventorySerials: string[]
+}
+
+export interface EquipmentGroup {
+    equipmentId: string
+    name: string,
+    manufacturer: string,
+    features: string[],
+    type: string,
+    numAvailable: string,
+    numTotal: string,
+    inventorySerials: string[]
+}
+
+export interface CableGroup {
+    cableId: string,
+    type: string,
+    version: string | null,
+    length: string,
+    usbConnectorA: string | null,
+    usbConnectorB: string | null,
+    outputVolts: string | null,
+    outputMilliamps: string | null,
+    numAvailable: string,
+    numTotal: string,
+    inventorySerials: string[]
+}
+
+export interface Book {
+    itemId: string,
+    bookId: string,
+    inventorySerial: string,
+    title: string,
+    authors: string[],
+    isbn: string,
+    edition: string | null,
+    year: string | null,
+    pageCount: string | null,
+    isAvailable: boolean,
+    currentHolder: string | null
+}
+
+export interface Device {
+    itemId: string,
+    deviceId: string,
+    inventorySerial: string,
+    name: string,
+    manufacturer: string,
+    type: string,
+    features: string[],
+    model: string | null,
+    version: string | null,
+    addresses: Address[] | null,
+    isAvailable: boolean,
+    currentHolder: string | null
+}
+
+export interface Equipment {
+    itemId: string,
+    equipmentId: string,
+    inventorySerial: string,
+    name: string,
+    manufacturer: string,
+    features: string[],
+    type: string,
+    isAvailable: boolean,
+    currentHolder: string | null
+}
+
+export interface Cable {
+    itemId: string,
+    cableId: string,
+    inventorySerial: string,
+    type: string,
+    version: string | null,
+    length: string,
+    usbConnectorA: string | null,
+    usbConnectorB: string | null,
+    outputVolts: string | null,
+    outputMilliamps: string | null,
+    isAvailable: boolean,
+    currentHolder: string | null
 }

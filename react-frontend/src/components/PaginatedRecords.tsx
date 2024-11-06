@@ -1,7 +1,6 @@
 import { useNavigate, useSearchParams } from "react-router-dom"
 
 import { Record } from "../types"
-import { TimeUtilities as utils } from "../utils"
 
 
 
@@ -48,8 +47,8 @@ export default function PaginatedRecords(props: Props) {
         }
     }
 
-    function handleRowClick(recordId: number) {
-        navigate(`/record/${recordId}`)
+    function handleRowClick(recordId: string) {
+        navigate(`/record/${Number(recordId)}`)
     }
 
 
@@ -71,15 +70,15 @@ export default function PaginatedRecords(props: Props) {
                     {currentData.map((record, index) => (
                         <tr
                             key={index}
-                            className={!record.dateCheckedIn && utils.getDaysRemaing(record.dateDue) < 0 ? "overdue" : ""}
+                            className={!record.dateCheckedIn && record.daysRemaining < 0 ? "overdue" : ""}
                             style={{ cursor: "pointer" }}
                             onMouseUp={() => handleRowClick(record.id)}
                         >
                             <td>{record.name}</td>
-                            <td>{utils.getTimeStamp(record.dateCheckedOut)}</td>
-                            <td>{utils.getTimeStamp(record.dateDue)}</td>
-                            {!hideCheckedIn && <td>{record.dateCheckedIn ? utils.getTimeStamp(record.dateCheckedIn) : ""}</td>}
-                            <td>{record.dateCheckedIn ? "" : utils.getDaysRemaing(record.dateDue)}</td>
+                            <td>{record.dateCheckedOut}</td>
+                            <td>{record.dateDue}</td>
+                            {!hideCheckedIn && <td>{record.dateCheckedIn ? record.dateCheckedIn : ""}</td>}
+                            <td>{record.dateCheckedIn ? "" : record.daysRemaining}</td>
                         </tr>
                     ))}
                 </tbody>

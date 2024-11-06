@@ -4,14 +4,9 @@ import Search from "../../../components/inputs/Search"
 import Text from "../../../components/inputs/Text"
 import Select from "../../../components/inputs/Select"
 import Checkbox from "../../../components/inputs/Checkbox"
-import { Feature, AddressTypes } from "../../../types"
+import { Feature, AddressTypes, Address } from "../../../types"
 
 
-
-interface Address {
-    type: string,
-    value: string
-}
 
 export default function AddDevice() {
     const formStartingState = {
@@ -129,7 +124,7 @@ export default function AddDevice() {
         if (!addressType || !newAddress)
             return
 
-        if (addedAddresses.length > 5)
+        if (addedAddresses.length >= 5)
             return
 
         // don't add duplicates
@@ -145,10 +140,16 @@ export default function AddDevice() {
         setNewAddress("")
     }
 
-    function removeAddress(typeArg: string, valueArg: string) {
-        setAddedAddresses(oldAddedAddresses => oldAddedAddresses.filter(address => (
-            address.type !== typeArg && address.value !== valueArg
-        )))
+    function removeAddress(type: string, value: string) {
+        setAddedAddresses(oldAddedAddresses => oldAddedAddresses.filter(address => {
+            // dunno why but the opposite version of this stopped working, everything returned false
+            // and the whole object was cleared
+            // return address.type !== type && address.value !== value
+            if (address.type !== type || address.value !== value) {
+                return true
+            }
+            return false
+    }))
     }
 
     // keep submission form data updated with features/addresses being added/removed
@@ -266,7 +267,7 @@ export default function AddDevice() {
                 <br />
 
                 <Text
-                    label="Add an Address" value={newAddress} id="newAddress" autoComplete="off" disabled={isSubmitted}
+                    label="Add an Address (Limit 5)" value={newAddress} id="newAddress" autoComplete="off" disabled={isSubmitted}
                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewAddress(e.target.value)}
                 />
                 <Select

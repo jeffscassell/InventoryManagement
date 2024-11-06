@@ -102,7 +102,7 @@ export const books: Book[] = [
     }
 ]
 
-interface Address {
+export interface Address {
     type: string,
     address: string
 }

@@ -12,16 +12,13 @@ import {
 } from 'ag-grid-community'
 
 import useAxiosPrivate from '../hooks/useAxiosPrivate'
-import { ItemTypes } from '../types'
-
-// todo remove after development
 import {
-    BookGroup,
-    DeviceGroup,
-    EquipmentGroup,
-    CableGroup
-} from '../sampleItems'
-import { Book, Equipment, Cable, Device } from '../sampleItems'
+    ItemTypes,
+    BookGroup, Book,
+    DeviceGroup, Device,
+    EquipmentGroup, Equipment,
+    CableGroup, Cable
+} from '../types'
 
 
 
@@ -244,7 +241,7 @@ export default function Inventory() {
     }
 
 
-    // fetch all items of a single group
+    // fetch all instances of a single item
     async function fetchItems(itemType: string, itemId: string) {
         try {
             const response = await axiosPrivate.get(`/allItems/${itemType}/${itemId}`)
@@ -261,6 +258,16 @@ export default function Inventory() {
     }
 
 
+    // query the database for all item groups data (default view when page loads, big request)
+    //! if performance is an issue, implement this as a button and memoize; otherwise, it happens every time the page loads
+    //! in the useEffect at the top
+    async function fetchItemGroups(){
+        const response = await axiosPrivate.get("/inventory")
+        const itemGroups = response.data?.itemGroups
+        setItemGroups(itemGroups)
+    }
+
+
     function filterByItemType(itemType?: string) {
         // if itemType isn't selected, or matches current selection, clear
         if (!itemType || itemType === itemTypeFilter) {
@@ -270,7 +277,7 @@ export default function Inventory() {
             })
             setItemTypeFilterButton("")
 
-        } else {
+        } else if (itemType in ItemTypes) {
             setSearchParameters(oldParams => {
                 oldParams.set("itemType", itemType)
                 return oldParams
@@ -303,7 +310,7 @@ export default function Inventory() {
                 case ItemTypes.BOOK:
                     if (!itemGroups?.books)
                         throw Error
-                    const book: BookGroup | undefined = itemGroups?.books.find(bookGroup =>
+                    const book: BookGroup | undefined = itemGroups.books.find(bookGroup =>
                         bookGroup.bookId === itemId)
                     if (book) {
                         setItemFilterButton(book.title)
@@ -313,7 +320,7 @@ export default function Inventory() {
                 case ItemTypes.DEVICE:
                     if (!itemGroups?.devices)
                         throw Error
-                    const device: DeviceGroup | undefined = itemGroups?.devices.find(deviceGroup =>
+                    const device: DeviceGroup | undefined = itemGroups.devices.find(deviceGroup =>
                         deviceGroup.deviceId === itemId)
                     if (device) {
                         setItemFilterButton(device.name)
@@ -323,7 +330,7 @@ export default function Inventory() {
                 case ItemTypes.EQUIPMENT:
                     if (!itemGroups?.equipment)
                         throw Error
-                    const equipment: EquipmentGroup | undefined = itemGroups?.equipment.find(equipmentGroup =>
+                    const equipment: EquipmentGroup | undefined = itemGroups.equipment.find(equipmentGroup =>
                         equipmentGroup.equipmentId === itemId)
                     if (equipment) {
                         setItemFilterButton(equipment.name)
@@ -333,7 +340,7 @@ export default function Inventory() {
                 case ItemTypes.CABLE:
                     if (!itemGroups?.cables)
                         throw Error
-                    const cable: CableGroup | undefined = itemGroups?.cables.find(cableGroup =>
+                    const cable: CableGroup | undefined = itemGroups.cables.find(cableGroup =>
                         cableGroup.cableId === itemId)
                     if (cable) {
                         setItemFilterButton(cable.type)
@@ -387,16 +394,6 @@ export default function Inventory() {
         if (selectedItemFilter) {
             navigate(`/item/${event.data.inventorySerial}`)
         }
-    }
-
-
-    // query the database for all item groups data (default view when page loads)
-    //! if performance is an issue, implement this as a button; otherwise, it happens every time the page loads
-    //! in the useEffect at the top
-    async function fetchItemGroups(){
-        const response = await axiosPrivate.get("/inventory")
-        const itemGroups = response.data?.itemGroups
-        setItemGroups(itemGroups)
     }
 
 

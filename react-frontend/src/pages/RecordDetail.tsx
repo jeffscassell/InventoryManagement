@@ -1,57 +1,59 @@
 import React from "react"
-import { Link, useParams } from "react-router-dom"
+import { NavLink, useParams } from "react-router-dom"
 
 import { Record } from "../types"
-import { sampleAllRecords } from "../sampleRecords"
-import { TimeUtilities as utils } from "../utils"
+import useAxiosPrivate from "../hooks/useAxiosPrivate"
 
 
 
 export default function RecordDetail() {
 
     const parameters = useParams()
+    const axiosPrivate = useAxiosPrivate()
 
     //! could non-number manual input cause a crash?
     const recordId = Number(parameters.id)  // found in URL -- /record/:id
     const [record, setRecord] = React.useState<Record>()
-
+    const [feedback, setFeedback] = React.useState("")
 
 
     async function getRecord() {
-        // try {
-        //     const response = await axios.get...
-        // }
+        try {
+            const response = await axiosPrivate.get(`/records/${recordId}`)
+            const fetchedRecord = response.data
+            setRecord(fetchedRecord)
+        } catch (error: any) {
+            if (!error?.response) {
+                setFeedback("No response from server")
+            } else {
+                setFeedback(error.response?.data?.message)
+            }
+        }
     }
 
-    async function getItem() {
-        // get("/api/item/icf-1000")
-    }
 
     React.useEffect(() => {
-        // fetch specified record from API
         getRecord()
-        getItem()
-
-        // TODO update after API development
-        setRecord(sampleAllRecords.find(record => record.id === recordId))
-    })
-
+    }, [])
 
 
     return (
         <>
-            Record ID: {record?.id}
+            {feedback && <p style={{ color: "red" }}>{feedback}</p>}
+
+            <strong>Record ID:</strong> {record?.id}
             <br />
-            Inventory serial number: <Link to={`/item/${record?.inventorySerial}?type=${record?.inventoryType}`}>{record?.inventorySerial}</Link>
+            <strong>Inventory serial number:</strong> <NavLink to={`/item/${record?.inventorySerial}?type=${record?.itemType}`}>{record?.inventorySerial}</NavLink>
             <br />
-            Name: {record?.name}
+            <strong>Name:</strong> {record?.name}
             <br />
-            Date checked out: {record?.dateCheckedOut && utils.getLongTimeStamp(record.dateCheckedOut)}
+            <strong>Date checked out:</strong> {record?.dateCheckedOut && record.dateCheckedOut}
             <br />
-            Date due: {record?.dateDue && utils.getLongTimeStamp(record.dateDue)}
+            <strong>Date due:</strong> {record?.dateDue && record.dateDue}
             <br />
-            Date checked in: {record?.dateCheckedIn && utils.getLongTimeStamp(record.dateCheckedIn)}
+            <strong>Date checked in:</strong> {record?.dateCheckedIn ? record.dateCheckedIn : "Still Open"}
             <br />
+            <strong>Days remaining:</strong> {record?.daysRemaining && record.daysRemaining}
         </>
     )
 }

@@ -58,7 +58,6 @@ if not ACCESS_TOKEN_SECRET or not REFRESH_TOKEN_SECRET:
 database: MockDatabase = MockDatabase()
 
 
-
 class UserDict(TypedDict):
     id: str
     firstName: str
@@ -75,9 +74,73 @@ class JwtToken(TypedDict):
     sub: str
 
 
-#=======
-# ROUTES
-#=======
+#==========
+# FUNCTIONS
+#==========
+
+
+def hashPassword(password: str) -> str:
+    passwordBytes = password.encode()  # convert password string to bytes
+    hashedPasswordBytes = bcrypt.hashpw(passwordBytes, bcrypt.gensalt())  # hash and salt the bytes
+    
+    # convert raw hashed bytes (e.g., 0xFE) into base64 encoded bytes (still 0x0e, or similiar). this is crucial,
+    # because the bytes have now been grouped in such a way that they can be represented as ASCII (e.g., aeT79p==).
+    # this is necessary because raw bytes (0xFF) could potentially be a non-printable character that cannot convert into a string
+    # (e.g., linefeed, carriage return, etc.)
+    base64HashedPasswordBytes = base64.b64encode(hashedPasswordBytes)
+    base64HashedPasswordString = base64HashedPasswordBytes.decode()  # convert bytes back into string
+    return base64HashedPasswordString
+
+
+def passwordsMatch(password: str, hashedPassword: str) -> bool:
+    return bcrypt.checkpw(password.encode(), base64.b64decode(hashedPassword.encode()))
+
+
+def returnDatabaseConnectionError() -> tuple[Response, int]:
+    return makeMessage("Problem connecting to database"), HTTPStatus.INTERNAL_SERVER_ERROR
+
+
+def makeMessage(message: str) -> Response:
+    """
+    Creates a JSON with a "message" key, with the passed argument as its value. For use as a Response object.
+    Can be used in conjuction with HTTP status codes, such as:
+    return makeMessage("Success"), 200
+    """
+    return jsonify({"message": message})
+
+
+def makeAccessToken(user: User) -> str:
+    return jwt.encode({
+        "user": {
+            "id": user.id,
+            "firstName": user.firstName,
+            "lastName": user.lastName,
+            "email": user.email,
+            "phone": user.phone,
+            "isAdmin": user.isAdmin,
+            "isFrozen": user.isFrozen
+        },
+        "exp": datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=15),
+        "iat": datetime.datetime.now(),
+        "sub": "access"
+    }, ACCESS_TOKEN_SECRET, algorithm="HS256")
+    
+    
+def makeRefreshToken(user: User) -> str:
+    return jwt.encode({
+        "user": {
+            "id": user.id,
+            "firstName": user.firstName,
+            "lastName": user.lastName,
+            "email": user.email,
+            "phone": user.phone,
+            "isAdmin": user.isAdmin,
+            "isFrozen": user.isFrozen
+        },
+        "exp": datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=1),
+        "iat": datetime.datetime.now(),
+        "sub": "refresh"
+    }, REFRESH_TOKEN_SECRET, algorithm="HS256")
 
 
 # decorator for routes that require authentication
@@ -111,6 +174,11 @@ def tokenRequired(function: Callable) -> Callable:
         return function(user=user, *args, **kwargs)
     
     return verifyToken
+
+
+#=======
+# ROUTES
+#=======
 
 
 @app.route("/authenticate", methods=["POST"])
@@ -170,7 +238,7 @@ def refreshAccessToken():
     """
     When a client's access token has expired it requests a new one from this function.
     The client will send their refresh token, which lives in an HTTP-only cookie, to create
-    the new access token.
+    the new access token. If the refresh token has expired user must authenticate again.
     """
     
     # get refresh token from cookie
@@ -199,18 +267,21 @@ def refreshAccessToken():
 
 @app.route("/logout", methods=["POST"])
 def logout():
-    
     response = make_response(makeMessage("Logged out successfully"))
     
     # clear the client's refresh token cookie
-    # response.set_cookie("refreshToken", "", expires=0)
-    response.delete_cookie("refreshToken", "/", "localhost")
+    response.set_cookie("refreshToken", "", expires=0)
+    
+    # alternate way to delete cookie, but requires specifics that might change after development (localhost)
+    # response.delete_cookie("refreshToken", "/", "localhost")
     
     return response, HTTPStatus.OK
     
 
 @app.route("/register", methods=["POST"])
 def register():
+    """ Add a new user to the database. """
+    
     formData: dict = request.get_json()
     
     email = formData.get("email")
@@ -244,13 +315,13 @@ def register():
     return makeMessage("User registered successfully"), HTTPStatus.CREATED
 
 
-@app.route("/allItems/<string:type>", defaults={"id": None}, methods=["POST"])  # add a new item
+@app.route("/allItems/<string:type>", defaults={"id": None}, methods=["POST"])  # add a new item group (e.g., 4 new instances of "C Programming" book)
 @app.route("/allItems/<string:type>/<int:id>", methods=["GET", "PATCH", "DELETE"])  # fetch, update, or delete an item group
 @tokenRequired
 def handleInventoryItem(user: User, type: str, id: int):
     """
-    Handle a single group of a single inventory item (need type, optional id for a specific item).
-    i.e., retrieve information on all instances of the "Linux Basics for Hackers" book.
+    Handle all instances ("item group") of a single inventory item (need type, optional id for a specific item).
+    i.e., retrieve information on all copies of the "Linux Basics for Hackers" book.
     """
     
     if (not type in ItemTypes):
@@ -275,6 +346,7 @@ def handleInventoryItem(user: User, type: str, id: int):
         
         errors = {}
         
+        # todo probably remove after development
         match type:
             case ItemTypes.BOOK:
                 errors = AttributeValidator.validateBook(itemData)
@@ -366,31 +438,32 @@ def inventory():
     
     # TODO implement caching (use a global to track when any of the items change to clear cache, or modify cache directly with change)
     
+    # todo update fetches with ORM
     # fetch all book groups
     bookGroups = []
     try:
-        bookGroups = database.readAllItemGroups(ItemTypes.BOOK)
+        bookGroups = database.readAllItemGroupsByType(ItemTypes.BOOK)
     except DatabaseConnectionError:
         returnDatabaseConnectionError()
         
     # fetch all device groups
     deviceGroups = []
     try:
-        deviceGroups = database.readAllItemGroups(ItemTypes.DEVICE)
+        deviceGroups = database.readAllItemGroupsByType(ItemTypes.DEVICE)
     except DatabaseConnectionError:
         returnDatabaseConnectionError()
     
     # fetch all equipment groups
     equipmentGroups = []
     try:
-        equipmentGroups = database.readAllItemGroups(ItemTypes.EQUIPMENT)
+        equipmentGroups = database.readAllItemGroupsByType(ItemTypes.EQUIPMENT)
     except DatabaseConnectionError:
         returnDatabaseConnectionError()
         
     # fetch all cable groups
     cableGroups = []
     try:
-        cableGroups = database.readAllItemGroups(ItemTypes.CABLE)
+        cableGroups = database.readAllItemGroupsByType(ItemTypes.CABLE)
     except DatabaseConnectionError:
         returnDatabaseConnectionError()
     
@@ -405,103 +478,166 @@ def inventory():
     return jsonify(itemGroups)
 
 
+# todo fetch manufacturers list
+@app.route("/manufacturers", methods=["GET"])
+@tokenRequired
+def getManufacturers():
+    ...
+
+
+# todo fetch features list
+@app.route("/features", methods=["GET"])
+@tokenRequired
+def getFeatures():
+    ...
+
+
+# todo fetch address types list
+@app.route("/addressTypes", methods=["GET"])
+@tokenRequired
+def getAddressTypes():
+    ...
+
+
+# todo fetch equipment types list
+@app.route("/equipmentTypes", methods=["GET"])
+@tokenRequired
+def getEquipmentTypes():
+    ...
+
+
+# todo fetch device types list
+@app.route("/deviceTypes", methods=["GET"])
+@tokenRequired
+def getDeviceTypes():
+    ...
+
+
+# todo fetch authors list
+@app.route("/authors", methods=["GET"])
+@tokenRequired
+def getAuthors():
+    ...
+
+
 @app.route("/users", defaults={"id": None}, methods=["GET"])
 @app.route("/users/<int:id>", methods=["PATCH", "DELETE"])
 @tokenRequired
 def handleUsers(user: User, id: int):
     # admin required for everything
-    # todo get all users
+    if (not user.isAdmin):
+        return makeMessage("Admin privilege required"), HTTPStatus.FORBIDDEN
     
-    # todo update a user (freeze or make admin)
+    # get all users
+    if (id == None and request.method == "GET"):
+        users = []
+        try:
+            users = database.readAllUsers()
+        except DatabaseConnectionError:
+            returnDatabaseConnectionError()
+            
+        return jsonify(users)
+    
+    # update a user (freeze/unfreeze or grant/remove admin)
+    if (id != None and request.method == "PATCH"):
+        actionData: dict = request.get_json()
+        
+        print(actionData)
+        
+        action = actionData.get("action")
+        state = actionData.get("state", False)
+
+        try:
+            state = bool(state)
+        except:
+            return {}, HTTPStatus.BAD_REQUEST
+        
+        if (action not in ["admin", "freeze"]):
+            return {}, HTTPStatus.BAD_REQUEST
+        
+        # todo update with ORM
+        try:
+            match action:
+                case "admin":
+                    database.modifyUserAdmin(id, state)
+                case "freeze":
+                    database.modifyUserFreeze(id, state)
+        except DatabaseConnectionError:
+            returnDatabaseConnectionError()
+        
+        return {}, HTTPStatus.OK
+                    
     
     # todo soft delete a user
     
     return {}, HTTPStatus.NOT_FOUND
 
 
-@app.route("/records", defaults={"id": None}, methods=["GET"])
-@app.route("/records/<int:id>", methods=["GET", "PATCH", "DELETE"])
+@app.route("/records/all", defaults={"id": None}, methods=["GET"])
+@app.route("/records/user/<int:id>", methods=["GET"])
 @tokenRequired
-def handleRecords(user: User, id: int):
-    # todo get all open records from current user
-    # no admin required
+def getUserRecords(user: User, id: int):
+    """
+    Fetch a user's open *and closed* records.
+    """
     
     # todo get all records, open and closed, from current user
     # no admin required
     
+    
     # todo get all records, open and closed, from a specific user
-    # admin required for pulling
+    # admin required
     
+    return {}
+
+
+@app.route("/records/overdue", methods=["GET"])
+@tokenRequired
+def getOverdueRecords(user: User):
+    if (not user.isAdmin):
+        return {}, HTTPStatus.FORBIDDEN
+    
+    # todo fetch all overdue records using ORM
+
+
+@app.route("/records", defaults={"id": None}, methods=["GET"])
+@app.route("/records/<int:id>", methods=["GET", "PATCH", "DELETE"])
+@tokenRequired
+def handleRecords(user: User, id: int):
+    """
+    Fetch current user's open records, or any user's specific single record.
+    """
+    
+    # get open records for current user
+    if (id == None and request.method == "GET"):
+        records = []
+        
+        # todo update with ORM
+        try:
+            records = database.readOpenRecordsOfUser(user.id)
+        except DatabaseConnectionError:
+            returnDatabaseConnectionError()
+            
+        return jsonify(records)
+    
+    # get specific record matching id
+    # if owner of record is not current user, require admin
+    if (id != None and request.method == "GET"):
+        record = {}
+        
+        try:
+            record = database.readRecord(id)
+        except DatabaseConnectionError:
+            returnDatabaseConnectionError()
+        
+        # if current user is not the owner of the record, and is not an admin
+        if (record.get("userId") != user.id):
+            if (not user.isAdmin):
+                return {}, HTTPStatus.FORBIDDEN
+
+        return jsonify(record)
+        
     return {}, HTTPStatus.NOT_FOUND
-
-
-#==========
-# FUNCTIONS
-#==========
-
-
-def hashPassword(password: str) -> str:
-    passwordBytes = password.encode()  # convert password string to bytes
-    hashedPasswordBytes = bcrypt.hashpw(passwordBytes, bcrypt.gensalt())  # hash and salt the bytes
-    
-    # convert raw hashed bytes (e.g., 0xFE) into base64 encoded bytes (still 0x0e, or similiar). this is crucial,
-    # because the bytes have now been grouped in such a way that they can be represented as ASCII (e.g., aeT79p==).
-    # this is necessary because raw bytes (0xFF) could potentially be a non-printable character that cannot convert into a string
-    # (e.g., linefeed, carriage return, etc.)
-    base64HashedPasswordBytes = base64.b64encode(hashedPasswordBytes)
-    base64HashedPasswordString = base64HashedPasswordBytes.decode()  # convert bytes back into string
-    return base64HashedPasswordString
-
-
-def passwordsMatch(password: str, hashedPassword: str) -> bool:
-    return bcrypt.checkpw(password.encode(), base64.b64decode(hashedPassword.encode()))
-
-
-def returnDatabaseConnectionError() -> tuple[Response, int]:
-    return makeMessage("Problem connecting to database"), HTTPStatus.INTERNAL_SERVER_ERROR
-
-
-def makeMessage(message: str) -> Response:
-    """
-    Creates a JSON with a "message" key, with the passed argument as its value. For use as a Response object.
-    Can be used in conjuction with HTTP status codes, such as:
-    return makeMessage("Success"), 200
-    """
-    return jsonify({"message": message})
-
-
-def makeAccessToken(user: User) -> str:
-    return jwt.encode({
-        "user": {
-            "id": user.id,
-            "firstName": user.firstName,
-            "lastName": user.lastName,
-            "email": user.email,
-            "phone": user.phone,
-            "isAdmin": user.isAdmin,
-            "isFrozen": user.isFrozen
-        },
-        "exp": datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=15),
-        "iat": datetime.datetime.now(),
-        "sub": "access"
-    }, ACCESS_TOKEN_SECRET, algorithm="HS256")
-    
-    
-def makeRefreshToken(user: User) -> str:
-    return jwt.encode({
-        "user": {
-            "id": user.id,
-            "firstName": user.firstName,
-            "lastName": user.lastName,
-            "email": user.email,
-            "phone": user.phone,
-            "isAdmin": user.isAdmin,
-            "isFrozen": user.isFrozen
-        },
-        "exp": datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=1),
-        "iat": datetime.datetime.now(),
-        "sub": "refresh"
-    }, REFRESH_TOKEN_SECRET, algorithm="HS256")
 
 
 

@@ -544,8 +544,8 @@ def handleUsers(user: User, id: int):
         
         print(actionData)
         
-        action = actionData.get("action")
-        state = actionData.get("state", False)
+        action = actionData.get("action")  # admin or freeze
+        state = actionData.get("state", False)  # true or false, enable or disable
 
         try:
             state = bool(state)
@@ -581,14 +581,23 @@ def getUserRecords(user: User, id: int):
     Fetch a user's open *and closed* records.
     """
     
-    # todo get all records, open and closed, from current user
-    # no admin required
+    # get all records, open and closed, from current user
+    if (id == None and request.method == "GET"):
+        records = []
+        
+        # todo update with ORM
+        try:
+            records = database.readAllRecordsOfUser(id)
+        except DatabaseConnectionError:
+            returnDatabaseConnectionError()
+        
+        return jsonify(records)
     
     
     # todo get all records, open and closed, from a specific user
     # admin required
     
-    return {}
+    return {}, HTTPStatus.NOT_FOUND
 
 
 @app.route("/records/overdue", methods=["GET"])
@@ -620,11 +629,12 @@ def handleRecords(user: User, id: int):
             
         return jsonify(records)
     
+    
     # get specific record matching id
-    # if owner of record is not current user, require admin
     if (id != None and request.method == "GET"):
         record = {}
         
+        # todo update with ORM
         try:
             record = database.readRecord(id)
         except DatabaseConnectionError:

@@ -46,7 +46,7 @@ export interface Record {
     dateCheckedOut: string,
     dateDue: string,
     dateCheckedIn: string | null,
-    daysRemaining: number
+    daysRemaining: number | null
 }
 
 export interface BookGroup {

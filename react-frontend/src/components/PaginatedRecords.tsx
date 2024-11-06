@@ -70,7 +70,8 @@ export default function PaginatedRecords(props: Props) {
                     {currentData.map((record, index) => (
                         <tr
                             key={index}
-                            className={!record.dateCheckedIn && record.daysRemaining < 0 ? "overdue" : ""}
+                            className={!record.dateCheckedIn && record.daysRemaining &&
+                                record.daysRemaining < 0 ? "overdue" : ""}
                             style={{ cursor: "pointer" }}
                             onMouseUp={() => handleRowClick(record.id)}
                         >

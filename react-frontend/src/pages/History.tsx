@@ -2,20 +2,29 @@ import React from 'react'
 
 import PaginatedRecords from '../components/PaginatedRecords'
 import { Record } from '../types'
-import { sampleAllRecords } from "../sampleRecords"
-
+import useAxiosPrivate from '../hooks/useAxiosPrivate'
 
 
 export default function History() {
 
-    const [records, setRecords] = React.useState<Record[]>(sampleAllRecords)
+    const [records, setRecords] = React.useState<Record[]>([])
+    const axiosPrivate = useAxiosPrivate()
 
 
-
-    // TODO fetch user's records from API
     React.useEffect(() => {
-        // 
+        getAllRecords()
     }, [])
+
+
+    async function getAllRecords() {
+        try {
+            const response = await axiosPrivate.get("/records/all")
+            const records = response.data
+            setRecords(records)
+        } catch (error) {
+            console.error(error)
+        }
+    }
 
 
 

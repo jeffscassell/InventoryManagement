@@ -14,11 +14,11 @@ export default function Home() {
 
 
     React.useEffect(() => {
-        getRecords()
+        getOpenRecords()
     }, [])
 
 
-    async function getRecords() {
+    async function getOpenRecords() {
         try {
             const response = await axiosPrivate.get("/records")
             const records = response.data
@@ -26,9 +26,6 @@ export default function Home() {
         } catch (error) {
             console.error(error)
         }
-
-        // TODO replace after API development
-        // setRecords(sampleOpenRecords)
     }
 
 

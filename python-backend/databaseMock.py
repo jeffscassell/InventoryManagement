@@ -416,6 +416,39 @@ class MockDatabase():
             "dateCheckedIn": datetime.datetime.fromisoformat("2024-09-19 11:20"),
             "daysRemaining": 4
         }
+        
+    def readAllRecordsOfUser(self, id: int) -> list[dict]:
+        return [{
+            "id": "1",
+            "userId": "0",
+            "name": "Linux Basics for Hackers",
+            "inventorySerial": "ICF-1012",
+            "itemType": ItemTypes.BOOK,
+            "dateCheckedOut": datetime.datetime.fromisoformat("2024-08-22 10:30"),
+            "dateDue": datetime.datetime.fromisoformat("2024-09-22 10:30"),
+            "dateCheckedIn": None,
+            "daysRemaining": 1
+        }, {
+            "id": "2",
+            "userId": "0",
+            "name": "Raspberry Pi 2 Kit",
+            "inventorySerial": "ICF-1001",
+            "itemType": ItemTypes.EQUIPMENT,
+            "dateCheckedOut": datetime.datetime.fromisoformat("2024-08-22 10:30"),
+            "dateDue": datetime.datetime.fromisoformat("2024-09-20 10:30"),
+            "dateCheckedIn": None,
+            "daysRemaining": -1
+        }, {
+            "id": "3",
+            "userId": "0",
+            "name": "USB Wi-Fi Network Adapter",
+            "inventorySerial": "ICF-1002",
+            "itemType": ItemTypes.EQUIPMENT,
+            "dateCheckedOut": datetime.datetime.fromisoformat("2024-08-22 10:31"),
+            "dateDue": datetime.datetime.fromisoformat("2024-09-22 10:31"),
+            "dateCheckedIn": datetime.datetime.fromisoformat("2024-09-19 11:20"),
+            "daysRemaining": None
+        }]
     
     def readRecordsOverdueInNumDays(self): ...
 

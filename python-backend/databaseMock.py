@@ -455,8 +455,14 @@ class MockDatabase():
     def readRecordsOverdueInNumDays(self): ...
 
     def __formatDate(self, timestamp: str) -> str:
-        return datetime.datetime.fromisoformat(timestamp).strftime("%B %d, %Y - %I:%M %p UTC%z")
-    
+        cstTimezone = datetime.timezone(-datetime.timedelta(hours=6))
+        obj = datetime.datetime.fromisoformat(timestamp)
+        obj = obj.replace(tzinfo=cstTimezone)
+        # return obj.strftime("%B %d, %Y @%I:%M %p UTC%z")
+        return obj.strftime("%B %d, %Y @%I:%M %p")
+
+
+# this is the beginnings of essentially building an ORM. just use an ORM.
 class Book():
     properties: dict
 

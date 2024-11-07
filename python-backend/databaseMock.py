@@ -382,7 +382,49 @@ class MockDatabase():
         # this will always return a user (isValidLogin is called first)
         raise Exception("User email could not be found")
 
-    def readAllUsers(self) -> list[User]: ...
+    def readAllUsers(self) -> list[User]: 
+        return [{
+            "id": "0",
+            "email": "tyler.durden@utsa.edu",
+            "firstName": "Tyler",
+            "lastName": "Durden",
+            "phone": "210.555.1234",
+            "isAdmin": True,
+            "isFrozen": False
+        }, {
+            "id": "1",
+            "email": "john.smith@utsa.edu",
+            "firstName": "John",
+            "lastName": "Smith",
+            "phone": "210.555.1234",
+            "isAdmin": False,
+            "isFrozen": False
+        }, {
+            "id": "2",
+            "email": "jane.doe@utsa.edu",
+            "firstName": "Jane",
+            "lastName": "Doe",
+            "phone": "210.555.1234",
+            "isAdmin": False,
+            "isFrozen": False
+        }, {
+            "id": "3",
+            "email": "edward.norton@utsa.edu",
+            "firstName": "Edward",
+            "lastName": "Norton",
+            "phone": "210.555.1234",
+            "isAdmin": False,
+            "isFrozen": False
+        }, {
+            "id": "4",
+            "email": "margot.robbie@utsa.edu",
+            "firstName": "Margot",
+            "lastName": "Robbie",
+            "phone": "210.555.1234",
+            "isAdmin": False,
+            "isFrozen": True
+        }]
+    
     def readOpenRecordsOfUser(self, id: int):
         return [{
             "id": "1",

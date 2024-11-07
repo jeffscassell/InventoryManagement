@@ -315,6 +315,57 @@ def register():
     return makeMessage("User registered successfully"), HTTPStatus.CREATED
 
 
+@app.route("/users", defaults={"id": None}, methods=["GET"])
+@app.route("/users/<int:id>", methods=["PATCH", "DELETE"])
+@tokenRequired
+def handleUsers(user: User, id: int):
+    # admin required for everything
+    if (not user.isAdmin):
+        return makeMessage("Admin privilege required"), HTTPStatus.FORBIDDEN
+    
+    # get all users
+    if (id == None and request.method == "GET"):
+        users = []
+        try:
+            users = database.readAllUsers()
+        except DatabaseConnectionError:
+            returnDatabaseConnectionError()
+            
+        return jsonify(users)
+    
+    # update a user (freeze/unfreeze or grant/remove admin)
+    if (id != None and request.method == "PATCH"):
+        actionData: dict = request.get_json()
+        
+        property = actionData.get("property")  # admin or freeze
+        state = actionData.get("state", False)  # true or false, enable or disable
+
+        try:
+            state = bool(state)
+        except:
+            return {}, HTTPStatus.BAD_REQUEST
+        
+        if (property not in ["admin", "freeze"]):
+            return {}, HTTPStatus.BAD_REQUEST
+        
+        # todo update with ORM
+        try:
+            match property:
+                case "admin":
+                    database.modifyUserAdmin(id, state)
+                case "freeze":
+                    database.modifyUserFreeze(id, state)
+        except DatabaseConnectionError:
+            returnDatabaseConnectionError()
+        
+        return {}, HTTPStatus.OK
+                    
+    
+    # todo soft delete a user
+    
+    return {}, HTTPStatus.NOT_FOUND
+
+
 @app.route("/allItems/<string:type>", defaults={"id": None}, methods=["POST"])  # add a new item group (e.g., 4 new instances of "C Programming" book)
 @app.route("/allItems/<string:type>/<int:id>", methods=["GET", "PATCH", "DELETE"])  # fetch, update, or delete an item group
 @tokenRequired
@@ -529,59 +580,6 @@ def getAuthors(user: User):
         returnDatabaseConnectionError()
         
     return jsonify(authors)
-
-
-@app.route("/users", defaults={"id": None}, methods=["GET"])
-@app.route("/users/<int:id>", methods=["PATCH", "DELETE"])
-@tokenRequired
-def handleUsers(user: User, id: int):
-    # admin required for everything
-    if (not user.isAdmin):
-        return makeMessage("Admin privilege required"), HTTPStatus.FORBIDDEN
-    
-    # get all users
-    if (id == None and request.method == "GET"):
-        users = []
-        try:
-            users = database.readAllUsers()
-        except DatabaseConnectionError:
-            returnDatabaseConnectionError()
-            
-        return jsonify(users)
-    
-    # update a user (freeze/unfreeze or grant/remove admin)
-    if (id != None and request.method == "PATCH"):
-        actionData: dict = request.get_json()
-        
-        print(actionData)
-        
-        action = actionData.get("action")  # admin or freeze
-        state = actionData.get("state", False)  # true or false, enable or disable
-
-        try:
-            state = bool(state)
-        except:
-            return {}, HTTPStatus.BAD_REQUEST
-        
-        if (action not in ["admin", "freeze"]):
-            return {}, HTTPStatus.BAD_REQUEST
-        
-        # todo update with ORM
-        try:
-            match action:
-                case "admin":
-                    database.modifyUserAdmin(id, state)
-                case "freeze":
-                    database.modifyUserFreeze(id, state)
-        except DatabaseConnectionError:
-            returnDatabaseConnectionError()
-        
-        return {}, HTTPStatus.OK
-                    
-    
-    # todo soft delete a user
-    
-    return {}, HTTPStatus.NOT_FOUND
 
 
 @app.route("/records/all", defaults={"id": None}, methods=["GET"])

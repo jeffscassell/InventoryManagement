@@ -1,36 +1,53 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 
-import { users as sampleUsers } from '../../sampleUsers'
 import { User } from '../../types'
+import useAxiosPrivate from '../../hooks/useAxiosPrivate'
 
 
 
 export default function ManageUsers() {
 
-    // TODO update after API development
-    const [users, setUsers] = React.useState<User[]>(sampleUsers)
+    const axiosPrivate = useAxiosPrivate()
+    const [users, setUsers] = React.useState<User[]>([])
     const [feedback, setFeedback] = React.useState("")
 
-    const userElements = users.map(user => {
-        const adminTag = <>[<span style={{color: "red"}}>Admin</span>] </>
-        
-        let name
-        if (user.isFrozen)
-            name = <span style={{ color: "blue" }}>{user.firstName} {user.lastName}</span>
-        else
-            name = `${user.firstName} ${user.lastName}`
+    let userElements
+    if (users)
+        userElements = users.map(user => {
+            const adminTag = <>[<span style={{color: "red"}}>Admin</span>] </>
+            
+            let name
+            if (user.isFrozen)
+                name = <span style={{ color: "blue" }}>{user.firstName} {user.lastName}</span>
+            else
+                name = `${user.firstName} ${user.lastName}`
 
-        return <li key={user.email}>
-                {user.isAdmin && adminTag}{name} {generateButtons(user)}
-            </li>
-    })
-
+            return <li key={user.email}>
+                    {user.isAdmin && adminTag}{name} {generateButtons(user)}
+                </li>
+        })
 
 
     React.useEffect(() => {
-        // TODO fetch users from API
+        fetchUsers()
     }, [])
+
+
+    async function fetchUsers() {
+        try {
+            const response = await axiosPrivate.get("/users")
+            const fetchedUsers = response?.data
+            setUsers(fetchedUsers)
+        } catch (error: any) {
+            if (!error?.response) {
+                setFeedback("No response from server")
+            } else {
+                setFeedback(error.response?.data?.message)
+            }
+        }
+    }
+
     
     function generateButtons(user: User) {
         const permission = generatePermissionButton(user)
@@ -39,6 +56,7 @@ export default function ManageUsers() {
         return <>{permission} {records} {freeze}</>
     }
 
+
     function generatePermissionButton(user: User) {
         if (user.isAdmin)
             return <button onMouseUp={() => removeAdmin(user.id)}>Remove Admin</button>
@@ -46,9 +64,11 @@ export default function ManageUsers() {
             return <button onMouseUp={() => grantAdmin(user.id)}>Grant Admin</button>
     }
 
+
     function generateRecordsButton(user: User) {
         return <Link to={`/admin/user-records/${user.id}`}><button>Records</button></Link>
     }
+
 
     function generateFreezeButton(user: User) {
         if (user.isFrozen)
@@ -58,49 +78,74 @@ export default function ManageUsers() {
     }
 
     
-    
-    function grantAdmin(userId: number) {
-        // TODO update after API development
-
-        setUsers(oldUsers => oldUsers.map(user => {
-            if (user.id === userId)
-                return { ...user, isAdmin: true }
-            else
-                return user
-        }))
-    }
-    
-    function removeAdmin(userId: number) {
-        // TODO update after API development
+    function grantAdmin(userId: string) {
+        modifyUser(userId, "admin", true)
         
-        setUsers(oldUsers => oldUsers.map(user => {
-            if (user.id === userId)
-                return { ...user, isAdmin: false }
-            else
-                return user
-        }))
+        // TODO update after API development
+        // setUsers(oldUsers => oldUsers.map(user => {
+        //     if (user.id === userId)
+        //         return { ...user, isAdmin: true }
+        //     else
+        //         return user
+        // }))
     }
     
-    function freezeUser(userId: number) {
-        // TODO update after API development
+    function removeAdmin(userId: string) {
+        modifyUser(userId, "admin", false)
 
-        setUsers(oldUsers => oldUsers.map(user => {
-            if (user.id === userId)
-                return { ...user, isFrozen: true }
-            else
-                return user
-        }))
+        // TODO update after API development
+        // setUsers(oldUsers => oldUsers.map(user => {
+        //     if (user.id === userId)
+        //         return { ...user, isAdmin: false }
+        //     else
+        //         return user
+        // }))
+    }
+    
+    function freezeUser(userId: string) {
+        modifyUser(userId, "freeze", true)
+
+        // TODO update after API development
+        // setUsers(oldUsers => oldUsers.map(user => {
+        //     if (user.id === userId)
+        //         return { ...user, isFrozen: true }
+        //     else
+        //         return user
+        // }))
     }
 
-    function unFreezeUser(userId: number) {
-        // TODO update after API development
+    function unFreezeUser(userId: string) {
+        modifyUser(userId, "freeze", false)
 
-        setUsers(oldUsers => oldUsers.map(user => {
-            if (user.id === userId)
-                return { ...user, isFrozen: false }
-            else
-                return user
-        }))
+        // TODO update after API development
+        // setUsers(oldUsers => oldUsers.map(user => {
+        //     if (user.id === userId)
+        //         return { ...user, isFrozen: false }
+        //     else
+        //         return user
+        // }))
+    }
+
+    async function modifyUser(userId: string, property: string, state: boolean) {
+        try {
+            await axiosPrivate.patch(
+                `/users/${userId}`,
+                {
+                    "property": property,
+                    "state": state
+                }
+            )
+        } catch (error: any) {
+            if (!error?.response) {
+                setFeedback("No response from server")
+            } else {
+                setFeedback(error.response?.data?.message)
+            }
+
+            return
+        }
+
+        fetchUsers()
     }
 
 
@@ -108,14 +153,13 @@ export default function ManageUsers() {
     // TODO add pagination for users
     return (
         <div>
-            {feedback !== "" &&
-                <span>
-                    {feedback}
-                    <br />
-                </span>}
+            {feedback && <p style={{ color: "red" }}>{feedback}</p>}
 
             <ul>
-                {userElements}
+                {userElements
+                    ? userElements
+                    : <li>None</li>
+                }
             </ul>
         </div>
     )

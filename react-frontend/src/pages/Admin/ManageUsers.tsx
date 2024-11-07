@@ -8,6 +8,8 @@ import useAxiosPrivate from '../../hooks/useAxiosPrivate'
 
 export default function ManageUsers() {
 
+    // todo add pagination
+
     const axiosPrivate = useAxiosPrivate()
     const [users, setUsers] = React.useState<User[]>([])
     const [feedback, setFeedback] = React.useState("")
@@ -80,50 +82,18 @@ export default function ManageUsers() {
     
     function grantAdmin(userId: string) {
         modifyUser(userId, "admin", true)
-        
-        // TODO update after API development
-        // setUsers(oldUsers => oldUsers.map(user => {
-        //     if (user.id === userId)
-        //         return { ...user, isAdmin: true }
-        //     else
-        //         return user
-        // }))
     }
     
     function removeAdmin(userId: string) {
         modifyUser(userId, "admin", false)
-
-        // TODO update after API development
-        // setUsers(oldUsers => oldUsers.map(user => {
-        //     if (user.id === userId)
-        //         return { ...user, isAdmin: false }
-        //     else
-        //         return user
-        // }))
     }
     
     function freezeUser(userId: string) {
         modifyUser(userId, "freeze", true)
-
-        // TODO update after API development
-        // setUsers(oldUsers => oldUsers.map(user => {
-        //     if (user.id === userId)
-        //         return { ...user, isFrozen: true }
-        //     else
-        //         return user
-        // }))
     }
 
     function unFreezeUser(userId: string) {
         modifyUser(userId, "freeze", false)
-
-        // TODO update after API development
-        // setUsers(oldUsers => oldUsers.map(user => {
-        //     if (user.id === userId)
-        //         return { ...user, isFrozen: false }
-        //     else
-        //         return user
-        // }))
     }
 
     async function modifyUser(userId: string, property: string, state: boolean) {
@@ -145,12 +115,11 @@ export default function ManageUsers() {
             return
         }
 
+        // todo update to maintain page state after pagination implemented
         fetchUsers()
     }
 
 
-
-    // TODO add pagination for users
     return (
         <div>
             {feedback && <p style={{ color: "red" }}>{feedback}</p>}

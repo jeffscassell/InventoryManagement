@@ -1,11 +1,15 @@
 import React from "react"
 import Text from "../../../components/inputs/Text"
 import Search from "../../../components/inputs/Search"
+import useAxiosPrivate from "../../../hooks/useAxiosPrivate"
+import { ItemTypes } from "../../../types"
 
 
 
 export default function AddBook() {
 
+    const axiosPrivate = useAxiosPrivate()
+    
     const formStartingState = {
         title: "",
         edition: "",
@@ -28,6 +32,7 @@ export default function AddBook() {
     const [errors, setErrors] = React.useState(errorsStartingState)
     const [inventorySerials, setInventorySerials] = React.useState<string[]>([])
     const [isSubmitted, setIsSubmitted] = React.useState(false)
+    const [feedback, setFeedback] = React.useState("")
 
     const ISBN_REGEX = /^([0-9]{10}|[0-9]{13})$/
     const YEAR_REGEX = /^(19|20)[0-9]{2}$/
@@ -56,6 +61,7 @@ export default function AddBook() {
         }))
     }
 
+
     function addAuthor() {
         // append query to author list if it isn't already in it
         if (!authors.includes(authorQuery))
@@ -64,26 +70,40 @@ export default function AddBook() {
         setAuthorQuery("")
     }
 
+
     function removeAuthor(authorToRemove: string) {
         setAuthors(oldAuthors => oldAuthors.filter(author => author !== authorToRemove))
     }
 
-    function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+
+    async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault()
 
         // stop processing if there are any errors reported
         if (Object.values(errors).some(error => error !== ""))
             return
         
-        // TODO submit to API after development
-        console.log(formData)
+        try {
+            const response = await axiosPrivate.post(
+                `/allItems/${ItemTypes.BOOK}`,
+                formData
+            )
+            const serials = response?.data
+            setInventorySerials(serials)
+        } catch (error: any) {
+            if (!error?.response) {
+                setFeedback("No response from server")
+            } else {
+                setFeedback("Validation errors in submission")
+            }
 
-        // TODO receive the inventory serials from API after successful submission
-        setInventorySerials([...Array(Number(formData.quantity))].map((_, index) => `ICF-000${index}`))
+            return
+        }
 
         // disable all inputs and enable the Clear button
         setIsSubmitted(true)
     }
+
 
     function clearForm() {
         setFormData(formStartingState)
@@ -95,10 +115,24 @@ export default function AddBook() {
     }
 
 
+    async function fetchAuthors() {
+        try {
+            const response = await axiosPrivate.get("/authors")
+            const authors = response?.data
+            setFetchedAuthors(authors)
+        } catch (error: any) {
+            if (!error?.response) {
+                setFeedback("No response from server")
+            } else {
+                setFeedback("Could not retrieve author list")
+            }
+        }
+    }
+
+
 
     React.useEffect(() => {
-        // TODO retrieve author list through API
-        setFetchedAuthors(["Dan Abnett", "OccupyTheWeb", "Glen Cook", "Brandon Sanderson"])
+        fetchAuthors()
 
         // TODO retrieve storage locations through API
     }, [])
@@ -182,6 +216,8 @@ export default function AddBook() {
 
     return (
         <>
+            {feedback && <p style={{ color: "red" }}>{feedback}</p>}
+            
             <form className="form" onSubmit={handleSubmit}>
                 <Text
                     label="Title" value={formData.title} id="title" onChange={handleFormChange}

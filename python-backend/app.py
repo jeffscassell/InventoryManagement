@@ -371,7 +371,7 @@ def handleInventoryItem(user: User, type: str, id: int):
         for x in range(quantityInt):
             serials.append(f"ICF-0000{x}")
         
-        return jsonify({"serials": serials}), HTTPStatus.CREATED
+        return jsonify(serials), HTTPStatus.CREATED
     
     
     # get all items of item id
@@ -425,9 +425,6 @@ def viewItem(user: User, inventorySerial: str):
     return {}, HTTPStatus.NOT_FOUND
 
 
-# todo fetch features
-
-
 @app.route("/inventory", methods=["GET"])
 def inventory():
     """
@@ -440,28 +437,28 @@ def inventory():
     
     # todo update fetches with ORM
     # fetch all book groups
-    bookGroups = []
+    bookGroups = None
     try:
         bookGroups = database.readAllItemGroupsByType(ItemTypes.BOOK)
     except DatabaseConnectionError:
         returnDatabaseConnectionError()
         
     # fetch all device groups
-    deviceGroups = []
+    deviceGroups = None
     try:
         deviceGroups = database.readAllItemGroupsByType(ItemTypes.DEVICE)
     except DatabaseConnectionError:
         returnDatabaseConnectionError()
     
     # fetch all equipment groups
-    equipmentGroups = []
+    equipmentGroups = None
     try:
         equipmentGroups = database.readAllItemGroupsByType(ItemTypes.EQUIPMENT)
     except DatabaseConnectionError:
         returnDatabaseConnectionError()
         
     # fetch all cable groups
-    cableGroups = []
+    cableGroups = None
     try:
         cableGroups = database.readAllItemGroupsByType(ItemTypes.CABLE)
     except DatabaseConnectionError:
@@ -481,43 +478,57 @@ def inventory():
 # todo fetch manufacturers list
 @app.route("/manufacturers", methods=["GET"])
 @tokenRequired
-def getManufacturers():
+def getManufacturers(user: User):
+    """ Fetch list of manufacturers. """
     ...
 
 
 # todo fetch features list
 @app.route("/features", methods=["GET"])
 @tokenRequired
-def getFeatures():
+def getFeatures(user: User):
+    """ Fetch list of features. """
     ...
 
 
 # todo fetch address types list
 @app.route("/addressTypes", methods=["GET"])
 @tokenRequired
-def getAddressTypes():
+def getAddressTypes(user: User):
+    """ Fetch list of address types (IPv4, MAC, etc.). """
     ...
 
 
 # todo fetch equipment types list
 @app.route("/equipmentTypes", methods=["GET"])
 @tokenRequired
-def getEquipmentTypes():
+def getEquipmentTypes(user: User):
+    """ Fetch list of equipment types. """
     ...
 
 
 # todo fetch device types list
 @app.route("/deviceTypes", methods=["GET"])
 @tokenRequired
-def getDeviceTypes():
+def getDeviceTypes(user: User):
+    """ Fetch list of device types. """
     ...
 
 
-# todo fetch authors list
 @app.route("/authors", methods=["GET"])
 @tokenRequired
-def getAuthors():
-    ...
+def getAuthors(user: User):
+    """ Fetch authors list. """
+    
+    authors = []
+    
+    # todo update with ORM
+    try:
+        authors = database.readAuthors()
+    except DatabaseConnectionError:
+        returnDatabaseConnectionError()
+        
+    return jsonify(authors)
 
 
 @app.route("/users", defaults={"id": None}, methods=["GET"])

@@ -97,30 +97,34 @@ export default function Inventory() {
             devices: []
         }
         
-    2. default columns: name, item type, quantity
+    2. check for filter (item, item type, and search) or page parameters set
+    
+    3. if parameters found, apply to data set
 
-    3. filtering
-
-        start filtering narrow and end wide
-        stop filtering on first match
-
-        -- match: single item group; can only be 1
-        user selects a group
-            change columns based on item type
-            filter that group's data instead of the inventory groups
-        
-        -- match: group type (item type); can only be 1
-        user selects an item type to filter by
-            change columns based on item type
-            TODO change filter sub-options based on item type (e.g., author/ISBN for books, features/manufacturer for devices)
-            filter only that item type's groups instead of all inventory groups
-
-        -- default match: no filters, all groups
-        default
-            filter all inventory groups based on search bar's query
-            use default columns
-
-    4. display filtered rows
+    4. filtering
+    
+    start filtering narrow and end wide
+    stop filtering on first match
+    
+    -- match: single item group; can only be 1
+    user selects a group
+    change columns based on item type
+    filter that group's data instead of the inventory groups
+    
+    -- match: group type (item type); can only be 1
+    user selects an item type to filter by
+    change columns based on item type
+    TODO change filter sub-options based on item type (e.g., author/ISBN for books, features/manufacturer for devices)
+    filter only that item type's groups instead of all inventory groups
+    
+    -- default match: no filters, all groups
+    default
+    filter all inventory groups based on search bar's query
+    use default columns
+    
+    5. display filtered rows
+    
+    default columns with no filters: name, item type, quantity
 
     TODO convert to using objects to greatly simplify processing
     
@@ -130,12 +134,6 @@ export default function Inventory() {
     const navigate = useNavigate()
     const axiosPrivate = useAxiosPrivate()
     const gridReference = React.useRef<GridApi>()
-
-    // search filters
-    const currentPage = Number(searchParameters.get("page")) || 0
-    const selectedItemFilter = searchParameters.get("item") || ""
-    const itemTypeFilter = searchParameters.get("itemType") || ""
-    const searchFilter = searchParameters.get("search") || ""
 
     // different table columns for different filter criteria
     const defaultColumns = useMemo(() => ([
@@ -198,6 +196,16 @@ export default function Inventory() {
     const [itemGroups, setItemGroups] = React.useState<InventoryItemGroups>()
     const [items, setItems] = React.useState<Book[] | Device[] | Equipment[] | Cable[]>([])
 
+    // search filters
+    const currentPage = Number(searchParameters.get("page")) || 0
+    // const [currentPage, setCurrentPage] = React.useState(0)
+    const itemFilter = searchParameters.get("item") || ""
+    // const [itemFilter, setItemFilter] = React.useState("")
+    const itemTypeFilter = searchParameters.get("itemType") || ""
+    // const [itemTypeFilter, setItemTypeFilter] = React.useState("")
+    const searchFilter = searchParameters.get("search") || ""
+    // const [searchFilter, setSearchFilter] = React.useState("")
+
     // display the chosen filters so they can be cleared with buttons
     const [itemTypeFilterButton, setItemTypeFilterButton] = React.useState("")
     const [itemFilterButton, setItemFilterButton] = React.useState("")
@@ -209,26 +217,20 @@ export default function Inventory() {
     const [feedback, setFeedback] = React.useState("")
 
 
-    // fetch item groups from backend
+    // fetch item groups from backend on initial page load, then apply any previously selected filters
     React.useEffect(() => {
-        try {
-            fetchItemGroups()
-        } catch (error: any) {
-            if (!error?.response) {
-                setFeedback("No response from server")
-            } else {
-                // const status = error.response?.status
-                const message = error.response?.data?.message
-                setFeedback(message)
-            }
-        }
+        fetchItemGroups()
+        // setCurrentPage(Number(searchParameters.get("page")) || 0)
+        // setItemFilter(searchParameters.get("item") || "")
+        // setItemTypeFilter(searchParameters.get("itemType") || "")
+        // setSearchFilter(searchParameters.get("search") || "")
     }, [])
 
 
     // keep table updated when inventory or any filters change
     React.useEffect(() => {
         setRowData(getFilteredRows())
-    }, [itemGroups, items, searchFilter, itemTypeFilter, selectedItemFilter])
+    }, [itemGroups, items, searchFilter, itemTypeFilter, itemFilter])
 
 
     function restoreTableState() {
@@ -262,9 +264,17 @@ export default function Inventory() {
     //! if performance is an issue, implement this as a button and memoize; otherwise, it happens every time the page loads
     //! in the useEffect at the top
     async function fetchItemGroups(){
-        const response = await axiosPrivate.get("/inventory")
-        const itemGroups = response.data?.itemGroups
-        setItemGroups(itemGroups)
+        try {
+            const response = await axiosPrivate.get("/inventory")
+            const itemGroups = response.data?.itemGroups
+            setItemGroups(itemGroups)
+        } catch (error: any) {
+            if (!error?.response) {
+                setFeedback("No response from server")
+            } else {
+                setFeedback(error.response?.data?.message)
+            }
+        }
     }
 
 
@@ -385,13 +395,13 @@ export default function Inventory() {
         const itemType = event.data.itemType || itemTypeFilter
 
         // if clicking a group, set group filter
-        if (!selectedItemFilter) {
+        if (!itemFilter) {
             filterByItem() // clear items previously fetched
             filterByItem(itemType, event.data.id)
         }
 
         // if clicking a singular item, navigate to item page via serial
-        if (selectedItemFilter) {
+        if (itemFilter) {
             navigate(`/item/${event.data.inventorySerial}`)
         }
     }
@@ -508,7 +518,7 @@ export default function Inventory() {
             return emptyRowData
 
         // item filter is selected
-        if (selectedItemFilter) {
+        if (itemFilter) {
             if (items.length === 0)
                 return emptyRowData
 

@@ -38,10 +38,10 @@ export default function Search(props: Props) {
                 onChange={props.onChange}
                 autoComplete={autoComplete}
                 id={props.id}
-                list={"datalist"}
+                list={props.id + "datalist"}
                 disabled={disabled}
             />
-            <datalist id={"datalist"}>
+            <datalist id={props.id + "datalist"}>
                 {props.list.map(data => <option value={data} key={data} />)}
             </datalist>
         </div>

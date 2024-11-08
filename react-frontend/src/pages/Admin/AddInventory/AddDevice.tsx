@@ -4,11 +4,18 @@ import Search from "../../../components/inputs/Search"
 import Text from "../../../components/inputs/Text"
 import Select from "../../../components/inputs/Select"
 import Checkbox from "../../../components/inputs/Checkbox"
-import { Feature, AddressTypes, Address } from "../../../types"
+import { Feature, AddressTypes, Address, ItemTypes } from "../../../types"
+import useAxiosPrivate from "../../../hooks/useAxiosPrivate"
 
 
 
 export default function AddDevice() {
+
+    // TODO add storage location selection
+    // TODO add more validation
+
+    const axiosPrivate = useAxiosPrivate()
+
     const formStartingState = {
         deviceName: "",
         model: "",
@@ -20,30 +27,38 @@ export default function AddDevice() {
     }
     const [formData, setFormData] = React.useState(formStartingState)
     const [newFeature, setNewFeature] = React.useState("")
-    const [features, setFeatures] = React.useState<Feature[]>([])
     const [newAddress, setNewAddress] = React.useState("")
-    const [addressType, setAddressType] = React.useState("")
+    const [selectedAddressType, setSelectedAddressType] = React.useState("")
     const [addedAddresses, setAddedAddresses] = React.useState<Address[]>([])
+    
+    // fetched
     const [manufacturers, setManufacturers] = React.useState<string[]>([])
+    const [features, setFeatures] = React.useState<Feature[]>([])
+    const [addressTypes, setAddressTypes] = React.useState<string[]>([])
     const [deviceTypes, setDeviceTypes] = React.useState<string[]>([])
+
     const errorsStartingState = {
         quantity: ""
     }
     const [errors, setErrors] = React.useState(errorsStartingState)
     const [inventorySerials, setInventorySerials] = React.useState<string[]>([])
     const [isSubmitted, setIsSubmitted] = React.useState(false)
+    const [feedback, setFeedback] = React.useState("")
 
     const QUANTITY_REGEX = /^[0-9]{1,2}$/
 
-    const featuresElements = features.map(feature => (
-        <div key={feature.name}>
-            <Checkbox
-                id={feature.name} checked={feature.checked} label={feature.name}
-                onChange={handleFeatureChange} disabled={isSubmitted}
-            />
-            <br />
-        </div>
-    ))
+    let featuresElements
+    if (features)
+        featuresElements = features.map(feature => (
+            <div key={feature.name}>
+                <Checkbox
+                    id={feature.name} checked={feature.checked} label={feature.name}
+                    onChange={handleFeatureChange} disabled={isSubmitted}
+                />
+                <br />
+            </div>
+        ))
+    
     const addedAddressesElements = addedAddresses.map(address => (
         <li key={`${address.type}-${address.value}`}>
             {address.type}: {address.value} <button type="button" onMouseUp={() => removeAddress(address.type, address.value)} disabled={isSubmitted}>x</button>
@@ -51,23 +66,60 @@ export default function AddDevice() {
     ))
 
 
+    //==================
+    // Fetching from API
+    //==================
 
     React.useEffect(() => {
-        // TODO fetch device types from API
-        setDeviceTypes(["Camera", "Printer", "LightHub", "Thermostat"])
+        fetchDeviceTypes()
 
-        // TODO fetch manufacturers from API
-        setManufacturers(["Yi Home", "Corsair", "Lg", "Smthng"])
+        fetchManufacturers()
 
-        // TODO fetch features from API
-        // TODO maybe group features? would make formatting/appearance nicer
-        const fetchedFeatures = ["Camera", "Wi-Fi 2.4 GHz", "Wi-Fi 5 GHz", "802.11b", "802.11g", "802.11n", "802.15.4", "Bluetooth LE"]
-        setFeatures(fetchedFeatures.map(featureName => ({ name: featureName, checked: false })))
+        fetchFeatures()
+
+        fetchAddressTypes()
     }, [])
 
 
+    async function fetchDataList(data: string): Promise<string[]> {
+        try {
+            const response = await axiosPrivate.get(`/${data}`)
+            const fetchedData = response?.data
+            return fetchedData
+        } catch (error: any) {
+            if (!error?.response) {
+                setFeedback("No response from server")
+            } else {
+                setFeedback(error.response?.data?.message)
+            }
+            
+            return Promise.reject(error)
+        }
+    }
 
-    // VALIDATION
+    async function fetchDeviceTypes() {
+        const fetchedDeviceTypes = await fetchDataList("deviceTypes")
+        setDeviceTypes(fetchedDeviceTypes)
+    }
+    async function fetchManufacturers() {
+        const fetchedManufacturers = await fetchDataList("manufacturers")
+        setManufacturers(fetchedManufacturers)
+    }
+
+    async function fetchAddressTypes() {
+        const fetchedAddressTypes = await fetchDataList("addressTypes")
+        setAddressTypes(fetchedAddressTypes)
+    }
+    
+    async function fetchFeatures() {
+        const fetchedFeatures = await fetchDataList("features")
+        if (fetchedFeatures)
+            setFeatures(fetchedFeatures.map(featureName => ({ name: featureName, checked: false })))
+    }
+
+    //===========
+    // Validation
+    //===========
 
     React.useEffect(() => {
         if (formData.quantity && !QUANTITY_REGEX.test(formData.quantity))
@@ -83,6 +135,9 @@ export default function AddDevice() {
     }, [formData.quantity])
 
 
+    //==========
+    // Functions
+    //==========
 
     function handleFormChange(event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
         const { name, value } = event.target
@@ -93,6 +148,7 @@ export default function AddDevice() {
         }))
     }
 
+
     function handleFeatureChange(event: React.ChangeEvent<HTMLInputElement>) {
         const { name, checked } = event.target
 
@@ -100,6 +156,7 @@ export default function AddDevice() {
             feature.name === name ? { ...feature, checked: checked } : feature
         )))
     }
+
 
     function addNewFeature() {
         // don't do anything if nothing is typed
@@ -119,9 +176,10 @@ export default function AddDevice() {
         setNewFeature("")
     }
 
+
     function addNewAddress() {
         // don't do anything if both fields aren't filled
-        if (!addressType || !newAddress)
+        if (!addressTypes || !newAddress)
             return
 
         if (addedAddresses.length >= 5)
@@ -132,13 +190,14 @@ export default function AddDevice() {
             setAddedAddresses(oldAddedAddresses => [
                 ...oldAddedAddresses,
                 {
-                    type: addressType,
+                    type: selectedAddressType,
                     value: newAddress
                 }
             ])
 
         setNewAddress("")
     }
+
 
     function removeAddress(type: string, value: string) {
         setAddedAddresses(oldAddedAddresses => oldAddedAddresses.filter(address => {
@@ -152,38 +211,32 @@ export default function AddDevice() {
     }))
     }
 
-    // keep submission form data updated with features/addresses being added/removed
-    React.useEffect(() => {
-        setFormData(oldFormData => {
-            const compressedFeatures = features
-                .filter(feature => feature.checked)
-                .map(feature => feature.name)
-            return { ...oldFormData, features: compressedFeatures }
-        })
-    }, [features])
 
-    React.useEffect(() => {
-        setFormData(oldFormData => ({ ...oldFormData, addresses: addedAddresses }))
-    }, [addedAddresses])
-
-
-
-    function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault()
 
         // don't submit if there are any errors
         if (Object.values(errors).some(error => error !== ""))
             return
 
-        // TODO submit to API
-        console.log(formData)
+        try {
+            const response = await axiosPrivate.post(`/allItems/${ItemTypes.DEVICE}`, formData)
+            const serials = response?.data
+            setInventorySerials(serials)
+        } catch (error: any) {
+            if (!error?.response) {
+                setFeedback("No response from server")
+            } else {
+                setFeedback(error.response?.data?.message)
+            }
 
-        // TODO catch returned inventory serials
-        setInventorySerials([...Array(Number(formData.quantity))].map((_, index) => `ICF-000${index}`))
+            return
+        }
 
         // disable inputs and enable Clear button
         setIsSubmitted(true)
     }
+
 
     function handleClear() {
         setFormData(formStartingState)
@@ -196,14 +249,30 @@ export default function AddDevice() {
         setIsSubmitted(false)
     }
 
+    //=================
+    // Add to Form Data
+    //=================
 
+    // new features
+    React.useEffect(() => {
+        setFormData(oldFormData => {
+            const compressedFeatures = features
+                .filter(feature => feature.checked)
+                .map(feature => feature.name)
+            return { ...oldFormData, features: compressedFeatures }
+        })
+    }, [features])
 
-    // TODO add storage location selection
-    // TODO add validation
+    // new addresses
+    React.useEffect(() => {
+        setFormData(oldFormData => ({ ...oldFormData, addresses: addedAddresses }))
+    }, [addedAddresses])
 
 
     return (
         <>
+            {feedback && <p style={{ color: "red" }}>{feedback}</p>}
+
             <form onSubmit={handleSubmit}>
                 <Text
                     label="Device Name" id="deviceName" required={true} autoComplete="off"
@@ -271,8 +340,8 @@ export default function AddDevice() {
                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewAddress(e.target.value)}
                 />
                 <Select
-                    value={addressType} id="addressSelection" disabled={isSubmitted} options={Object.values(AddressTypes)}
-                    onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setAddressType(e.target.value)}
+                    value={selectedAddressType} id="addressSelection" disabled={isSubmitted} options={Object.values(AddressTypes)}
+                    onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setSelectedAddressType(e.target.value)}
                 />
                 <button type="button" onMouseUp={addNewAddress} disabled={isSubmitted}>Add New</button>
                 <br />

@@ -12,8 +12,6 @@ from labTypes import ItemTypes
 
 class MockDatabase():
 
-    authors: list[str] = ["Dan Abnett", "OccupyTheWeb", "Glen Cook", "Brandon Sanderson"]
-    
     def isValidLogin(self, email, password):
         if (email == "tyler.durden@utsa.edu" and password == "abc123"):
             return True
@@ -35,20 +33,169 @@ class MockDatabase():
     
     def readAuthors(self) -> list[str]:
         return ["Dan Abnett", "OccupyTheWeb", "Glen Cook", "Brandon Sanderson"]
-        
-    def createBook(self, title: str, authors: list[str], quantity: int, isbn: str, edition: str = "", year: str = "", pageCount: str = "") -> None:
-        return
-
-    def readItemType(self, type: str) -> str: ...
     
-    def readBook(self, inventorySerial: str) -> InventoryItem: ...
-    def readDevice(self, inventorySerial: str) -> InventoryItem: ...
-    def readEquipment(self, inventorySerial: str) -> InventoryItem: ...
-    def readCable(self, inventorySerial: str) -> InventoryItem: ...
+    def readManufacturers(self) -> list[str]:
+        return ["YI", "Corsair", "LG", "HP", "Razor", "TP-Link"]
 
-    def createInventoryItem(self, inventoryAttributes: ItemAttributes) -> None:
-        ...
+    def readEquipmentTypes(self) -> list[str]:
+        return ["Card Reader", "Network Card", "Laptop", "Desktop"]
         
+    def readDeviceTypes(self) -> list[str]:
+        return ["Camera", "Printer", "LightHub", "Thermostat"]
+
+    def readAddressTypes(self) -> list[str]:
+        return ["IPv4", "IPv6", "MAC"]
+    
+    def readFeatures(self) -> list[str]:
+        return ["Camera", "Wi-Fi 2.4 GHz", "Wi-Fi 5 GHz", "802.11b", "802.11g", "802.11n", "802.15.4", "Bluetooth LE"]
+    
+    def readUserByEmail(self, email: str) -> User:
+        if (email == "tyler.durden@utsa.edu"):
+            return User (
+                id = "0",
+                firstName = "Tyler",
+                lastName = "Durden",
+                email = "tyler.durden@utsa.edu",
+                phone = "(210) 555-1234",
+                isAdmin = True,
+                isFrozen = False
+            )
+        if (email == "john.smith@utsa.edu"):
+            return User (
+                id = "1",
+                firstName = "John",
+                lastName = "Smith",
+                email = "john.smith@utsa.edu",
+                phone = "(210) 555-4321",
+                isAdmin = False,
+                isFrozen = False
+            )
+        
+        # necessary to make type checking happy, but in the real module
+        # this will always return a user (isValidLogin is called first)
+        raise Exception("User email could not be found")
+
+    def readAllUsers(self) -> list[dict]: 
+        return [{
+            "id": "0",
+            "email": "tyler.durden@utsa.edu",
+            "firstName": "Tyler",
+            "lastName": "Durden",
+            "phone": "210.555.1234",
+            "isAdmin": True,
+            "isFrozen": False
+        }, {
+            "id": "1",
+            "email": "john.smith@utsa.edu",
+            "firstName": "John",
+            "lastName": "Smith",
+            "phone": "210.555.1234",
+            "isAdmin": False,
+            "isFrozen": False
+        }, {
+            "id": "2",
+            "email": "jane.doe@utsa.edu",
+            "firstName": "Jane",
+            "lastName": "Doe",
+            "phone": "210.555.1234",
+            "isAdmin": False,
+            "isFrozen": False
+        }, {
+            "id": "3",
+            "email": "edward.norton@utsa.edu",
+            "firstName": "Edward",
+            "lastName": "Norton",
+            "phone": "210.555.1234",
+            "isAdmin": False,
+            "isFrozen": False
+        }, {
+            "id": "4",
+            "email": "margot.robbie@utsa.edu",
+            "firstName": "Margot",
+            "lastName": "Robbie",
+            "phone": "210.555.1234",
+            "isAdmin": False,
+            "isFrozen": True
+        }]
+    
+    def readOpenRecordsOfUser(self, id: int):
+        return [{
+            "id": "1",
+            "userId": "0",
+            "name": "Linux Basics for Hackers",
+            "inventorySerial": "ICF-1012",
+            "itemType": ItemTypes.BOOK,
+            "dateCheckedOut": self.__formatDate("2024-08-22 10:30"),
+            "dateDue": self.__formatDate("2024-09-22 10:30"),
+            "dateCheckedIn": None,
+            "daysRemaining": 1
+        }, {
+            "id": "2",
+            "userId": "0",
+            "name": "Raspberry Pi 2 Kit",
+            "inventorySerial": "ICF-1001",
+            "itemType": ItemTypes.EQUIPMENT,
+            "dateCheckedOut": self.__formatDate("2024-08-22 10:30"),
+            "dateDue": self.__formatDate("2024-09-20 10:30"),
+            "dateCheckedIn": None,
+            "daysRemaining": -1
+        }]
+    
+    def readRecord(self, id: int) -> dict:
+        return {
+            "id": "3",
+            "userId": "4",
+            "name": "USB Wi-Fi Network Adapter",
+            "inventorySerial": "ICF-1002",
+            "itemType": ItemTypes.EQUIPMENT,
+            "dateCheckedOut": self.__formatDate("2024-08-22 10:31"),
+            "dateDue": self.__formatDate("2024-09-22 10:31"),
+            "dateCheckedIn": self.__formatDate("2024-09-19 11:20"),
+            "daysRemaining": 4
+        }
+        
+    def readAllRecordsOfUser(self, id: int) -> list[dict]:
+        return [{
+            "id": "1",
+            "userId": "0",
+            "name": "Linux Basics for Hackers",
+            "inventorySerial": "ICF-1012",
+            "itemType": ItemTypes.BOOK,
+            "dateCheckedOut": self.__formatDate("2024-08-22 10:30"),
+            "dateDue": self.__formatDate("2024-09-22 10:30"),
+            "dateCheckedIn": None,
+            "daysRemaining": 1
+        }, {
+            "id": "2",
+            "userId": "0",
+            "name": "Raspberry Pi 2 Kit",
+            "inventorySerial": "ICF-1001",
+            "itemType": ItemTypes.EQUIPMENT,
+            "dateCheckedOut": self.__formatDate("2024-08-22 10:30"),
+            "dateDue": self.__formatDate("2024-09-20 10:30"),
+            "dateCheckedIn": None,
+            "daysRemaining": -1
+        }, {
+            "id": "3",
+            "userId": "0",
+            "name": "USB Wi-Fi Network Adapter",
+            "inventorySerial": "ICF-1002",
+            "itemType": ItemTypes.EQUIPMENT,
+            "dateCheckedOut": self.__formatDate("2024-08-22 10:31"),
+            "dateDue": self.__formatDate("2024-09-22 10:31"),
+            "dateCheckedIn": self.__formatDate("2024-09-19 11:20"),
+            "daysRemaining": None
+        }]
+    
+    def readRecordsOverdueInNumDays(self): ...
+
+    def __formatDate(self, timestamp: str) -> str:
+        cstTimezone = datetime.timezone(-datetime.timedelta(hours=6))
+        obj = datetime.datetime.fromisoformat(timestamp)
+        obj = obj.replace(tzinfo=cstTimezone)
+        # return obj.strftime("%B %d, %Y @%I:%M %p UTC%z")
+        return obj.strftime("%B %d, %Y @%I:%M %p")
+    
     def readAllItemGroupsByType(self, type: str) -> list[dict]:
         match type:
             case ItemTypes.BOOK:
@@ -355,153 +502,6 @@ class MockDatabase():
                     }
                 ]
         return []
-    
-    def readUserByEmail(self, email: str) -> User:
-        if (email == "tyler.durden@utsa.edu"):
-            return User (
-                id = "0",
-                firstName = "Tyler",
-                lastName = "Durden",
-                email = "tyler.durden@utsa.edu",
-                phone = "(210) 555-1234",
-                isAdmin = True,
-                isFrozen = False
-            )
-        if (email == "john.smith@utsa.edu"):
-            return User (
-                id = "1",
-                firstName = "John",
-                lastName = "Smith",
-                email = "john.smith@utsa.edu",
-                phone = "(210) 555-4321",
-                isAdmin = False,
-                isFrozen = False
-            )
-        
-        # necessary to make type checking happy, but in the real module
-        # this will always return a user (isValidLogin is called first)
-        raise Exception("User email could not be found")
-
-    def readAllUsers(self) -> list[User]: 
-        return [{
-            "id": "0",
-            "email": "tyler.durden@utsa.edu",
-            "firstName": "Tyler",
-            "lastName": "Durden",
-            "phone": "210.555.1234",
-            "isAdmin": True,
-            "isFrozen": False
-        }, {
-            "id": "1",
-            "email": "john.smith@utsa.edu",
-            "firstName": "John",
-            "lastName": "Smith",
-            "phone": "210.555.1234",
-            "isAdmin": False,
-            "isFrozen": False
-        }, {
-            "id": "2",
-            "email": "jane.doe@utsa.edu",
-            "firstName": "Jane",
-            "lastName": "Doe",
-            "phone": "210.555.1234",
-            "isAdmin": False,
-            "isFrozen": False
-        }, {
-            "id": "3",
-            "email": "edward.norton@utsa.edu",
-            "firstName": "Edward",
-            "lastName": "Norton",
-            "phone": "210.555.1234",
-            "isAdmin": False,
-            "isFrozen": False
-        }, {
-            "id": "4",
-            "email": "margot.robbie@utsa.edu",
-            "firstName": "Margot",
-            "lastName": "Robbie",
-            "phone": "210.555.1234",
-            "isAdmin": False,
-            "isFrozen": True
-        }]
-    
-    def readOpenRecordsOfUser(self, id: int):
-        return [{
-            "id": "1",
-            "userId": "0",
-            "name": "Linux Basics for Hackers",
-            "inventorySerial": "ICF-1012",
-            "itemType": ItemTypes.BOOK,
-            "dateCheckedOut": self.__formatDate("2024-08-22 10:30"),
-            "dateDue": self.__formatDate("2024-09-22 10:30"),
-            "dateCheckedIn": None,
-            "daysRemaining": 1
-        }, {
-            "id": "2",
-            "userId": "0",
-            "name": "Raspberry Pi 2 Kit",
-            "inventorySerial": "ICF-1001",
-            "itemType": ItemTypes.EQUIPMENT,
-            "dateCheckedOut": self.__formatDate("2024-08-22 10:30"),
-            "dateDue": self.__formatDate("2024-09-20 10:30"),
-            "dateCheckedIn": None,
-            "daysRemaining": -1
-        }]
-    
-    def readRecord(self, id: int) -> dict:
-        return {
-            "id": "3",
-            "userId": "4",
-            "name": "USB Wi-Fi Network Adapter",
-            "inventorySerial": "ICF-1002",
-            "itemType": ItemTypes.EQUIPMENT,
-            "dateCheckedOut": self.__formatDate("2024-08-22 10:31"),
-            "dateDue": self.__formatDate("2024-09-22 10:31"),
-            "dateCheckedIn": self.__formatDate("2024-09-19 11:20"),
-            "daysRemaining": 4
-        }
-        
-    def readAllRecordsOfUser(self, id: int) -> list[dict]:
-        return [{
-            "id": "1",
-            "userId": "0",
-            "name": "Linux Basics for Hackers",
-            "inventorySerial": "ICF-1012",
-            "itemType": ItemTypes.BOOK,
-            "dateCheckedOut": self.__formatDate("2024-08-22 10:30"),
-            "dateDue": self.__formatDate("2024-09-22 10:30"),
-            "dateCheckedIn": None,
-            "daysRemaining": 1
-        }, {
-            "id": "2",
-            "userId": "0",
-            "name": "Raspberry Pi 2 Kit",
-            "inventorySerial": "ICF-1001",
-            "itemType": ItemTypes.EQUIPMENT,
-            "dateCheckedOut": self.__formatDate("2024-08-22 10:30"),
-            "dateDue": self.__formatDate("2024-09-20 10:30"),
-            "dateCheckedIn": None,
-            "daysRemaining": -1
-        }, {
-            "id": "3",
-            "userId": "0",
-            "name": "USB Wi-Fi Network Adapter",
-            "inventorySerial": "ICF-1002",
-            "itemType": ItemTypes.EQUIPMENT,
-            "dateCheckedOut": self.__formatDate("2024-08-22 10:31"),
-            "dateDue": self.__formatDate("2024-09-22 10:31"),
-            "dateCheckedIn": self.__formatDate("2024-09-19 11:20"),
-            "daysRemaining": None
-        }]
-    
-    def readRecordsOverdueInNumDays(self): ...
-
-    def __formatDate(self, timestamp: str) -> str:
-        cstTimezone = datetime.timezone(-datetime.timedelta(hours=6))
-        obj = datetime.datetime.fromisoformat(timestamp)
-        obj = obj.replace(tzinfo=cstTimezone)
-        # return obj.strftime("%B %d, %Y @%I:%M %p UTC%z")
-        return obj.strftime("%B %d, %Y @%I:%M %p")
 
 
 # this is the beginnings of essentially building an ORM. just use an ORM.

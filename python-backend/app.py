@@ -110,6 +110,9 @@ def makeMessage(message: str) -> Response:
 
 
 def makeAccessToken(user: User) -> str:
+    if (not ACCESS_TOKEN_SECRET):
+        raise Exception("Missing access token secret")
+    
     return jwt.encode({
         "user": {
             "id": user.id,
@@ -127,6 +130,9 @@ def makeAccessToken(user: User) -> str:
     
     
 def makeRefreshToken(user: User) -> str:
+    if (not REFRESH_TOKEN_SECRET):
+        raise Exception("Missing refresh token secret")
+    
     return jwt.encode({
         "user": {
             "id": user.id,
@@ -150,6 +156,9 @@ def tokenRequired(function: Callable) -> Callable:
     @wraps(function)
     def verifyToken(*args, **kwargs):
         token = None
+        
+        if (not ACCESS_TOKEN_SECRET):
+            raise Exception("Missing access token secret")
         
         # check if access token is in header
         authorizationHeader = request.headers.get("Authorization")
@@ -183,8 +192,11 @@ def tokenRequired(function: Callable) -> Callable:
 
 @app.route("/authenticate", methods=["POST"])
 def login():
+    userFormData = request.get_json()  # parse the data being sent from frontend into JSON
 
-    userFormData: dict = request.get_json()  # parse the data being sent from frontend into JSON
+    if (not isinstance(userFormData, dict)):
+        return {}, HTTPStatus.BAD_REQUEST
+
     userEmail = userFormData.get("email")
     userPassword = userFormData.get("password")
     
@@ -243,6 +255,9 @@ def refreshAccessToken():
     
     # get refresh token from cookie
     refreshToken = request.cookies.get("refreshToken")
+
+    if (not REFRESH_TOKEN_SECRET):
+        raise Exception("Missing refresh token secret")
     
     if not refreshToken:
         return makeMessage("Refresh token is missing"), HTTPStatus.UNAUTHORIZED
@@ -282,7 +297,10 @@ def logout():
 def register():
     """ Add a new user to the database. """
     
-    formData: dict = request.get_json()
+    formData = request.get_json()
+
+    if (not isinstance(formData, dict)):
+            return {}, HTTPStatus.BAD_REQUEST
     
     email = formData.get("email")
     firstName = formData.get("firstName")
@@ -335,7 +353,10 @@ def handleUsers(user: User, id: int):
     
     # update a user (freeze/unfreeze or grant/remove admin)
     if (id != None and request.method == "PATCH"):
-        actionData: dict = request.get_json()
+        actionData = request.get_json()
+
+        if (not isinstance(actionData, dict)):
+            return {}, HTTPStatus.BAD_REQUEST
         
         property = actionData.get("property")  # admin or freeze
         state = actionData.get("state", False)  # true or false, enable or disable
@@ -390,14 +411,14 @@ def handleInventoryItem(user: User, type: str, id: int):
         
         if (not quantityStr):
             return makeMessage("Quantity required"), HTTPStatus.BAD_REQUEST
-        elif (quantityStr.isdecimal()):
+        elif (quantityStr.isdecimal()):  # good path, continue forward
             quantityInt = int(quantityStr)
         else:
             return makeMessage("Quantity must be a positive number"), HTTPStatus.BAD_REQUEST
         
         errors = {}
         
-        # todo probably remove after development
+        # todo probably remove after ORM implementation
         match type:
             case ItemTypes.BOOK:
                 errors = AttributeValidator.validateBook(itemData)
@@ -408,11 +429,10 @@ def handleInventoryItem(user: User, type: str, id: int):
             case ItemTypes.CABLE:
                 errors = AttributeValidator.validateIO_Cable(itemData)
     
-        # todo figure out how (or if) i want to return the exact errors to the frontend
         if (len(errors) > 0):
             return jsonify({"errors": errors}), HTTPStatus.BAD_REQUEST
         
-        # todo implement ORM instead of raw SQL.. it's just gonna save a lot of time
+        # todo add items via ORM instead of raw SQL.. it's just gonna save a lot of time
         # todo return the serial numbers for every item added
         for _ in range(quantityInt):
             break
@@ -526,62 +546,6 @@ def inventory():
     return jsonify(itemGroups)
 
 
-# todo fetch manufacturers list
-@app.route("/manufacturers", methods=["GET"])
-@tokenRequired
-def getManufacturers(user: User):
-    """ Fetch list of manufacturers. """
-    ...
-
-
-# todo fetch features list
-@app.route("/features", methods=["GET"])
-@tokenRequired
-def getFeatures(user: User):
-    """ Fetch list of features. """
-    ...
-
-
-# todo fetch address types list
-@app.route("/addressTypes", methods=["GET"])
-@tokenRequired
-def getAddressTypes(user: User):
-    """ Fetch list of address types (IPv4, MAC, etc.). """
-    ...
-
-
-# todo fetch equipment types list
-@app.route("/equipmentTypes", methods=["GET"])
-@tokenRequired
-def getEquipmentTypes(user: User):
-    """ Fetch list of equipment types. """
-    ...
-
-
-# todo fetch device types list
-@app.route("/deviceTypes", methods=["GET"])
-@tokenRequired
-def getDeviceTypes(user: User):
-    """ Fetch list of device types. """
-    ...
-
-
-@app.route("/authors", methods=["GET"])
-@tokenRequired
-def getAuthors(user: User):
-    """ Fetch authors list. """
-    
-    authors = []
-    
-    # todo update with ORM
-    try:
-        authors = database.readAuthors()
-    except DatabaseConnectionError:
-        returnDatabaseConnectionError()
-        
-    return jsonify(authors)
-
-
 @app.route("/records/all", defaults={"id": None}, methods=["GET"])
 @app.route("/records/user/<int:id>", methods=["GET"])
 @tokenRequired
@@ -657,6 +621,106 @@ def handleRecords(user: User, id: int):
         return jsonify(record)
         
     return {}, HTTPStatus.NOT_FOUND
+
+
+# todo fetch manufacturers list
+@app.route("/manufacturers", methods=["GET"])
+@tokenRequired
+def getManufacturers(user: User):
+    """ Fetch list of manufacturers. """
+    
+    manufacturers = []
+
+    # todo update with ORM
+    try:
+        manufacturers = database.readManufacturers()
+    except DatabaseConnectionError:
+        returnDatabaseConnectionError()
+    
+    return jsonify(manufacturers)
+
+
+# todo fetch features list
+@app.route("/features", methods=["GET"])
+@tokenRequired
+def getFeatures(user: User):
+    """ Fetch list of features. """
+    
+    features = []
+
+    # todo update with ORM
+    try:
+        features = database.readFeatures()
+    except DatabaseConnectionError:
+        returnDatabaseConnectionError()
+    
+    return jsonify(features)
+
+
+# todo fetch address types list
+@app.route("/addressTypes", methods=["GET"])
+@tokenRequired
+def getAddressTypes(user: User):
+    """ Fetch list of address types (IPv4, MAC, etc.). """
+    
+    addressTypes = []
+
+    # todo update with ORM
+    try:
+        addressTypes = database.readAddressTypes()
+    except DatabaseConnectionError:
+        returnDatabaseConnectionError()
+    
+    return jsonify(addressTypes)
+
+
+# todo fetch equipment types list
+@app.route("/equipmentTypes", methods=["GET"])
+@tokenRequired
+def getEquipmentTypes(user: User):
+    """ Fetch list of equipment types. """
+    
+    equipmentTypes = []
+
+    # todo update with ORM
+    try:
+        equipmentTypes = database.readEquipmentTypes()
+    except DatabaseConnectionError:
+        returnDatabaseConnectionError()
+    
+    return jsonify(equipmentTypes)
+
+
+@app.route("/deviceTypes", methods=["GET"])
+@tokenRequired
+def getDeviceTypes(user: User):
+    """ Fetch list of device types. """
+    
+    deviceTypes = []
+
+    # todo update with ORM
+    try:
+        deviceTypes = database.readDeviceTypes()
+    except DatabaseConnectionError:
+        returnDatabaseConnectionError()
+    
+    return jsonify(deviceTypes)
+
+
+@app.route("/authors", methods=["GET"])
+@tokenRequired
+def getAuthors(user: User):
+    """ Fetch authors list. """
+    
+    authors = []
+    
+    # todo update with ORM
+    try:
+        authors = database.readAuthors()
+    except DatabaseConnectionError:
+        returnDatabaseConnectionError()
+        
+    return jsonify(authors)
 
 
 

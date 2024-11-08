@@ -24,7 +24,6 @@ export default function Login() {
     const [feedback, setFeedback] = React.useState("")
 
 
-
     // async due to interacting with API
     async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault()
@@ -64,17 +63,20 @@ export default function Login() {
         }
     }
 
+
     function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
         const { name, value } = event.currentTarget
 
         setFormData(oldFormData => ({ ...oldFormData, [name]: value }))
     }
 
-    // input validation
+
+    // todo input validation
     // React.useEffect(() => {
-    //     // TODO implement form validation
+        //
     // }, [formData.email, formData.password])
 
+    
     // TODO remove after development
     function fillAdmin() {
         setFormData({

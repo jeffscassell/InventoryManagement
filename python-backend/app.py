@@ -4,9 +4,9 @@ import jwt
 import bcrypt
 import base64
 import datetime
-from typing import Callable, Any, TypedDict
+from typing import Callable, Any, TypedDict, Concatenate
 from functools import wraps
-import os
+from os import getenv
 from dotenv import load_dotenv
 from http import HTTPStatus
 
@@ -49,8 +49,8 @@ CORS(app, resources={
 
 # read JWT secrets from .env file
 load_dotenv()  # read the stored file's variables into environment
-ACCESS_TOKEN_SECRET = os.getenv("ACCESS_TOKEN_SECRET")  # read the variables from the environment
-REFRESH_TOKEN_SECRET = os.getenv("REFRESH_TOKEN_SECRET")
+ACCESS_TOKEN_SECRET = getenv("ACCESS_TOKEN_SECRET")  # read the variables from the environment
+REFRESH_TOKEN_SECRET = getenv("REFRESH_TOKEN_SECRET")
 
 if not ACCESS_TOKEN_SECRET or not REFRESH_TOKEN_SECRET:
     raise Exception("Problem retrieving JWT secrets from environment variables")
@@ -105,11 +105,23 @@ def makeMessage(message: str) -> Response:
     Creates a JSON with a "message" key, with the passed argument as its value. For use as a Response object.
     Can be used in conjuction with HTTP status codes, such as:
     return makeMessage("Success"), 200
+    
+    :return Response: jsonify({"message": message})
     """
     return jsonify({"message": message})
 
 
 def makeAccessToken(user: User) -> str:
+    """
+    Creates a short-lived (15 minute) JSON Web Token (JWT) for use by clients.
+    Uses the HS256 algorithm, and a 64-byte secret read from a local `.env` file.
+    
+    :param user: Accepts a User object to create the client's credentials within
+    the token.
+    
+    :return str: The returned access token is a long string.
+    """
+    
     if (not ACCESS_TOKEN_SECRET):
         raise Exception("Missing access token secret")
     
@@ -130,6 +142,17 @@ def makeAccessToken(user: User) -> str:
     
     
 def makeRefreshToken(user: User) -> str:
+    """
+    Creates a long-lived (24 hours) JSON Web Token (JWT) for use by clients, and lives as
+    an HTTP-only cookie in the browser, unavailable to javascript. Uses the HS256
+    algorithm, and a 64-byte secret read from a local `.env` file.
+    
+    :param user: Accepts a User object to create the client's credentials within
+    the token.
+    
+    :return str: The returned access token is a long string.
+    """
+    
     if (not REFRESH_TOKEN_SECRET):
         raise Exception("Missing refresh token secret")
     
@@ -150,8 +173,19 @@ def makeRefreshToken(user: User) -> str:
 
 
 # decorator for routes that require authentication
-def tokenRequired(function: Callable) -> Callable:
-    """ Decorator function for routes requiring authentication. """
+def tokenRequired(function: Callable[Concatenate[User, ...], Any]) -> Callable:
+    """
+    Decorator function for routes requiring authentication. Passes the user's information
+    into the route's function
+    
+    .. ATTENTION::
+        Any routes using this decorator **require** a `user` parameter within the function's signature.
+        
+        `@tokenRequired`
+        
+        `def routeFunction(user: User): ...`
+    
+    """
     
     @wraps(function)
     def verifyToken(*args, **kwargs):
@@ -497,7 +531,8 @@ def viewItem(user: User, inventorySerial: str):
 
 
 @app.route("/inventory", methods=["GET"])
-def inventory():
+@tokenRequired
+def inventory(user: User):
     """
     Return all inventory item groups of all item types. e.g., 4 "Linux Basics for Hackers" books and
     2 "C Programming" books, 3 "Ring Doorbell" devices, etc.).

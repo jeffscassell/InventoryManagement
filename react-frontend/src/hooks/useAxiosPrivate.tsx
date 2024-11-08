@@ -12,8 +12,8 @@ export default function useAxiosPrivate() {
     const refresh = useRefreshToken()
     const { authorization } = useAuthorization()
 
-    React.useEffect(() => {
 
+    React.useEffect(() => {
         const requestIntercept = axiosPrivate.interceptors.request.use(
             requestConfig => {
                 // if request does not have an authorization header, this is an initial request
@@ -35,6 +35,7 @@ export default function useAxiosPrivate() {
 
                 // handle errors that have a status code of 403 (forbidden)
                 // this is assumed to be an expired access token
+                // attempts to get a new access token via the refresh token stored in cookie
                 if (error?.response?.status === 403 && !previousRequest?.sent) {
                     previousRequest.sent = true  // so that the response does not recurse infinitely
 
@@ -54,6 +55,7 @@ export default function useAxiosPrivate() {
             axiosPrivate.interceptors.response.eject(responseIntercept)
         }
     }, [authorization, refresh])
+
 
     return axiosPrivate
 }

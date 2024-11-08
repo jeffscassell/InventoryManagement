@@ -4,9 +4,14 @@ import { Feature } from "../../../types"
 import Text from "../../../components/inputs/Text"
 import Search from "../../../components/inputs/Search"
 import Checkbox from "../../../components/inputs/Checkbox"
+import useAxiosPrivate from "../../../hooks/useAxiosPrivate"
 
 
 export default function AddEquipment() {
+
+    // TODO add storage location selection
+
+    const axiosPrivate = useAxiosPrivate()
 
     const formStartingState = {
         equipmentName: "",
@@ -26,6 +31,7 @@ export default function AddEquipment() {
     const [errors, setErrors] = React.useState(errorsStartingState)
     const [inventorySerials, setInventorySerials] = React.useState<string[]>([])
     const [isSubmitted, setIsSubmitted] = React.useState(false)
+    const [feedback, setFeedback] = React.useState("")
 
     const QUANTITY_REGEX = /^[0-9]{1,2}$/
 
@@ -39,21 +45,53 @@ export default function AddEquipment() {
         </div>
     ))
 
-
+    //=====================================
+    // Fetch necessary data on initial load
+    //=====================================
 
     React.useEffect(() => {
-        // TODO fetch features from API
-        const fetchedFeatures = ["Camera", "Wi-Fi 2.4 GHz", "Wi-Fi 5 GHz", "802.11b", "802.11g", "802.11n", "802.15.4", "Bluetooth LE"]
-        setFeatures(fetchedFeatures.map(feature => ({ name: feature, checked: false })))
+        fetchFeatures()
 
-        // TODO fetch manufacturers from API
-        setManufacturers(["Yi Home", "Corsair", "Lg", "Smthng"])
+        fetchManufacturers()
 
-        // TODO fetched equipment types from API
-        setEquipmentTypes(["Card Reader", "Wifi Capture", "Laptop", "Desktop"])
+        fetchEquipmentTypes()
     }, [])
 
-    // VALIDATION
+
+    async function fetchDatalist(data: string): Promise<string[]> {
+        try {
+            const response = await axiosPrivate.get(`/${data}`)
+            const fetchedData = response?.data
+            return fetchedData
+        } catch (error: any) {
+            if (!error?.response) {
+                setFeedback("No response from server")
+            } else {
+                setFeedback(error.response?.data?.message)
+            }
+            
+            return Promise.reject(error)
+        }
+    }
+
+    async function fetchEquipmentTypes() {
+        const fetchedEquipmentTypes = await fetchDatalist("equipmentTypes")
+        setEquipmentTypes(fetchedEquipmentTypes)
+    }
+    async function fetchManufacturers() {
+        const fetchedManufacturers = await fetchDatalist("manufacturers")
+        setManufacturers(fetchedManufacturers)
+    }
+    
+    async function fetchFeatures() {
+        const fetchedFeatures = await fetchDatalist("features")
+        if (fetchedFeatures)
+            setFeatures(fetchedFeatures.map(featureName => ({ name: featureName, checked: false })))
+    }
+
+    //===========
+    // Validation
+    //===========
 
     React.useEffect(() => {
         if (formData.quantity && !QUANTITY_REGEX.test(formData.quantity))
@@ -68,7 +106,9 @@ export default function AddEquipment() {
             }))
     }, [formData.quantity])
 
-
+    //==========
+    // Functions
+    //==========
 
     function handleFormChange(event: React.ChangeEvent<HTMLInputElement> | React.ChangeEvent<HTMLTextAreaElement>) {
         const { name, value } = event.currentTarget
@@ -80,6 +120,7 @@ export default function AddEquipment() {
         })
     }
 
+
     function handleFeatureChange(event: React.ChangeEvent<HTMLInputElement>) {
         const { name, checked } = event.target
 
@@ -87,34 +128,6 @@ export default function AddEquipment() {
             feature.name === name ? { ...feature, checked: checked } : feature
         )))
     }
-
-    function addNewFeature() {
-        // don't do anything if nothing is typed
-        if (!newFeature)
-            return
-
-        // add the new feature only if it isn't already listed
-        if (!features.some(feature => feature.name === newFeature))
-            setFeatures(oldDisplayedFeatures => [
-                ...oldDisplayedFeatures,
-                {
-                    name: newFeature,
-                    checked: true
-                }
-            ])
-
-        setNewFeature("")
-    }
-
-    React.useEffect(() => {
-        setFormData(oldFormData => {
-            const compressedFeatures = features
-                .filter(feature => feature.checked)
-                .map(feature => feature.name)
-            return { ...oldFormData, features: compressedFeatures }
-        })
-    }, [features])
-
 
 
     function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -134,6 +147,7 @@ export default function AddEquipment() {
         setIsSubmitted(true)
     }
 
+    
     function handleClear() {
         setFormData(formStartingState)
         setErrors(errorsStartingState)
@@ -143,12 +157,43 @@ export default function AddEquipment() {
         setIsSubmitted(false)
     }
 
+    //===================================
+    // Update form data with new features
+    //===================================
+
+    function addNewFeature() {
+        // don't do anything if nothing is typed
+        if (!newFeature)
+            return
+
+        // add the new feature only if it isn't already listed
+        if (!features.some(feature => feature.name === newFeature))
+            setFeatures(oldDisplayedFeatures => [
+                ...oldDisplayedFeatures,
+                {
+                    name: newFeature,
+                    checked: true
+                }
+            ])
+
+        setNewFeature("")
+    }
 
 
-    // TODO add storage location selection
+    React.useEffect(() => {
+        setFormData(oldFormData => {
+            const compressedFeatures = features
+                .filter(feature => feature.checked)
+                .map(feature => feature.name)
+            return { ...oldFormData, features: compressedFeatures }
+        })
+    }, [features])
+
 
     return (
         <>
+            {feedback && <p style={{ color: "red" }}>{feedback}</p>}
+
             <form onSubmit={handleSubmit}>
                 <Text
                     label="Equipment Name" value={formData.equipmentName} id="equipmentName" onChange={handleFormChange}

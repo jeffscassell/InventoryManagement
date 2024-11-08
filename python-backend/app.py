@@ -309,7 +309,7 @@ def refreshAccessToken():
         return jsonify({"accessToken": newAccessToken}), HTTPStatus.OK
     
     except jwt.ExpiredSignatureError:
-        return makeMessage("Refresh token has expired"), HTTPStatus.FORBIDDEN
+        return makeMessage("Refresh token has expired, re-login"), HTTPStatus.FORBIDDEN
     except jwt.InvalidTokenError:
         return makeMessage("Invalid refresh token"), HTTPStatus.UNAUTHORIZED
 

@@ -81,7 +81,7 @@ export default function AddDevice() {
     }, [])
 
 
-    async function fetchDataList(data: string): Promise<string[]> {
+    async function fetchDatalist(data: string): Promise<string[]> {
         try {
             const response = await axiosPrivate.get(`/${data}`)
             const fetchedData = response?.data
@@ -98,21 +98,21 @@ export default function AddDevice() {
     }
 
     async function fetchDeviceTypes() {
-        const fetchedDeviceTypes = await fetchDataList("deviceTypes")
+        const fetchedDeviceTypes = await fetchDatalist("deviceTypes")
         setDeviceTypes(fetchedDeviceTypes)
     }
     async function fetchManufacturers() {
-        const fetchedManufacturers = await fetchDataList("manufacturers")
+        const fetchedManufacturers = await fetchDatalist("manufacturers")
         setManufacturers(fetchedManufacturers)
     }
 
     async function fetchAddressTypes() {
-        const fetchedAddressTypes = await fetchDataList("addressTypes")
+        const fetchedAddressTypes = await fetchDatalist("addressTypes")
         setAddressTypes(fetchedAddressTypes)
     }
     
     async function fetchFeatures() {
-        const fetchedFeatures = await fetchDataList("features")
+        const fetchedFeatures = await fetchDatalist("features")
         if (fetchedFeatures)
             setFeatures(fetchedFeatures.map(featureName => ({ name: featureName, checked: false })))
     }

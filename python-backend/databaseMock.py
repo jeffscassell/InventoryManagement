@@ -49,27 +49,39 @@ class MockDatabase():
     def readFeatures(self) -> list[str]:
         return ["Camera", "Wi-Fi 2.4 GHz", "Wi-Fi 5 GHz", "802.11b", "802.11g", "802.11n", "802.15.4", "Bluetooth LE"]
     
-    def readUserByEmail(self, email: str) -> User:
+    def readUserById(self, id: int) -> dict | None:
+        return {
+                "id": "0",
+                "firstName": "Tyler",
+                "lastName": "Durden",
+                "email": "tyler.durden@utsa.edu",
+                "phone": "(210) 555-1234",
+                "isAdmin": True,
+                "isFrozen": False
+            }
+    
+    def readUserByEmail(self, email: str) -> dict | None:
         if (email == "tyler.durden@utsa.edu"):
-            return User (
-                id = "0",
-                firstName = "Tyler",
-                lastName = "Durden",
-                email = "tyler.durden@utsa.edu",
-                phone = "(210) 555-1234",
-                isAdmin = True,
-                isFrozen = False
-            )
+            return {
+                "id": "0",
+                "firstName": "Tyler",
+                "lastName": "Durden",
+                "email": "tyler.durden@utsa.edu",
+                "phone": "(210) 555-1234",
+                "isAdmin": True,
+                "isFrozen": False
+            }
         if (email == "john.smith@utsa.edu"):
-            return User (
-                id = "1",
-                firstName = "John",
-                lastName = "Smith",
-                email = "john.smith@utsa.edu",
-                phone = "(210) 555-4321",
-                isAdmin = False,
-                isFrozen = False
-            )
+            return {
+                "id": "1",
+                "firstName": "John",
+                "lastName": "Smith",
+                "email": "john.smith@utsa.edu",
+                "phone": "(210) 555-4321",
+                "isAdmin": False,
+                "isFrozen": False
+            }
+        return None
         
         # necessary to make type checking happy, but in the real module
         # this will always return a user (isValidLogin is called first)
@@ -190,14 +202,18 @@ class MockDatabase():
     def readRecordsOverdueInNumDays(self): ...
 
     def __formatDate(self, timestamp: str) -> str:
+        # make a timezone object
         cstTimezone = datetime.timezone(-datetime.timedelta(hours=6))
+        
+        # create a datetime object from a timestamp
         obj = datetime.datetime.fromisoformat(timestamp)
+        
+        # make a naive datetime object aware by providing it with a timezone
         # obj = obj.replace(tzinfo=cstTimezone)
-        print(obj.isoformat())
+        
+        # convert from one timezone to another (UTC here)
         obj = obj.astimezone(datetime.timezone.utc)  # records' timestamps are stored in UTC
-        print(obj.isoformat())
-        # return obj.strftime("%B %d, %Y @%I:%M %p UTC%z")
-        # return obj.strftime("%B %d, %Y @%I:%M %p")
+        
         return obj.isoformat()
     
     def readAllItemGroupsByType(self, type: str) -> list[dict]:

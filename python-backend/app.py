@@ -252,9 +252,14 @@ def login():
     # if we made it past the gatekeepers, do work
     # todo replace with ORM
     try:
-        user: User = database.readUserByEmail(userEmail)
+        user = database.readUserByEmail(userEmail)
     except DatabaseConnectionError:
         returnDatabaseConnectionError()
+    
+    if (user == None):
+        return makeMessage("User not found"), HTTPStatus.NOT_FOUND
+    
+    user = User(**user)
     
     # short-lived access token JWT, only valid for 15 minutes
     accessToken = makeAccessToken(user)
@@ -347,10 +352,11 @@ def register():
     
     # TODO validate inputs
     
+    # TODO standardize inputs (like phone number)
+    
     hashedPassword = hashPassword(password)
     
     # todo replace with ORM
-    
     try:
         database.createUser(
             email = email,
@@ -368,7 +374,7 @@ def register():
 
 
 @app.route("/users", defaults={"id": None}, methods=["GET"])
-@app.route("/users/<int:id>", methods=["PATCH", "DELETE"])
+@app.route("/users/<int:id>", methods=["GET", "PATCH", "DELETE"])
 @tokenRequired
 def handleUsers(user: User, id: int):
     # admin required for everything
@@ -384,6 +390,18 @@ def handleUsers(user: User, id: int):
             returnDatabaseConnectionError()
             
         return jsonify(users)
+    
+    # get single user
+    if (id != None and request.method == "GET"):
+        try:
+            fetchedUser = database.readUserById(id)
+        except DatabaseConnectionError:
+            returnDatabaseConnectionError()
+        
+        if (fetchedUser == None):
+            return {}, HTTPStatus.NOT_FOUND
+        
+        return jsonify(fetchedUser)
     
     # update a user (freeze/unfreeze or grant/remove admin)
     if (id != None and request.method == "PATCH"):
@@ -590,20 +608,29 @@ def getUserRecords(user: User, id: int):
     """
     
     # get all records, open and closed, from current user
-    if (id == None and request.method == "GET"):
+    if (id == None):
         records = []
         
         # todo update with ORM
         try:
-            records = database.readAllRecordsOfUser(id)
+            records = database.readAllRecordsOfUser(user.id)
         except DatabaseConnectionError:
             returnDatabaseConnectionError()
         
         return jsonify(records)
     
     
-    # todo get all records, open and closed, from a specific user
-    # admin required
+    # get all records, open and closed, from a specific user
+    if (id != None):
+        if (not user.isAdmin):
+            return {}, HTTPStatus.FORBIDDEN
+        
+        try:
+            records = database.readAllRecordsOfUser(id)
+        except DatabaseConnectionError:
+            returnDatabaseConnectionError()
+        
+        return jsonify(records)
     
     return {}, HTTPStatus.NOT_FOUND
 

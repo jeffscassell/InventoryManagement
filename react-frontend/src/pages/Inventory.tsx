@@ -23,8 +23,7 @@ import {
 
 
 //! current bugs to fix
-// 1. select an item, go to single item's page, go back. table is empty, url still has all previous filters. clear filters restores everything.
-// 2. go to second page of table, select item, de-select item. page in the url indicates 2nd page, but displayed page is 1st again
+// 1. go to second page of table, select item, de-select item. page in the url indicates 2nd page, but displayed page is 1st again
 
 
 
@@ -87,8 +86,8 @@ export default function Inventory() {
 
     1. fetch all the inventory group data (one giant structure)
         reason: can be cached pretty easily, since it's only a single (albeit large) piece of data.
-        will be slow to load the first time (maybe), but every subsequent call from any user will be instant until the database
-        changes, and the cache needs to be rebuilt/modified
+        will be slow to load the first time (maybe), but every subsequent call from any user will
+        be (basically) instant until the database changes, and the cache needs to be rebuilt/modified
 
         data: {
             books: [],
@@ -97,30 +96,30 @@ export default function Inventory() {
             devices: []
         }
         
-    2. check for filter (item, item type, and search) or page parameters set
+    2. check for filter (item, item type, and search) or page parameters
     
     3. if parameters found, apply to data set
 
     4. filtering
     
-    start filtering narrow and end wide
-    stop filtering on first match
-    
-    -- match: single item group; can only be 1
-    user selects a group
-    change columns based on item type
-    filter that group's data instead of the inventory groups
-    
-    -- match: group type (item type); can only be 1
-    user selects an item type to filter by
-    change columns based on item type
-    TODO change filter sub-options based on item type (e.g., author/ISBN for books, features/manufacturer for devices)
-    filter only that item type's groups instead of all inventory groups
-    
-    -- default match: no filters, all groups
-    default
-    filter all inventory groups based on search bar's query
-    use default columns
+        start filtering narrow and end wide
+        stop filtering on first match
+        
+        -- match: single item group; can only be 1
+        user selects a group
+        change columns based on item type
+        filter that group's data instead of the inventory groups
+        
+        -- match: group type (item type); can only be 1
+        user selects an item type to filter by
+        change columns based on item type
+        TODO change filter sub-options based on item type (e.g., author/ISBN for books, features/manufacturer for devices)
+        filter only that item type's groups instead of all inventory groups
+        
+        -- default match: no filters, all groups
+        default
+        filter all inventory groups based on search bar's query
+        use default columns
     
     5. display filtered rows
     
@@ -197,58 +196,208 @@ export default function Inventory() {
     const [items, setItems] = React.useState<Book[] | Device[] | Equipment[] | Cable[]>([])
 
     // search filters
-    const currentPage = Number(searchParameters.get("page")) || 0
-    // const [currentPage, setCurrentPage] = React.useState(0)
-    const itemFilter = searchParameters.get("item") || ""
-    // const [itemFilter, setItemFilter] = React.useState("")
-    const itemTypeFilter = searchParameters.get("itemType") || ""
-    // const [itemTypeFilter, setItemTypeFilter] = React.useState("")
-    const searchFilter = searchParameters.get("search") || ""
-    // const [searchFilter, setSearchFilter] = React.useState("")
+    const [currentPage, setCurrentPage] = React.useState(Number(searchParameters.get("page")) || 0)
+    const [itemFilter, setItemFilter] = React.useState(searchParameters.get("item") || "")
+    const [itemTypeFilter, setItemTypeFilter] = React.useState(searchParameters.get("itemType") || "")
+    const [searchFilter, setSearchFilter] = React.useState(searchParameters.get("search") || "")
 
     // display the chosen filters so they can be cleared with buttons
-    const [itemTypeFilterButton, setItemTypeFilterButton] = React.useState("")
     const [itemFilterButton, setItemFilterButton] = React.useState("")
+    const [itemTypeFilterButton, setItemTypeFilterButton] = React.useState("")
 
     // table data
     const [selectedColumns, setSelectedColumns] = React.useState<Object[]>([])
     const [rowData, setRowData] = React.useState<Object[]>([])
 
     const [feedback, setFeedback] = React.useState("")
+    
+    //============================
+    // Keep URL parameters and filter
+    // buttons updated, and process
+    // any filtering necessary
+    //============================
 
-
-    // fetch item groups from backend on initial page load, then apply any previously selected filters
+    // fetch all item groups on inital load
     React.useEffect(() => {
         fetchItemGroups()
-        // setCurrentPage(Number(searchParameters.get("page")) || 0)
-        // setItemFilter(searchParameters.get("item") || "")
-        // setItemTypeFilter(searchParameters.get("itemType") || "")
-        // setSearchFilter(searchParameters.get("search") || "")
     }, [])
+    
 
-
-    // keep table updated when inventory or any filters change
     React.useEffect(() => {
+        if (itemFilter){
+            const itemParam = itemFilter.split("-")
+            const itemType = itemParam[0]
+            const itemId = itemParam[1]
+            
+            updateItemFilterParam(itemType, itemId)
+            fetchItems(itemType, itemId)
+            setItemFilterButtonName(itemType, itemId)  // needs itemGroups to be populated
+        } else {
+            updateItemFilterParam()
+            setItemFilterButton("")
+        }
+    }, [itemFilter])
+
+
+    // can't update item filter button until itemgroup populates,
+    // so initial load won't work and this is necessary
+    // todo if I knew more about async programming i could probably fix this in
+    // todo a more succinct way
+    React.useEffect(() => {
+        if (itemGroups && itemFilter && !itemFilterButton) {
+            const itemParam = itemFilter.split("-")
+            const itemType = itemParam[0]
+            const itemId = itemParam[1]
+            setItemFilterButtonName(itemType, itemId)  // needs itemGroups to be populated
+        }
+    }, [itemGroups])
+
+
+    React.useEffect(() => {
+        updateItemTypeFilterParam()
+    }, [itemTypeFilter])
+
+
+    React.useEffect(() => {
+        updateSearchFilterParam()
+    }, [searchFilter])
+    
+
+    React.useEffect(() => {
+        updateCurrentPageParam()
+    }, [currentPage])
+
+
+    React.useEffect(() => {
+        console.log("filter rows effect")
         setRowData(getFilteredRows())
-    }, [itemGroups, items, searchFilter, itemTypeFilter, itemFilter])
+        restoreTablePageLocation()
+    }, [items, itemGroups, itemFilterButton, itemTypeFilterButton, searchFilter])
 
 
-    function restoreTableState() {
-        // set the table's page if user is navigating back from somewhere else
-        // and only if it was on a different page than starting
-        if (gridReference.current) {
-            if (currentPage !== 0)
-                gridReference.current.paginationGoToPage(currentPage)
+    function updateItemFilterParam(itemType?: string, itemId?: string) {
+        if (itemType && itemId) {
+            setSearchParameters(oldParams => {
+                oldParams.set("item", `${itemType}-${itemId}`)
+                return oldParams
+            })
+        } else {
+            setSearchParameters(oldParams => {
+                oldParams.delete("item")
+                return oldParams
+            })
+        }
+    }
+
+    function updateItemTypeFilterParam() {
+        if (itemTypeFilter) {
+            setSearchParameters(oldParams => {
+                oldParams.set("itemType", itemTypeFilter)
+                return oldParams
+            })
+            setItemTypeFilterButton(itemTypeFilter)
+        } else {
+            setSearchParameters(oldParams => {
+                oldParams.delete("itemType")
+                return oldParams
+            })
+            setItemTypeFilterButton("")
+        }
+    }
+
+    function updateSearchFilterParam() {
+        setSearchParameters(oldParams => {
+            oldParams.set("search", searchFilter)
+            return oldParams
+        })
+    }
+
+    function updateCurrentPageParam() {
+        setSearchParameters(oldParams => {
+            oldParams.set("page", String(currentPage))
+            return oldParams
+        })
+    }
+
+    function setItemFilterButtonName(itemType: string, itemId: string) {
+        console.log("set item filter button name")
+
+        switch (itemType) {
+            case ItemTypes.BOOK:
+                if (!itemGroups?.books)
+                    return
+                const book: BookGroup | undefined = itemGroups.books.find(bookGroup =>
+                    bookGroup.bookId === itemId)
+                if (book) {
+                    setItemFilterButton(book.title)
+                    // fetchItems(ItemTypes.BOOK, book.bookId)
+                }
+                break
+            case ItemTypes.DEVICE:
+                if (!itemGroups?.devices)
+                    return
+                const device: DeviceGroup | undefined = itemGroups.devices.find(deviceGroup =>
+                    deviceGroup.deviceId === itemId)
+                if (device) {
+                    setItemFilterButton(device.name)
+                    // fetchItems(ItemTypes.DEVICE, device.deviceId)
+                }
+                break
+            case ItemTypes.EQUIPMENT:
+                if (!itemGroups?.equipment)
+                    return
+                const equipment: EquipmentGroup | undefined = itemGroups.equipment.find(equipmentGroup =>
+                    equipmentGroup.equipmentId === itemId)
+                if (equipment) {
+                    setItemFilterButton(equipment.name)
+                    // fetchItems(ItemTypes.EQUIPMENT, equipment.equipmentId)
+                }
+                break
+            case ItemTypes.CABLE:
+                if (!itemGroups?.cables)
+                    return
+                const cable: CableGroup | undefined = itemGroups.cables.find(cableGroup =>
+                    cableGroup.cableId === itemId)
+                if (cable) {
+                    setItemFilterButton(cable.type)
+                    // fetchItems(ItemTypes.CABLE, cable.cableId)
+                }
+                break
+        }
+    }
+
+    //=================
+    // Fetches from API
+    //=================
+
+    // query the database for all item groups data (default view when page loads, big request)
+    //! if performance is an issue, implement this as a button and memoize; otherwise, it happens every time the page loads
+    //! in the useEffect at the top
+    async function fetchItemGroups() {
+        console.log("fetching item groups")
+        try {
+            const response = await axiosPrivate.get("/inventory")
+            const itemGroups = response.data?.itemGroups
+            setItemGroups(itemGroups)
+            console.log("fetching item groups complete")
+        } catch (error: any) {
+            if (!error?.response) {
+                setFeedback("No response from server")
+            } else {
+                setFeedback(error.response?.data?.message)
+            }
         }
     }
 
 
     // fetch all instances of a single item
     async function fetchItems(itemType: string, itemId: string) {
+        console.log("fetching items")
         try {
             const response = await axiosPrivate.get(`/allItems/${itemType}/${itemId}`)
             const items = response.data
             setItems(items)
+            console.log("fetching items complete")
         } catch (error: any) {
             if (!error?.response) {
                 setFeedback("No response from server")
@@ -259,133 +408,35 @@ export default function Inventory() {
 
     }
 
+    //===============
+    // Misc Functions
+    //===============
 
-    // query the database for all item groups data (default view when page loads, big request)
-    //! if performance is an issue, implement this as a button and memoize; otherwise, it happens every time the page loads
-    //! in the useEffect at the top
-    async function fetchItemGroups(){
-        try {
-            const response = await axiosPrivate.get("/inventory")
-            const itemGroups = response.data?.itemGroups
-            setItemGroups(itemGroups)
-        } catch (error: any) {
-            if (!error?.response) {
-                setFeedback("No response from server")
-            } else {
-                setFeedback(error.response?.data?.message)
-            }
+    function restoreTablePageLocation() {
+        // set the table's page if user is navigating back from somewhere else
+        // and only if it was on a different page than starting
+        if (gridReference.current) {
+            if (currentPage !== 0)
+                console.log("restore table state")
+                gridReference.current.paginationGoToPage(currentPage)
         }
-    }
-
-
-    function filterByItemType(itemType?: string) {
-        // if itemType isn't selected, or matches current selection, clear
-        if (!itemType || itemType === itemTypeFilter) {
-            setSearchParameters(oldParams => {
-                oldParams.delete("itemType")
-                return oldParams
-            })
-            setItemTypeFilterButton("")
-
-        } else if (itemType in ItemTypes) {
-            setSearchParameters(oldParams => {
-                oldParams.set("itemType", itemType)
-                return oldParams
-            })
-            setItemTypeFilterButton(itemType)
-        }
-    }
-
-
-    function filterByItem(itemType?: string, itemId?: string) {
-        if (!itemGroups)
-            throw Error
-
-        if (!itemType && !itemId){
-            setSearchParameters(oldParams => {
-                oldParams.delete("item")
-                return oldParams
-            })
-            setItems([])
-            setItemFilterButton("")
-        }
-
-        if (itemType && itemId) {
-            setSearchParameters(oldParams => {
-                oldParams.set("item", `${itemType}-${itemId}`)
-                return oldParams
-            })
-
-            switch (itemType) {
-                case ItemTypes.BOOK:
-                    if (!itemGroups?.books)
-                        throw Error
-                    const book: BookGroup | undefined = itemGroups.books.find(bookGroup =>
-                        bookGroup.bookId === itemId)
-                    if (book) {
-                        setItemFilterButton(book.title)
-                        fetchItems(ItemTypes.BOOK, book.bookId)
-                    }
-                    break
-                case ItemTypes.DEVICE:
-                    if (!itemGroups?.devices)
-                        throw Error
-                    const device: DeviceGroup | undefined = itemGroups.devices.find(deviceGroup =>
-                        deviceGroup.deviceId === itemId)
-                    if (device) {
-                        setItemFilterButton(device.name)
-                        fetchItems(ItemTypes.DEVICE, device.deviceId)
-                    }
-                    break
-                case ItemTypes.EQUIPMENT:
-                    if (!itemGroups?.equipment)
-                        throw Error
-                    const equipment: EquipmentGroup | undefined = itemGroups.equipment.find(equipmentGroup =>
-                        equipmentGroup.equipmentId === itemId)
-                    if (equipment) {
-                        setItemFilterButton(equipment.name)
-                        fetchItems(ItemTypes.EQUIPMENT, equipment.equipmentId)
-                    }
-                    break
-                case ItemTypes.CABLE:
-                    if (!itemGroups?.cables)
-                        throw Error
-                    const cable: CableGroup | undefined = itemGroups.cables.find(cableGroup =>
-                        cableGroup.cableId === itemId)
-                    if (cable) {
-                        setItemFilterButton(cable.type)
-                        fetchItems(ItemTypes.CABLE, cable.cableId)
-                    }
-                    break
-            }
-        }
-    }
-
-
-    function clearAllFilters() {
-        filterByItem()
-        filterByItemType()
     }
 
 
     function handleSearchChange(event: React.ChangeEvent<HTMLInputElement>) {
         const value = event.target.value
 
-        setSearchParameters(oldParams => {
-            oldParams.set("search", value)
-            return oldParams
-        })
+        setSearchFilter(value)
     }
 
 
     function handlePageChange(event: PaginationChangedEvent) {
-        // only update the search parameter when the page is actually changed
+        // only update the current page when the page is actually changed
         // (not during rendering process)
         if (gridReference.current && event.newPage) {
-            setSearchParameters(oldParams => {
-                oldParams.set("page", String(gridReference.current?.paginationGetCurrentPage()))
-                return oldParams
-            })
+            const page = gridReference.current?.paginationGetCurrentPage()
+            // if (page !== 0)
+            setCurrentPage(page)
         }
     }
 
@@ -394,21 +445,33 @@ export default function Inventory() {
         // if itemType isn't in the row, it means we're looking at a specific item type, so pull it from filter
         const itemType = event.data.itemType || itemTypeFilter
 
-        // if clicking a group, set group filter
+        // if we don't have an item filter (e.g., Books-1), we are looking at the default view
         if (!itemFilter) {
-            filterByItem() // clear items previously fetched
-            filterByItem(itemType, event.data.id)
+            const itemId = event.data.id
+            setItems([])
+            setItemFilter(`${itemType}-${itemId}`)
         }
 
-        // if clicking a singular item, navigate to item page via serial
+        // if clicking a singular item, navigate to item's page via serial
         if (itemFilter) {
             navigate(`/item/${event.data.inventorySerial}`)
         }
     }
 
+    //==========
+    // Filtering
+    //==========
+
+
+    function clearAllFilters() {
+        setItemFilter("")
+        setItemTypeFilter("")
+    }
+
 
     //! could use some optimization, maybe with classes
     function getFilteredRows() {
+        console.log("get filtered rows")
 
         function objectContainsSearchValue(object: Object): boolean {
             // somewhere this function is getting called with an empty object on occasion
@@ -544,7 +607,7 @@ export default function Inventory() {
                 return matchedRows || emptyRowData
             }
 
-        // item type filter is selected
+            // item type filter is selected
         } else if (itemTypeFilter) {
             switch (itemTypeFilter) {
                 case ItemTypes.BOOK: {
@@ -589,7 +652,7 @@ export default function Inventory() {
                 }
             }
 
-        // no filters applied
+            // no filters applied
         } else {
             // iterate through all inventory groups and search them for a matching value,
             // returning all matched item groups into an array one layer shallower
@@ -635,16 +698,16 @@ export default function Inventory() {
 
     return (
         <div>
-            <button type="button" onMouseUp={() => filterByItemType(ItemTypes.BOOK)}>
+            <button type="button" onMouseUp={() => setItemTypeFilter(ItemTypes.BOOK)}>
                 {ItemTypes.BOOK}
             </button>
-            <button type="button" onMouseUp={() => filterByItemType(ItemTypes.DEVICE)}>
+            <button type="button" onMouseUp={() => setItemTypeFilter(ItemTypes.DEVICE)}>
                 {ItemTypes.DEVICE}
             </button>
-            <button type="button" onMouseUp={() => filterByItemType(ItemTypes.EQUIPMENT)}>
+            <button type="button" onMouseUp={() => setItemTypeFilter(ItemTypes.EQUIPMENT)}>
                 {ItemTypes.EQUIPMENT}
             </button>
-            <button type="button" onMouseUp={() => filterByItemType(ItemTypes.CABLE)}>
+            <button type="button" onMouseUp={() => setItemTypeFilter(ItemTypes.CABLE)}>
                 {ItemTypes.CABLE}
             </button>
             <br />
@@ -652,12 +715,12 @@ export default function Inventory() {
 
             {"Applied Filters: "}
             {itemTypeFilterButton &&
-                <button type="button" onMouseUp={() => filterByItemType()}>
+                <button type="button" onMouseUp={() => setItemTypeFilter("")}>
                     {itemTypeFilterButton}
                 </button>
             }
             {itemFilterButton &&
-                <button type="button" onMouseUp={() => filterByItem()}>
+                <button type="button" onMouseUp={() => setItemFilter("")}>
                     {itemFilterButton}
                 </button>
             }
@@ -665,7 +728,7 @@ export default function Inventory() {
             <button type="button" onMouseUp={clearAllFilters}>Clear All</button>
             <br />
             <br />
-            
+
             {feedback && <p style={{ color: "red" }}>{feedback}</p>}
 
             <input
@@ -682,7 +745,6 @@ export default function Inventory() {
             <div className="ag-theme-alpine" style={{ height: 400, width: "100%" }}>
                 <AgGridReact
                     onGridReady={({ api }) => gridReference.current = api}
-                    onFirstDataRendered={restoreTableState}
                     onPaginationChanged={handlePageChange}
                     pagination={true}
                     paginationPageSize={10}

@@ -125,8 +125,8 @@ class MockDatabase():
             "name": "Linux Basics for Hackers",
             "inventorySerial": "ICF-1012",
             "itemType": ItemTypes.BOOK,
-            "dateCheckedOut": self.__formatDate("2024-08-22 10:30"),
-            "dateDue": self.__formatDate("2024-09-22 10:30"),
+            "dateCheckedOut": self.__formatDate("2024-08-22 10:30-06:00"),
+            "dateDue": self.__formatDate("2024-09-22 10:30-06:00"),
             "dateCheckedIn": None,
             "daysRemaining": 1
         }, {
@@ -135,8 +135,8 @@ class MockDatabase():
             "name": "Raspberry Pi 2 Kit",
             "inventorySerial": "ICF-1001",
             "itemType": ItemTypes.EQUIPMENT,
-            "dateCheckedOut": self.__formatDate("2024-08-22 10:30"),
-            "dateDue": self.__formatDate("2024-09-20 10:30"),
+            "dateCheckedOut": self.__formatDate("2024-08-22 10:30-06:00"),
+            "dateDue": self.__formatDate("2024-09-20 10:30-06:00"),
             "dateCheckedIn": None,
             "daysRemaining": -1
         }]
@@ -148,9 +148,9 @@ class MockDatabase():
             "name": "USB Wi-Fi Network Adapter",
             "inventorySerial": "ICF-1002",
             "itemType": ItemTypes.EQUIPMENT,
-            "dateCheckedOut": self.__formatDate("2024-08-22 10:31"),
-            "dateDue": self.__formatDate("2024-09-22 10:31"),
-            "dateCheckedIn": self.__formatDate("2024-09-19 11:20"),
+            "dateCheckedOut": self.__formatDate("2024-08-22 10:31-06:00"),
+            "dateDue": self.__formatDate("2024-09-22 10:31-06:00"),
+            "dateCheckedIn": self.__formatDate("2024-09-19 11:20-06:00"),
             "daysRemaining": 4
         }
         
@@ -161,8 +161,8 @@ class MockDatabase():
             "name": "Linux Basics for Hackers",
             "inventorySerial": "ICF-1012",
             "itemType": ItemTypes.BOOK,
-            "dateCheckedOut": self.__formatDate("2024-08-22 10:30"),
-            "dateDue": self.__formatDate("2024-09-22 10:30"),
+            "dateCheckedOut": self.__formatDate("2024-08-22 10:30-06:00"),
+            "dateDue": self.__formatDate("2024-09-22 10:30-06:00"),
             "dateCheckedIn": None,
             "daysRemaining": 1
         }, {
@@ -171,8 +171,8 @@ class MockDatabase():
             "name": "Raspberry Pi 2 Kit",
             "inventorySerial": "ICF-1001",
             "itemType": ItemTypes.EQUIPMENT,
-            "dateCheckedOut": self.__formatDate("2024-08-22 10:30"),
-            "dateDue": self.__formatDate("2024-09-20 10:30"),
+            "dateCheckedOut": self.__formatDate("2024-08-22 10:30-06:00"),
+            "dateDue": self.__formatDate("2024-09-20 10:30-06:00"),
             "dateCheckedIn": None,
             "daysRemaining": -1
         }, {
@@ -181,9 +181,9 @@ class MockDatabase():
             "name": "USB Wi-Fi Network Adapter",
             "inventorySerial": "ICF-1002",
             "itemType": ItemTypes.EQUIPMENT,
-            "dateCheckedOut": self.__formatDate("2024-08-22 10:31"),
-            "dateDue": self.__formatDate("2024-09-22 10:31"),
-            "dateCheckedIn": self.__formatDate("2024-09-19 11:20"),
+            "dateCheckedOut": self.__formatDate("2024-08-22 10:31-06:00"),
+            "dateDue": self.__formatDate("2024-09-22 10:31-06:00"),
+            "dateCheckedIn": self.__formatDate("2024-09-19 11:20-06:00"),
             "daysRemaining": None
         }]
     
@@ -192,9 +192,13 @@ class MockDatabase():
     def __formatDate(self, timestamp: str) -> str:
         cstTimezone = datetime.timezone(-datetime.timedelta(hours=6))
         obj = datetime.datetime.fromisoformat(timestamp)
-        obj = obj.replace(tzinfo=cstTimezone)
+        # obj = obj.replace(tzinfo=cstTimezone)
+        print(obj.isoformat())
+        obj = obj.astimezone(datetime.timezone.utc)  # records' timestamps are stored in UTC
+        print(obj.isoformat())
         # return obj.strftime("%B %d, %Y @%I:%M %p UTC%z")
-        return obj.strftime("%B %d, %Y @%I:%M %p")
+        # return obj.strftime("%B %d, %Y @%I:%M %p")
+        return obj.isoformat()
     
     def readAllItemGroupsByType(self, type: str) -> list[dict]:
         match type:

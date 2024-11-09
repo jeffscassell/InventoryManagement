@@ -1,7 +1,6 @@
 import React from 'react'
 
 import PaginatedRecords from '../components/PaginatedRecords'
-import { sampleOpenRecords } from '../sampleRecords'
 import { Record } from '../types'
 import useAxiosPrivate from '../hooks/useAxiosPrivate'
 

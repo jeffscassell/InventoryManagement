@@ -33,7 +33,7 @@ export default function PaginatedRecords(props: Props) {
     const currentData = props.data.slice(startIndex, endIndex)
 
 
-    
+
     // TODO add function to change rows displayed per page
 
     const handlePageChange = (pageNumber: number) => {
@@ -49,6 +49,30 @@ export default function PaginatedRecords(props: Props) {
 
     function handleRowClick(recordId: string) {
         navigate(`/record/${Number(recordId)}`)
+    }
+
+    function convertToLocalDatetime(timestamp: string): string {
+
+        // const january = new Date(new Date().getFullYear(), 0, 1);  // Jan 1, typically standard time
+        // const july = new Date(new Date().getFullYear(), 6, 1);     // Jul 1, typically DST if observed
+
+        // const stdTimezoneOffset = january.getTimezoneOffset();      // Standard time offset
+        // const dstTimezoneOffset = july.getTimezoneOffset();         // DST offset
+
+        // const isDSTObserved = stdTimezoneOffset !== dstTimezoneOffset;
+        // console.log("Is DST observed in this timezone?", isDSTObserved);
+
+        // const currentOffset = new Date().getTimezoneOffset();
+        // const isDSTActive = currentOffset !== stdTimezoneOffset;
+        // console.log("Is DST active right now?", isDSTActive);
+
+        //! bug
+        // there appears to be a time discrepancywhen displaying old datetimes,
+        // if the old datetime and the current datetime are in two DIFFERENT daylight savings times
+        //* note: this is a theory as to the problem; needs confirming
+
+        const utcDate = new Date(timestamp)
+        return utcDate.toLocaleString()
     }
 
 
@@ -76,9 +100,9 @@ export default function PaginatedRecords(props: Props) {
                             onMouseUp={() => handleRowClick(record.id)}
                         >
                             <td>{record.name}</td>
-                            <td>{record.dateCheckedOut}</td>
-                            <td>{record.dateDue}</td>
-                            {!hideCheckedIn && <td>{record.dateCheckedIn ? record.dateCheckedIn : ""}</td>}
+                            <td>{convertToLocalDatetime(record.dateCheckedOut)}</td>
+                            <td>{convertToLocalDatetime(record.dateDue)}</td>
+                            {!hideCheckedIn && <td>{record.dateCheckedIn ? convertToLocalDatetime(record.dateCheckedIn) : ""}</td>}
                             <td>{record.dateCheckedIn ? "" : record.daysRemaining}</td>
                         </tr>
                     ))}

@@ -2,6 +2,11 @@ export interface UserAuthentication {
     accessToken: string
 }
 
+export interface Address {
+    type: string,
+    value: string
+}
+
 export interface User {
     id: string,
     email: string,
@@ -49,62 +54,8 @@ export interface Record {
     daysRemaining: number | null
 }
 
-export interface BookGroup {
-    bookId: string,
-    title: string,
-    authors: string[],
-    isbn: string,
-    edition: string | null,
-    year: string | null,
-    pageCount: string | null,
-    numAvailable: string,
-    numTotal: string,
-    inventorySerials: string[]
-}
-
-export interface Address {
-    type: string,
-    value: string
-}
-
-export interface DeviceGroup {
-    deviceId: string,
-    name: string,
-    manufacturer: string,
-    type: string,
-    features: string[],
-    model: string | null,
-    version: string | null,
-    addresses: Address[] | null,
-    numAvailable: string,
-    numTotal: string,
-    inventorySerials: string[]
-}
-
-export interface EquipmentGroup {
-    equipmentId: string
-    name: string,
-    manufacturer: string,
-    features: string[],
-    type: string,
-    numAvailable: string,
-    numTotal: string,
-    inventorySerials: string[]
-}
-
-export interface CableGroup {
-    cableId: string,
-    type: string,
-    version: string | null,
-    length: string,
-    usbConnectorA: string | null,
-    usbConnectorB: string | null,
-    outputVolts: string | null,
-    outputMilliamps: string | null,
-    numAvailable: string,
-    numTotal: string,
-    inventorySerials: string[]
-}
+export type InventoryItem = Book | Device | Equipment | Cable
+export type ItemGroup = BookGroup | DeviceGroup | EquipmentGroup | CableGroup
 
 export interface Book {
     itemId: string,
@@ -120,6 +71,19 @@ export interface Book {
     currentHolder: string | null
 }
 
+export interface BookGroup {
+    bookId: string,
+    title: string,
+    authors: string[],
+    isbn: string,
+    edition: string | null,
+    year: string | null,
+    pageCount: string | null,
+    numAvailable: string,
+    numTotal: string,
+    inventorySerials: string[]
+}
+
 export interface Device {
     itemId: string,
     deviceId: string,
@@ -127,12 +91,26 @@ export interface Device {
     name: string,
     manufacturer: string,
     type: string,
-    features: string[],
+    features: string[] | null,
     model: string | null,
     version: string | null,
     addresses: Address[] | null,
     isAvailable: boolean,
     currentHolder: string | null
+}
+
+export interface DeviceGroup {
+    deviceId: string,
+    name: string,
+    manufacturer: string,
+    type: string,
+    features: string[] | null,
+    model: string | null,
+    version: string | null,
+    addresses: Address[] | null,
+    numAvailable: string,
+    numTotal: string,
+    inventorySerials: string[]
 }
 
 export interface Equipment {
@@ -141,10 +119,21 @@ export interface Equipment {
     inventorySerial: string,
     name: string,
     manufacturer: string,
-    features: string[],
+    features: string[] | null,
     type: string,
     isAvailable: boolean,
     currentHolder: string | null
+}
+
+export interface EquipmentGroup {
+    equipmentId: string
+    name: string,
+    manufacturer: string,
+    features: string[] | null,
+    type: string,
+    numAvailable: string,
+    numTotal: string,
+    inventorySerials: string[]
 }
 
 export interface Cable {
@@ -160,4 +149,18 @@ export interface Cable {
     outputMilliamps: string | null,
     isAvailable: boolean,
     currentHolder: string | null
+}
+
+export interface CableGroup {
+    cableId: string,
+    type: string,
+    version: string | null,
+    length: string,
+    usbConnectorA: string | null,
+    usbConnectorB: string | null,
+    outputVolts: string | null,
+    outputMilliamps: string | null,
+    numAvailable: string,
+    numTotal: string,
+    inventorySerials: string[]
 }

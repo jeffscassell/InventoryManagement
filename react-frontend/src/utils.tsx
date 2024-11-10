@@ -52,7 +52,7 @@ export class TimeUtilities {
         const utcDate = new Date(timestamp)
         return utcDate.toLocaleString()
     }
-    
+
     private static getDayName(dayNumber: number): string {
         let dayName = ""
         switch (dayNumber) {
@@ -150,5 +150,35 @@ export class TimeUtilities {
                 break
         }
         return monthName
+    }
+}
+
+
+export class MiscUtilities {
+
+    public static makeStringFromArray(list: string[]): string {
+        let string = list[0]
+
+        if (list.length > 1) {
+            list.slice(1).forEach(item => {  // start the looping at index 1
+                string = `${list}, ${item}`
+            })
+        }
+
+        return string
+    }
+
+    public static makeListItemsFromArray(list: string[]) {
+        let listItems
+
+        if (list && list.length > 0) {
+            listItems = list.map(address => {
+                return (<li>
+                    {address}
+                </li>)
+            })
+        }
+
+        return listItems
     }
 }

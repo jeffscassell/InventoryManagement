@@ -1,117 +1,128 @@
 import React from 'react'
-import { useParams, useSearchParams, useNavigate } from 'react-router-dom'
-import { Book, Cable, Device, Equipment } from '../sampleItems'
+import { useParams } from 'react-router-dom'
+import { jwtDecode } from 'jwt-decode'
 
+import useAuthorization from '../hooks/useAuthorization'
+import {
+    AccessToken,
+    InventoryItem,
+    ItemTypes,
+    Book,
+    Device,
+    Equipment,
+    Cable
+} from '../types'
+import useAxiosPrivate from '../hooks/useAxiosPrivate'
+import BookDisplay from '../components/BookDisplay'
+import DeviceDisplay from '../components/deviceDisplay'
+import EquipmentDisplay from '../components/EquipmentDisplay'
+import CableDisplay from '../components/CableDisplay'
 
-import { sampleInventoryItems } from '../sampleItems'
-
-export type ItemType = Book | Device | Equipment | Cable
 
 export default function ItemDetail() {
-    const navigate = useNavigate()
-    const initialState: ItemType = {
-        itemId: 0,
-        inventorySerial: 'ICF-1000',
-        deviceId: 0,
-        name: "Device 0",
-        manufacturer: "YI",
-        type: "Camera",
-        features: ["Camera", "Wi-Fi 2.4 GHz", "Motion Sensing"],
-        model: "1080p Home Camera",
-        version: null,
-        notes: null,
-        addresses: null,
-        isAvailable: true,
-        currentHolder: "Johnny"
-    }
+
     const parameters = useParams()
-    const itemSerial = parameters.id
-    const [searchParameters, setSearchParameters] = useSearchParams()
-    const [item, setItem] = React.useState<ItemType>(initialState)
-    const [itemType, setItemType] = React.useState(searchParameters.get('type'))
-    let items: ItemType[]
+    const itemSerial = parameters.serial
+    const { authorization } = useAuthorization()
+    const axiosPrivate = useAxiosPrivate()
 
-    // check if admin
-    // only display check-in button if admin
+    const token: AccessToken = jwtDecode(authorization.accessToken)
+    const userIsAdmin = token.user.isAdmin
 
-    // TODO show if item is available for checkout
-    // TODO if not available, show who has it currently checked out
-    // TODO if not unavailable, disable the checkout button
-    // TODO if available, disable the check-in button
-    // TODO handle users navigating to this page with an invalid inventorySerial
+    const [item, setItem] = React.useState<InventoryItem>()
+    const [itemType, setItemType] = React.useState("")
+    const [feedback, setFeedback] = React.useState("")
+    const [component, setComponent] = React.useState<JSX.Element>()
+
 
     React.useEffect(() => {
-        // TODO fetch item type from API
-        //setItemType("book")
+        fetchItem()
+    }, [])
 
-        // TODO fetch item details from API
 
-        switch (itemType) {
-            case 'Book':
-                items = sampleInventoryItems.Book
-                break
-            case 'Device':
-                items = sampleInventoryItems.Device
-                break
-            case 'Equipment':
-                items = sampleInventoryItems.Equipment
-                break
-            case 'Cable':
-                items = sampleInventoryItems.Cable
-                break
-            default:
-                setItem({
-                    itemId: 0,
-                    inventorySerial: 'ICF-1000',
-                    deviceId: 0,
-                    name: "Device 0",
-                    manufacturer: "YI",
-                    type: "Camera",
-                    features: ["Camera", "Wi-Fi 2.4 GHz", "Motion Sensing"],
-                    model: "1080p Home Camera",
-                    version: null,
-                    notes: null,
-                    addresses: null,
-                    isAvailable: true,
-                    currentHolder: "Johnny"
-                })
-                break
+    React.useEffect(() => {
+        if (itemType && item) {
+            switch (itemType) {
+                case ItemTypes.BOOK:
+                    setComponent(<BookDisplay book={item as Book} />)
+                    break
+                case ItemTypes.DEVICE:
+                    setComponent(<DeviceDisplay device={item as Device} />)
+                    break
+                case ItemTypes.EQUIPMENT:
+                    setComponent(<EquipmentDisplay equipment={item as Equipment} />)
+                    break
+                case ItemTypes.CABLE:
+                    setComponent(<CableDisplay cable={item as Cable} />)
+                    break
+            }
         }
-        if (items != null) {
-            const foundItem = items.find(item => item.inventorySerial === itemSerial)
-            setItem(foundItem ? foundItem : initialState)
-        }
-    }, [searchParameters])
+    }, [itemType])
 
-    const ItemElements = ({ itemData }: { itemData: ItemType }) => {
-        return (
-            <ul>
-                {Object.keys(itemData).map((key) => (
-                    <li key={key}>
-                        <h5>{`${key}: ${itemData[key as keyof ItemType]}`}</h5>
-                    </li>
-                ))}
-            </ul>
-        )
+
+    async function fetchItem() {
+        try {
+            const response = await axiosPrivate.get(`/singleItem/${itemSerial}`)
+            setItemType(response.data.itemType)
+            setItem(response.data.item)
+        } catch (error: any) {
+            if (!error?.response)
+                setFeedback("No response from server")
+            else
+                setFeedback(error.response?.data?.message)
+        }
     }
 
+
+    async function handleCheckout(serial: string) {
+        try {
+            await axiosPrivate.post(`/checkOut/${serial}`)
+        } catch (error: any) {
+            if (!error?.response)
+                setFeedback("No response from server")
+            else
+                setFeedback(error.response?.data?.message)
+        }
+    }
+
+
+    async function handleCheckin(serial: string) {
+        try {
+            await axiosPrivate.post(`/checkIn/${serial}`)
+        } catch (error: any) {
+            if (!error?.response)
+                setFeedback("No response from server")
+            else
+                setFeedback(error.response?.data?.message)
+        }
+    }
+
+
     return (
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center' }}>
-            <h1>IoT Inventory Item {itemSerial}</h1>
-            <div style={{ flexBasis: '100%', height: 0 }}></div>
-            <button onClick={() => { navigate(-1) }}>Back</button>
-            <div style={{ flexBasis: '100%', height: 0 }}></div>
+        <div style={{ flexWrap: 'wrap', alignItems: 'center' }}>
+            {feedback && <p style={{ color: "red" }}>{feedback}</p>}
+
             <img
                 src="https://www.nist.gov/sites/default/files/styles/960_x_960_limit/public/images/2020/05/29/shutterstock_520084003.jpg?itok=EKOx_Zrp"
                 alt="item"
                 style={{ alignContent: 'center', height: '40%', width: '40%' }}
             />
-            <div style={{ flexBasis: '100%', height: 0 }}></div>
-            <div>
-                <ItemElements itemData={item} />
-                {/* Checkout: Record who is checking out (authHook) and what is being checked out (invSerial) */}
-                <button>Checkout</button>
-            </div>
+            <br />
+            <br />
+
+            {component && component}
+            <br />
+            <br />
+
+            {item && <>
+                <button type="button" disabled={item.currentHolder !== null} onMouseUp={() => handleCheckout(item.inventorySerial)}>Check Out</button>
+                
+                {userIsAdmin && <>
+                    <button type="button" disabled={item.currentHolder === null} onMouseUp={() => handleCheckin(item.inventorySerial)}>Check In</button>
+                    <br />
+                </>}
+            </>}
+
         </div>
     )
 }

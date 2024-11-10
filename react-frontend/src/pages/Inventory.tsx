@@ -17,7 +17,9 @@ import {
     BookGroup, Book,
     DeviceGroup, Device,
     EquipmentGroup, Equipment,
-    CableGroup, Cable
+    CableGroup, Cable,
+    InventoryItem,
+    ItemGroup
 } from '../types'
 
 
@@ -143,6 +145,7 @@ export default function Inventory() {
     ]), [])
     const bookColumns = useMemo(() => [
         { field: "bookId", hide: true },
+        { field: "inventorySerial", hide: true },
         { field: "availability", flex: 1 },
         { field: "title", flex: 3 },
         { field: "authors", flex: 2 },
@@ -152,6 +155,7 @@ export default function Inventory() {
     ], [])
     const deviceColumns = useMemo(() => [
         { field: "deviceId", hide: true },
+        { field: "inventorySerial", hide: true },
         { field: "availability", flex: 1 },
         { field: "name", flex: 3 },
         { field: "manufacturer", flex: 2 },
@@ -161,6 +165,7 @@ export default function Inventory() {
     ], [])
     const equipmentColumns = useMemo(() => [
         { field: "deviceId", hide: true },
+        { field: "inventorySerial", hide: true },
         { field: "availability", flex: 1 },
         { field: "name", flex: 3 },
         { field: "manufacturer", flex: 2 },
@@ -168,6 +173,7 @@ export default function Inventory() {
     ], [])
     const cableColumns = useMemo(() => [
         { field: "cableId", hide: true },
+        { field: "inventorySerial", hide: true },
         { field: "availability", flex: 1 },
         { field: "type", flex: 2 },
         {
@@ -413,6 +419,8 @@ export default function Inventory() {
     //===============
 
     function restoreTablePageLocation() {
+        // todo not working all the time
+
         // set the table's page if user is navigating back from somewhere else
         // and only if it was on a different page than starting
         if (gridReference.current) {
@@ -454,6 +462,7 @@ export default function Inventory() {
 
         // if clicking a singular item, navigate to item's page via serial
         if (itemFilter) {
+            console.log(event.data)
             navigate(`/item/${event.data.inventorySerial}`)
         }
     }
@@ -496,6 +505,8 @@ export default function Inventory() {
         }
 
         function makeAvailabilityString(object: Object) {
+            // todo remove <isAvailable> bool from items? <currentHolder> already tells us if it's available...
+            
             if ("isAvailable" in object)
                 return object.isAvailable ? "Yes" : "No"
             else if ("numAvailable" in object && "numTotal" in object)
@@ -503,9 +514,17 @@ export default function Inventory() {
             return "ERROR"
         }
 
+        function getInventorySerial(obj: InventoryItem | ItemGroup): string | null {
+            if ("inventorySerial" in obj)
+                return obj.inventorySerial
+            else
+                return null
+        }
+
         function getMatchedBookRows(books: BookGroup[] | Book[]) {
             return books.map(book => {
                 const availability = makeAvailabilityString(book)
+                const inventorySerial = getInventorySerial(book)
 
                 let authors = book.authors[0]
                 if (book.authors.length > 1)
@@ -517,6 +536,7 @@ export default function Inventory() {
 
                 return {
                     id: book.bookId,
+                    inventorySerial,
                     availability,
                     title: book.title,
                     authors,
@@ -530,9 +550,11 @@ export default function Inventory() {
         function getMatchedDeviceRows(devices: DeviceGroup[] | Device[]) {
             return devices.map(device => {
                 const availability = makeAvailabilityString(device)
+                const inventorySerial = getInventorySerial(device)
 
                 return {
                     id: device.deviceId,
+                    inventorySerial,
                     availability,
                     name: device.name,
                     type: device.type,
@@ -546,9 +568,11 @@ export default function Inventory() {
         function getMatchedEquipmentRows(equipment: EquipmentGroup[] | Equipment[]) {
             return equipment.map(singleEquipment => {
                 const availability = makeAvailabilityString(singleEquipment)
+                const inventorySerial = getInventorySerial(singleEquipment)
 
                 return {
                     id: singleEquipment.equipmentId,
+                    inventorySerial,
                     availability,
                     name: singleEquipment.name,
                     manufacturer: singleEquipment.manufacturer,
@@ -560,9 +584,11 @@ export default function Inventory() {
         function getMatchedCableRows(cables: CableGroup[] | Cable[]) {
             return cables.map(cable => {
                 const availability = makeAvailabilityString(cable)
+                const inventorySerial = getInventorySerial(cable)
 
                 return {
                     id: cable.cableId,
+                    inventorySerial,
                     availability,
                     type: cable.type,
                     length: cable.length,

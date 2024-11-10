@@ -73,11 +73,9 @@ class JwtToken(TypedDict):
     iat: datetime.datetime
     sub: str
 
-
-#==========
-# FUNCTIONS
-#==========
-
+#===============
+# Misc functions
+#===============
 
 def hashPassword(password: str) -> str:
     passwordBytes = password.encode()  # convert password string to bytes
@@ -218,11 +216,9 @@ def tokenRequired(function: Callable[Concatenate[User, ...], Any]) -> Callable:
     
     return verifyToken
 
-
-#=======
-# ROUTES
-#=======
-
+#======================
+# Authentication routes
+#======================
 
 @app.route("/authenticate", methods=["POST"])
 def login():
@@ -331,6 +327,9 @@ def logout():
     
     return response, HTTPStatus.OK
     
+#============
+# User routes
+#============
 
 @app.route("/register", methods=["POST"])
 def register():
@@ -438,6 +437,9 @@ def handleUsers(user: User, id: int):
     
     return {}, HTTPStatus.NOT_FOUND
 
+#=================
+# Inventory routes
+#=================
 
 @app.route("/allItems/<string:type>", defaults={"id": None}, methods=["POST"])  # add a new item group (e.g., 4 new instances of "C Programming" book)
 @app.route("/allItems/<string:type>/<int:id>", methods=["GET", "PATCH", "DELETE"])  # fetch, update, or delete an item group
@@ -538,6 +540,11 @@ def viewItem(user: User, inventorySerial: str):
     
     # todo implement fetching an item
     # no admin required
+    if (inventorySerial and request.method == "GET"):
+        itemType = database.readItemTypeBySerial(inventorySerial)
+        item = database.readItem(itemType, inventorySerial)
+        
+        return {"itemType": itemType, "item": item}
     
     # todo implement updating an item
     # admin required
@@ -597,6 +604,32 @@ def inventory(user: User):
     }}
     
     return jsonify(itemGroups)
+
+#==================================
+# Records/check-in/check-out routes
+#==================================
+
+@app.route("/checkIn/<string:serial>", methods=["POST"])
+@tokenRequired
+def checkInItem(user: User, serial: str):
+    if (not user.isAdmin):
+        return {}, HTTPStatus.FORBIDDEN
+    
+    if (serial):
+        # todo implement with ORM
+        # mark item as available
+        # close record
+        return {}, HTTPStatus.OK
+
+
+@app.route("/checkOut/<string:serial>", methods=["POST"])
+@tokenRequired
+def checkOutItem(user: User, serial: str):
+    # todo implement with ORM
+    if (serial):
+        return {}, HTTPStatus.OK
+    
+    return {}, HTTPStatus.NOT_FOUND
 
 
 @app.route("/records/all", defaults={"id": None}, methods=["GET"])
@@ -684,8 +717,10 @@ def handleRecords(user: User, id: int):
         
     return {}, HTTPStatus.NOT_FOUND
 
+#===============================
+# Routes for misc. list fetching
+#===============================
 
-# todo fetch manufacturers list
 @app.route("/manufacturers", methods=["GET"])
 @tokenRequired
 def getManufacturers(user: User):
@@ -702,7 +737,6 @@ def getManufacturers(user: User):
     return jsonify(manufacturers)
 
 
-# todo fetch features list
 @app.route("/features", methods=["GET"])
 @tokenRequired
 def getFeatures(user: User):
@@ -719,7 +753,6 @@ def getFeatures(user: User):
     return jsonify(features)
 
 
-# todo fetch address types list
 @app.route("/addressTypes", methods=["GET"])
 @tokenRequired
 def getAddressTypes(user: User):
@@ -736,7 +769,6 @@ def getAddressTypes(user: User):
     return jsonify(addressTypes)
 
 
-# todo fetch equipment types list
 @app.route("/equipmentTypes", methods=["GET"])
 @tokenRequired
 def getEquipmentTypes(user: User):

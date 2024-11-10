@@ -23,6 +23,9 @@ class MockDatabase():
     def getNewInventorySerial(self) -> str:
         return "ICF-1000"
     
+    def readItemTypeBySerial(self, serial: str) -> str:
+        return ItemTypes.BOOK
+    
     def createUser(self, email: str, firstName: str, lastName: str, hashedPassword: str, phone: str = "") -> None:
         if (email == "tyler.durden@utsa.edu" or email == "john.smith@utsa.edu"):
             raise EntryAlreadyExistsError
@@ -215,6 +218,21 @@ class MockDatabase():
         obj = obj.astimezone(datetime.timezone.utc)  # records' timestamps are stored in UTC
         
         return obj.isoformat()
+    
+    def readItem(self, itemType: str, serial: str) -> dict:
+        return {
+            "itemId": "0",
+            "bookId": "0",
+            "inventorySerial": "ICF-00001",
+            "title": "Linux Basics for Hackers",
+            "authors": ["OccupyTheWeb"],
+            "isbn": "9781593278557",
+            "year": "2019",
+            "pageCount": "211",
+            "edition": "1st",
+            "isAvailable": True,
+            "currentHolder": None
+        }
     
     def readAllItemGroupsByType(self, type: str) -> list[dict]:
         match type:

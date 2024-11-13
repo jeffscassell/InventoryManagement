@@ -278,11 +278,12 @@ export default function Inventory() {
     }, [currentPage])
 
 
+    // Actually perform the filtering and update the table
     React.useEffect(() => {
         console.log("filter rows effect")
         setRowData(getFilteredRows())
         restoreTablePageLocation()
-    }, [items, itemGroups, itemFilterButton, itemTypeFilterButton, searchFilter])
+    }, [items, itemGroups, itemFilter, itemTypeFilter, searchFilter])
 
 
     function updateItemFilterParam(itemType?: string, itemId?: string) {

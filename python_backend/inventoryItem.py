@@ -1,4 +1,4 @@
-from inventoryItemAttributes import ItemAttributes
+from python_backend.inventoryItemAttributes import ItemAttributes
 
 class InventoryItem():
     """ A class for inventory objects. """

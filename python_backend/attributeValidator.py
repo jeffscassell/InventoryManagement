@@ -1,6 +1,6 @@
 import re
 
-from labTypes import AddressTypes
+from python_backend.labTypes import AddressTypes
 
 
 class AttributeValidator():

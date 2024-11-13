@@ -1,5 +1,8 @@
-from user import User
 import datetime
+
+from python_backend.user import User
+
+
 
 class Record():
     """ A single record for a single piece of equipment for a single user. """

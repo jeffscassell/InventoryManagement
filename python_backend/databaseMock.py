@@ -1,16 +1,19 @@
 import datetime
 
-from inventoryItem import InventoryItem
-# from .abstract_database import Database
-from user import User
-from inventoryItemAttributes import ItemAttributes
-from inventoryItem import InventoryItem
-from exceptions import InvalidLoginError, EntryAlreadyExistsError
-from labTypes import ItemTypes
+from python_backend.inventoryItem import InventoryItem
+from python_backend.user import User
+from python_backend.inventoryItemAttributes import ItemAttributes
+from python_backend.inventoryItem import InventoryItem
+from python_backend.exceptions import InvalidLoginError, EntryAlreadyExistsError
+from python_backend.labTypes import ItemTypes
 
 
 
 class MockDatabase():
+    """
+    A class made to return static data for use in developing the API.
+    Does not actually connect to anything, and the data does not change.
+    """
 
     def isValidLogin(self, email, password):
         if (email == "tyler.durden@utsa.edu" and password == "abc123"):

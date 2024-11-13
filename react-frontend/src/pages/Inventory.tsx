@@ -146,6 +146,7 @@ export default function Inventory() {
     const bookColumns = useMemo(() => [
         { field: "bookId", hide: true },
         { field: "inventorySerial", hide: true },
+        { field: "itemType", hide: true },
         { field: "availability", flex: 1 },
         { field: "title", flex: 3 },
         { field: "authors", flex: 2 },
@@ -156,6 +157,7 @@ export default function Inventory() {
     const deviceColumns = useMemo(() => [
         { field: "deviceId", hide: true },
         { field: "inventorySerial", hide: true },
+        { field: "itemType", hide: true },
         { field: "availability", flex: 1 },
         { field: "name", flex: 3 },
         { field: "manufacturer", flex: 2 },
@@ -166,6 +168,7 @@ export default function Inventory() {
     const equipmentColumns = useMemo(() => [
         { field: "deviceId", hide: true },
         { field: "inventorySerial", hide: true },
+        { field: "itemType", hide: true },
         { field: "availability", flex: 1 },
         { field: "name", flex: 3 },
         { field: "manufacturer", flex: 2 },
@@ -174,6 +177,7 @@ export default function Inventory() {
     const cableColumns = useMemo(() => [
         { field: "cableId", hide: true },
         { field: "inventorySerial", hide: true },
+        { field: "itemType", hide: true },
         { field: "availability", flex: 1 },
         { field: "type", flex: 2 },
         {
@@ -325,7 +329,7 @@ export default function Inventory() {
         })
     }
 
-    function setItemFilterButtonName(itemType: string, itemId: string) {
+    function setItemFilterButtonName(itemType: string, id: string) {
         console.log("set item filter button name")
 
         switch (itemType) {
@@ -333,40 +337,36 @@ export default function Inventory() {
                 if (!itemGroups?.books)
                     return
                 const book: BookGroup | undefined = itemGroups.books.find(bookGroup =>
-                    bookGroup.bookId === itemId)
+                    bookGroup.id === id)
                 if (book) {
                     setItemFilterButton(book.title)
-                    // fetchItems(ItemTypes.BOOK, book.bookId)
                 }
                 break
             case ItemTypes.DEVICE:
                 if (!itemGroups?.devices)
                     return
                 const device: DeviceGroup | undefined = itemGroups.devices.find(deviceGroup =>
-                    deviceGroup.deviceId === itemId)
+                    deviceGroup.id === id)
                 if (device) {
                     setItemFilterButton(device.name)
-                    // fetchItems(ItemTypes.DEVICE, device.deviceId)
                 }
                 break
             case ItemTypes.EQUIPMENT:
                 if (!itemGroups?.equipment)
                     return
                 const equipment: EquipmentGroup | undefined = itemGroups.equipment.find(equipmentGroup =>
-                    equipmentGroup.equipmentId === itemId)
+                    equipmentGroup.id === id)
                 if (equipment) {
                     setItemFilterButton(equipment.name)
-                    // fetchItems(ItemTypes.EQUIPMENT, equipment.equipmentId)
                 }
                 break
             case ItemTypes.CABLE:
                 if (!itemGroups?.cables)
                     return
                 const cable: CableGroup | undefined = itemGroups.cables.find(cableGroup =>
-                    cableGroup.cableId === itemId)
+                    cableGroup.id === id)
                 if (cable) {
                     setItemFilterButton(cable.type)
-                    // fetchItems(ItemTypes.CABLE, cable.cableId)
                 }
                 break
         }
@@ -450,8 +450,7 @@ export default function Inventory() {
 
 
     function handleRowClick(event: RowClickedEvent) {
-        // if itemType isn't in the row, it means we're looking at a specific item type, so pull it from filter
-        const itemType = event.data.itemType || itemTypeFilter
+        const itemType = event.data.itemType
 
         // if we don't have an item filter (e.g., Books-1), we are looking at the default view
         if (!itemFilter) {
@@ -528,15 +527,14 @@ export default function Inventory() {
 
                 let authors = book.authors[0]
                 if (book.authors.length > 1)
-                    book.authors.forEach((author, index) => {
-                        if (index === 0)
-                            return
+                    book.authors.slice(1).forEach(author => {
                         authors = `${authors}, ${author}`
                     })
 
                 return {
-                    id: book.bookId,
+                    id: book.id,
                     inventorySerial,
+                    itemType: book.itemType,
                     availability,
                     title: book.title,
                     authors,
@@ -553,8 +551,9 @@ export default function Inventory() {
                 const inventorySerial = getInventorySerial(device)
 
                 return {
-                    id: device.deviceId,
+                    id: device.id,
                     inventorySerial,
+                    itemType: device.itemType,
                     availability,
                     name: device.name,
                     type: device.type,
@@ -571,8 +570,9 @@ export default function Inventory() {
                 const inventorySerial = getInventorySerial(singleEquipment)
 
                 return {
-                    id: singleEquipment.equipmentId,
+                    id: singleEquipment.id,
                     inventorySerial,
+                    itemType: singleEquipment.itemType,
                     availability,
                     name: singleEquipment.name,
                     manufacturer: singleEquipment.manufacturer,
@@ -587,8 +587,9 @@ export default function Inventory() {
                 const inventorySerial = getInventorySerial(cable)
 
                 return {
-                    id: cable.cableId,
+                    id: cable.id,
                     inventorySerial,
+                    itemType: cable.itemType,
                     availability,
                     type: cable.type,
                     length: cable.length,
@@ -611,22 +612,22 @@ export default function Inventory() {
             if (items.length === 0)
                 return emptyRowData
 
-            if ("bookId" in items[0]) {
+            if (items[0].itemType === ItemTypes.BOOK) {
                 const matchedBooks = getMatchedObjects(items) as Book[]
                 const matchedRows: BookRow[] = getMatchedBookRows(matchedBooks)
                 setSelectedColumns(bookColumns)
                 return matchedRows || emptyRowData
-            } else if ("deviceId" in items[0]) {
+            } else if (items[0].itemType === ItemTypes.DEVICE) {
                 const matchedDevices = getMatchedObjects(items) as Device[]
                 const matchedRows: DeviceRow[] = getMatchedDeviceRows(matchedDevices)
                 setSelectedColumns(deviceColumns)
                 return matchedRows || emptyRowData
-            } else if ("equipmentId" in items[0]) {
+            } else if (items[0].itemType === ItemTypes.EQUIPMENT) {
                 const matchedEquipment = getMatchedObjects(items) as Equipment[]
                 const matchedRows: EquipmentRow[] = getMatchedEquipmentRows(matchedEquipment)
                 setSelectedColumns(equipmentColumns)
                 return matchedRows || emptyRowData
-            } else if ("cableId" in items[0]) {
+            } else if (items[0].itemType === ItemTypes.CABLE) {
                 const matchedCables = getMatchedObjects(items) as Cable[]
                 const matchedRows: CableRow[] = getMatchedCableRows(matchedCables)
                 setSelectedColumns(cableColumns)
@@ -684,34 +685,29 @@ export default function Inventory() {
             // returning all matched item groups into an array one layer shallower
             // (e.g., [book, book, device, cable, ...])
             const matchedGroups = Object.values(itemGroups).flatMap(itemGroups => {
-                return itemGroups.filter((itemGroup: Object) => objectContainsSearchValue(itemGroup))
+                return itemGroups.filter((itemGroup: ItemGroup) => objectContainsSearchValue(itemGroup))
             })
             const matchedRows: DefaultRow[] = matchedGroups.map(itemGroup => {
-                let name = ""
-                let itemType = ""
                 let id = ""
-                if ("bookId" in itemGroup) {
-                    id = itemGroup.bookId
+                let name = ""
+                if (itemGroup.itemType === ItemTypes.BOOK) {
+                    id = itemGroup.id
                     name = itemGroup.title
-                    itemType = ItemTypes.BOOK
-                } else if ("deviceId" in itemGroup) {
-                    id = itemGroup.deviceId
+                } else if (itemGroup.itemType === ItemTypes.DEVICE) {
+                    id = itemGroup.id
                     name = itemGroup.name
-                    itemType = ItemTypes.DEVICE
-                } else if ("equipmentId" in itemGroup) {
-                    id = itemGroup.equipmentId
+                } else if (itemGroup.itemType === ItemTypes.EQUIPMENT) {
+                    id = itemGroup.id
                     name = itemGroup.name
-                    itemType = ItemTypes.EQUIPMENT
-                } else if ("cableId" in itemGroup) {
-                    id = itemGroup.cableId
+                } else if (itemGroup.itemType === ItemTypes.CABLE) {
+                    id = itemGroup.id
                     name = itemGroup.type
-                    itemType = ItemTypes.CABLE
                 }
                 return {
                     id,
                     availability: `${itemGroup.numAvailable}/${itemGroup.numTotal}`,
                     name,
-                    itemType
+                    itemType: itemGroup.itemType
                 }
             })
             setSelectedColumns(defaultColumns)

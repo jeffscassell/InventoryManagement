@@ -14,9 +14,10 @@ import {
 } from '../types'
 import useAxiosPrivate from '../hooks/useAxiosPrivate'
 import BookDisplay from '../components/BookDisplay'
-import DeviceDisplay from '../components/deviceDisplay'
+import DeviceDisplay from '../components/DeviceDisplay'
 import EquipmentDisplay from '../components/EquipmentDisplay'
 import CableDisplay from '../components/CableDisplay'
+
 
 
 export default function ItemDetail() {
@@ -30,7 +31,6 @@ export default function ItemDetail() {
     const userIsAdmin = token.user.isAdmin
 
     const [item, setItem] = React.useState<InventoryItem>()
-    const [itemType, setItemType] = React.useState("")
     const [feedback, setFeedback] = React.useState("")
     const [component, setComponent] = React.useState<JSX.Element>()
 
@@ -41,8 +41,8 @@ export default function ItemDetail() {
 
 
     React.useEffect(() => {
-        if (itemType && item) {
-            switch (itemType) {
+        if (item) {
+            switch (item.itemType) {
                 case ItemTypes.BOOK:
                     setComponent(<BookDisplay book={item as Book} />)
                     break
@@ -57,14 +57,13 @@ export default function ItemDetail() {
                     break
             }
         }
-    }, [itemType])
+    }, [item])
 
 
     async function fetchItem() {
         try {
             const response = await axiosPrivate.get(`/singleItem/${itemSerial}`)
-            setItemType(response.data.itemType)
-            setItem(response.data.item)
+            setItem(response.data)
         } catch (error: any) {
             if (!error?.response)
                 setFeedback("No response from server")

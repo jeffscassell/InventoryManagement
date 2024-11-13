@@ -7,9 +7,11 @@ import Text from '../../components/inputs/Text'
 
 export default function CheckInInventory() {
 
+    // todo convert to a layout so that it's easier to checkin lots of inventory without having to
+        // back navigate constantly
+
     const [serial, setSerial] = React.useState("")
     const navigate = useNavigate()
-
 
 
     function handleSubmit(event: React.FormEvent) {
@@ -17,7 +19,6 @@ export default function CheckInInventory() {
 
         navigate(`/item/${serial}`)
     }
-
 
 
     return (

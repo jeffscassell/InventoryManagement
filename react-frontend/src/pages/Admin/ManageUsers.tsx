@@ -9,6 +9,7 @@ import useAxiosPrivate from '../../hooks/useAxiosPrivate'
 export default function ManageUsers() {
 
     // todo add pagination
+    // todo convert to expandable components for each user's records viewing
 
     const axiosPrivate = useAxiosPrivate()
     const [users, setUsers] = React.useState<User[]>([])

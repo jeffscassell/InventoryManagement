@@ -219,10 +219,11 @@ class MockDatabase():
         
         return obj.isoformat()
     
-    def readItem(self, itemType: str, serial: str) -> dict:
+    def readItem(self, serial: str) -> dict:
         return {
             "itemId": "0",
-            "bookId": "0",
+            "id": "0",
+            "itemType": ItemTypes.BOOK,
             "inventorySerial": "ICF-00001",
             "title": "Linux Basics for Hackers",
             "authors": ["OccupyTheWeb"],
@@ -239,7 +240,8 @@ class MockDatabase():
             case ItemTypes.BOOK:
                 return [
                     {
-                        "bookId": "0",
+                        "id": "0",
+                        "itemType": ItemTypes.BOOK,
                         "title": "Linux Basics for Hackers",
                         "authors": ["OccupyTheWeb"],
                         "isbn": "9781593278557",
@@ -250,7 +252,8 @@ class MockDatabase():
                         "numTotal": "3",
                         "inventorySerials": ["ICF-00001", "ICF-00002", "ICF-00003"]
                     }, {
-                        "bookId": "1",
+                        "id": "1",
+                        "itemType": ItemTypes.BOOK,
                         "title": "Hacking APIs",
                         "authors": ["Corey Ball"],
                         "isbn": "9781718502444",
@@ -261,7 +264,8 @@ class MockDatabase():
                         "numTotal": "1",
                         "inventorySerials": ["ICF-00012"]
                     }, {
-                        "bookId": "2",
+                        "id": "2",
+                        "itemType": ItemTypes.BOOK,
                         "title": "C Programming Language",
                         "authors": ["Brian Kernighan", "Dennis Ritchie"],
                         "isbn": "9780131103627",
@@ -276,7 +280,8 @@ class MockDatabase():
             case ItemTypes.DEVICE:
                 return [
                     {
-                        "deviceId": "0",
+                        "id": "0",
+                        "itemType": ItemTypes.DEVICE,
                         "name": "YI 1080p Home Camera",
                         "manufacturer": "YI",
                         "type": "Camera",
@@ -288,7 +293,8 @@ class MockDatabase():
                         "numTotal": "5",
                         "inventorySerials": ["ICF-00006", "ICF-00007", "ICF-00008"]
                     }, {
-                        "deviceId": "1",
+                        "id": "1",
+                        "itemType": ItemTypes.DEVICE,
                         "name": "Ring Doorbell",
                         "manufacturer": "Ring",
                         "type": "Camera",
@@ -300,7 +306,8 @@ class MockDatabase():
                         "numTotal": "1",
                         "inventorySerials": ["ICF-00018"]
                     }, {
-                        "deviceId": "2",
+                        "id": "2",
+                        "itemType": ItemTypes.DEVICE,
                         "name": "Google Nest Learning Thermostat",
                         "manufacturer": "Google",
                         "type": "Thermostat",
@@ -316,7 +323,8 @@ class MockDatabase():
             case ItemTypes.EQUIPMENT:
                 return [
                     {
-                        "equipmentId": "0",
+                        "id": "0",
+                        "itemType": ItemTypes.EQUIPMENT,
                         "name": "Raspberry Pi 2 Kit",
                         "manufacturer": "Raspberry Pi Foundation",
                         "features": ["Bluetooth LE", "Wi-Fi 2.4GHz"],
@@ -325,7 +333,8 @@ class MockDatabase():
                         "numTotal": "7",
                         "inventorySerials": ["ICF-00014", "ICF-00015", "ICF-00016"]
                     }, {
-                        "equipmentId": "1",
+                        "id": "1",
+                        "itemType": ItemTypes.EQUIPMENT,
                         "name": "ALFA USB Wi-Fi 802.11ax Network Adapter",
                         "manufacturer": "ALFA",
                         "features": ["Wi-Fi 2.4 GHz", "Wi-Fi 5 GHz", "Wi-Fi 6 GHz", "802.11a", "802.11b", "802.11g", "802.11n", "802.11ac", "802.11ax", "USB 3.0"],
@@ -334,7 +343,8 @@ class MockDatabase():
                         "numTotal": "2",
                         "inventorySerials": ["ICF-00004", "ICF-00005"]
                     }, {
-                        "equipmentId": "2",
+                        "id": "2",
+                        "itemType": ItemTypes.EQUIPMENT,
                         "name": "Work Laptop",
                         "manufacturer": "Dell",
                         "features": ["Wi-Fi 2.4 GHz", "USB 3.0", "Camera"],
@@ -347,7 +357,8 @@ class MockDatabase():
             case ItemTypes.CABLE:
                 return [
                     {
-                        "cableId": "0",
+                        "id": "0",
+                        "itemType": ItemTypes.CABLE,
                         "type": "Power",
                         "version": None,
                         "length": "12",
@@ -359,7 +370,8 @@ class MockDatabase():
                         "numTotal": "5",
                         "inventorySerials": ["ICF-00009", "ICF-00010", "ICF-00011"]
                     }, {
-                        "cableId": "1",
+                        "id": "1",
+                        "itemType": ItemTypes.CABLE,
                         "type": "Ethernet",
                         "version": "5e",
                         "length": "36",
@@ -371,7 +383,8 @@ class MockDatabase():
                         "numTotal": "10",
                         "inventorySerials": ["ICF-00020", "ICF-00021", "ICF-00022"]
                     }, {
-                        "cableId": "2",
+                        "id": "2",
+                        "itemType": ItemTypes.CABLE,
                         "type": "Lightning",
                         "version": None,
                         "length": "36",
@@ -393,7 +406,8 @@ class MockDatabase():
                 return [
                     {
                         "itemId": "0",
-                        "bookId": "0",
+                        "id": "0",
+                        "itemType": ItemTypes.BOOK,
                         "inventorySerial": "ICF-00001",
                         "title": "Linux Basics for Hackers",
                         "authors": ["OccupyTheWeb"],
@@ -405,7 +419,8 @@ class MockDatabase():
                         "currentHolder": None
                     }, {
                         "itemId": "1",
-                        "bookId": "0",
+                        "id": "0",
+                        "itemType": ItemTypes.BOOK,
                         "inventorySerial": "ICF-00002",
                         "title": "Linux Basics for Hackers",
                         "authors": ["OccupyTheWeb"],
@@ -417,7 +432,8 @@ class MockDatabase():
                         "currentHolder": "Tyler Durden"
                     }, {
                         "itemId": "2",
-                        "bookId": "0",
+                        "id": "0",
+                        "itemType": ItemTypes.BOOK,
                         "inventorySerial": "ICF-00003",
                         "title": "Linux Basics for Hackers",
                         "authors": ["OccupyTheWeb"],
@@ -433,7 +449,8 @@ class MockDatabase():
                 return [
                     {
                         "itemId": "5",
-                        "deviceId": "0",
+                        "id": "0",
+                        "itemType": ItemTypes.DEVICE,
                         "inventorySerial": "ICF-00006",
                         "name": "YI 1080p Home Camera",
                         "manufacturer": "YI",
@@ -446,7 +463,8 @@ class MockDatabase():
                         "currentHolder": None
                     }, {
                         "itemId": "6",
-                        "deviceId": "0",
+                        "id": "0",
+                        "itemType": ItemTypes.DEVICE,
                         "inventorySerial": "ICF-00007",
                         "name": "YI 1080p Home Camera",
                         "manufacturer": "YI",
@@ -459,7 +477,8 @@ class MockDatabase():
                         "currentHolder": None
                     }, {
                         "itemId": "7",
-                        "deviceId": "0",
+                        "id": "0",
+                        "itemType": ItemTypes.DEVICE,
                         "inventorySerial": "ICF-00008",
                         "name": "YI 1080p Home Camera",
                         "manufacturer": "YI",
@@ -476,7 +495,8 @@ class MockDatabase():
                 return [
                     {
                         "itemId": "3",
-                        "equipmentId": "1",
+                        "id": "1",
+                        "itemType": ItemTypes.EQUIPMENT,
                         "inventorySerial": "ICF-00004",
                         "name": "ALFA USB Wi-Fi 802.11ax Network Adapter",
                         "manufacturer": "ALFA",
@@ -486,7 +506,8 @@ class MockDatabase():
                         "currentHolder": None
                     }, {
                         "itemId": "4",
-                        "equipmentId": "1",
+                        "id": "1",
+                        "itemType": ItemTypes.EQUIPMENT,
                         "inventorySerial": "ICF-00005",
                         "name": "ALFA USB Wi-Fi 802.11ax Network Adapter",
                         "manufacturer": "ALFA",
@@ -500,7 +521,8 @@ class MockDatabase():
                 return [
                     {
                         "itemId": "8",
-                        "cableId": "0",
+                        "id": "0",
+                        "itemType": ItemTypes.CABLE,
                         "inventorySerial": "ICF-00009",
                         "type": "Power",
                         "version": None,
@@ -513,7 +535,8 @@ class MockDatabase():
                         "currentHolder": None
                     }, {
                         "itemId": "9",
-                        "cableId": "0",
+                        "id": "0",
+                        "itemType": ItemTypes.CABLE,
                         "inventorySerial": "ICF-00010",
                         "type": "Power",
                         "version": None,
@@ -526,7 +549,8 @@ class MockDatabase():
                         "currentHolder": None
                     }, {
                         "itemId": "10",
-                        "cableId": "0",
+                        "id": "0",
+                        "itemType": ItemTypes.CABLE,
                         "inventorySerial": "ICF-00011",
                         "type": "Power",
                         "version": None,

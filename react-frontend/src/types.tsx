@@ -59,7 +59,8 @@ export type ItemGroup = BookGroup | DeviceGroup | EquipmentGroup | CableGroup
 
 export interface Book {
     itemId: string,
-    bookId: string,
+    id: string,
+    itemType: ItemTypes,
     inventorySerial: string,
     title: string,
     authors: string[],
@@ -72,7 +73,8 @@ export interface Book {
 }
 
 export interface BookGroup {
-    bookId: string,
+    id: string,
+    itemType: ItemTypes,
     title: string,
     authors: string[],
     isbn: string,
@@ -86,7 +88,8 @@ export interface BookGroup {
 
 export interface Device {
     itemId: string,
-    deviceId: string,
+    id: string,
+    itemType: ItemTypes,
     inventorySerial: string,
     name: string,
     manufacturer: string,
@@ -100,7 +103,8 @@ export interface Device {
 }
 
 export interface DeviceGroup {
-    deviceId: string,
+    id: string,
+    itemType: ItemTypes,
     name: string,
     manufacturer: string,
     type: string,
@@ -115,7 +119,8 @@ export interface DeviceGroup {
 
 export interface Equipment {
     itemId: string,
-    equipmentId: string,
+    id: string,
+    itemType: ItemTypes,
     inventorySerial: string,
     name: string,
     manufacturer: string,
@@ -126,7 +131,8 @@ export interface Equipment {
 }
 
 export interface EquipmentGroup {
-    equipmentId: string
+    id: string
+    itemType: ItemTypes,
     name: string,
     manufacturer: string,
     features: string[] | null,
@@ -138,7 +144,8 @@ export interface EquipmentGroup {
 
 export interface Cable {
     itemId: string,
-    cableId: string,
+    id: string,
+    itemType: ItemTypes,
     inventorySerial: string,
     type: string,
     version: string | null,
@@ -152,7 +159,8 @@ export interface Cable {
 }
 
 export interface CableGroup {
-    cableId: string,
+    id: string,
+    itemType: ItemTypes,
     type: string,
     version: string | null,
     length: string,

@@ -10,7 +10,6 @@ from os import getenv
 from dotenv import load_dotenv
 from http import HTTPStatus
 
-#from database.database_mysql import MySqlDatabase
 from databaseMock import MockDatabase
 from attributeValidator import AttributeValidator
 from user import User
@@ -20,10 +19,9 @@ from labTypes import ItemTypes, AddressTypes
 
 
 
-#======
-# SETUP
-#======
-
+#==============
+# Initial Setup
+#==============
 
 # if the folder names don't match these defaults, they must be specified here
 # template_folder = templates -- HTML pages to be processed and then served to users
@@ -541,10 +539,9 @@ def viewItem(user: User, inventorySerial: str):
     # todo implement fetching an item
     # no admin required
     if (inventorySerial and request.method == "GET"):
-        itemType = database.readItemTypeBySerial(inventorySerial)
-        item = database.readItem(itemType, inventorySerial)
+        item = database.readItem(inventorySerial)
         
-        return {"itemType": itemType, "item": item}
+        return item
     
     # todo implement updating an item
     # admin required

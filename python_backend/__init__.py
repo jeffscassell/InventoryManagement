@@ -42,4 +42,5 @@ database: MockDatabase = MockDatabase()
 
 
 
+# routes reference the Flask app and must be imported after its initialization
 from python_backend import routes

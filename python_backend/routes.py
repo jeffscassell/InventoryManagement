@@ -4,9 +4,10 @@ from python_backend import app, database
 from python_backend.attributeValidator import AttributeValidator
 from python_backend.user import User
 from python_backend.record import Record
-from python_backend.labTypes import ItemTypes, AddressTypes
+from python_backend.types import ItemTypes, AddressTypes
 from python_backend.apiFunctions import *
-from python_backend.exceptions import DatabaseConnectionError, InvalidLoginError, EntryAlreadyExistsError
+from python_backend.exceptions import DatabaseConnectionError, InvalidCredentialsError, EntryAlreadyExistsError
+from python_backend.controllers import authenticationController, usersController, itemsController
 # todo remove unused imports after development
 
 
@@ -16,110 +17,19 @@ from python_backend.exceptions import DatabaseConnectionError, InvalidLoginError
 
 @app.route("/authenticate", methods=["POST"])
 def login():
-    userFormData = request.get_json()  # parse the data being sent from frontend into JSON
-
-    if (not isinstance(userFormData, dict)):
-        return {}, HTTPStatus.BAD_REQUEST
-
-    userEmail = userFormData.get("email")
-    userPassword = userFormData.get("password")
-    
-    # gatekeepers
-    if (not userEmail or not userPassword):  # missing email or password
-        return makeMessage("Missing username or password"), HTTPStatus.BAD_REQUEST
-    
     # todo input validation
     
-    # todo replace with ORM
-    try:
-        database.isValidLogin(userEmail, userPassword)
-    except InvalidLoginError:
-        return makeMessage("Invalid login credentials"), HTTPStatus.UNAUTHORIZED
-    except DatabaseConnectionError:
-        returnDatabaseConnectionError()
-
-    
-    # if we made it past the gatekeepers, do work
-    # todo replace with ORM
-    try:
-        user = database.readUserByEmail(userEmail)
-    except DatabaseConnectionError:
-        returnDatabaseConnectionError()
-    
-    if (user == None):
-        return makeMessage("User not found"), HTTPStatus.NOT_FOUND
-    
-    user = User(**user)
-    
-    # short-lived access token JWT, only valid for 15 minutes
-    accessToken = makeAccessToken(user)
-    
-    # long-lived refresh token JWT, good for 24 hours
-    refreshToken = makeRefreshToken(user)
-    
-    # send access token in response body
-    response = make_response(jsonify({
-        "accessToken": accessToken
-    }))
-    
-    # send refresh token in an HTTP-only cookie (Javascript cannot access it)
-    response.set_cookie(
-        "refreshToken", refreshToken,
-        max_age=24 * 60 * 60,  # valid for 24 hours
-        httponly=True,  # prevent JS access to cookie
-        # secure=True,  # for HTTPS connections
-        samesite="Lax"  # CSRF protection
-    )
-    
-    return response, HTTPStatus.OK
+    return authenticationController.handleLogin()
 
 
 @app.route("/refresh", methods=["GET"])
 def refreshAccessToken():
-    """
-    When a client's access token has expired it requests a new one from this function.
-    The client will send their refresh token, which lives in an HTTP-only cookie, to create
-    the new access token. If the refresh token has expired user must authenticate again.
-    """
-    
-    # get refresh token from cookie
-    refreshToken = request.cookies.get("refreshToken")
-
-    if (not REFRESH_TOKEN_SECRET):
-        raise Exception("Missing refresh token secret")
-    
-    if not refreshToken:
-        return makeMessage("Refresh token is missing"), HTTPStatus.UNAUTHORIZED
-    
-    try:
-        # verify refresh token
-        tokenData: JwtToken = jwt.decode(refreshToken, REFRESH_TOKEN_SECRET, algorithms=["HS256"])
-        
-        # extract user data from refresh token to create new access token
-        userData: UserDict = tokenData.get("user")
-        user: User = User(**userData)
-        
-        newAccessToken = makeAccessToken(user)
-        
-        return jsonify({"accessToken": newAccessToken}), HTTPStatus.OK
-    
-    except jwt.ExpiredSignatureError:
-        return makeMessage("Refresh token has expired, re-login"), HTTPStatus.FORBIDDEN
-    except jwt.InvalidTokenError:
-        return makeMessage("Invalid refresh token"), HTTPStatus.UNAUTHORIZED
+    return authenticationController.handleAccessTokenRefresh()
 
 
 @app.route("/logout", methods=["POST"])
 def logout():
-    response = make_response(makeMessage("Logged out successfully"))
-    
-    # clear the client's refresh token cookie
-    response.set_cookie("refreshToken", "", expires=0)
-    
-    # alternate way to delete cookie, but requires specifics that might change after development (localhost)
-    # response.delete_cookie("refreshToken", "/", "localhost")
-    
-    return response, HTTPStatus.OK
+    return authenticationController.handleLogout()
     
 #============
 # User routes
@@ -127,43 +37,7 @@ def logout():
 
 @app.route("/register", methods=["POST"])
 def register():
-    """ Add a new user to the database. """
-    
-    formData = request.get_json()
-
-    if (not isinstance(formData, dict)):
-            return {}, HTTPStatus.BAD_REQUEST
-    
-    email = formData.get("email")
-    firstName = formData.get("firstName")
-    lastName = formData.get("lastName")
-    phone: str = formData.get("phone", "")  # use an empty string if blank, for typing
-    password: str = formData.get("password", "")
-    
-    if (not email or not firstName or not lastName or not password):
-        return makeMessage("Email, first and last name, and password are required fields"), HTTPStatus.BAD_REQUEST
-    
-    # TODO validate inputs
-    
-    # TODO standardize inputs (like phone number)
-    
-    hashedPassword = hashPassword(password)
-    
-    # todo replace with ORM
-    try:
-        database.createUser(
-            email = email,
-            firstName = firstName,
-            lastName = lastName,
-            hashedPassword = hashedPassword,
-            phone = phone
-        )
-    except EntryAlreadyExistsError:
-        return makeMessage("Email is already registered"), HTTPStatus.CONFLICT
-    except DatabaseConnectionError:
-        returnDatabaseConnectionError()
-    
-    return makeMessage("User registered successfully"), HTTPStatus.CREATED
+    return usersController.register()
 
 
 @app.route("/users", defaults={"id": None}, methods=["GET"])
@@ -173,61 +47,24 @@ def handleUsers(user: User, id: int):
     # admin required for everything
     if (not user.isAdmin):
         return makeMessage("Admin privilege required"), HTTPStatus.FORBIDDEN
+
     
-    # get all users
     if (id == None and request.method == "GET"):
-        users = []
-        try:
-            users = database.readAllUsers()
-        except DatabaseConnectionError:
-            returnDatabaseConnectionError()
-            
-        return jsonify(users)
+        return usersController.getAllUsers()
+
     
-    # get single user
     if (id != None and request.method == "GET"):
-        try:
-            fetchedUser = database.readUserById(id)
-        except DatabaseConnectionError:
-            returnDatabaseConnectionError()
-        
-        if (fetchedUser == None):
-            return {}, HTTPStatus.NOT_FOUND
-        
-        return jsonify(fetchedUser)
+        return usersController.getSingleUser(id)
     
-    # update a user (freeze/unfreeze or grant/remove admin)
+    
     if (id != None and request.method == "PATCH"):
-        actionData = request.get_json()
-
-        if (not isinstance(actionData, dict)):
-            return {}, HTTPStatus.BAD_REQUEST
-        
-        property = actionData.get("property")  # admin or freeze
-        state = actionData.get("state", False)  # true or false, enable or disable
-
-        try:
-            state = bool(state)
-        except:
-            return {}, HTTPStatus.BAD_REQUEST
-        
-        if (property not in ["admin", "freeze"]):
-            return {}, HTTPStatus.BAD_REQUEST
-        
-        # todo update with ORM
-        try:
-            match property:
-                case "admin":
-                    database.modifyUserAdmin(id, state)
-                case "freeze":
-                    database.modifyUserFreeze(id, state)
-        except DatabaseConnectionError:
-            returnDatabaseConnectionError()
-        
-        return {}, HTTPStatus.OK
-                    
+        return usersController.updateUser(id)
     
-    # todo soft delete a user
+    
+    if (id != None and request.method == "DELETE"):
+        # todo soft delete a user
+        ...
+    
     
     return {}, HTTPStatus.NOT_FOUND
 
@@ -248,62 +85,16 @@ def handleInventoryItem(user: User, type: str, id: int):
         return makeMessage("Invalid item type"), HTTPStatus.BAD_REQUEST
     
     
-    # add new item
     if (id == None and request.method == "POST"):
         if (not user.isAdmin):
             return makeMessage("Admin privilege required"), HTTPStatus.FORBIDDEN
-    
-        itemData: dict = request.get_json()
-        quantityStr: str = itemData.get("quantity", "")
-        quantityInt: int  # to make typing happy about quantity being a str, convert to int ahead
         
-        if (not quantityStr):
-            return makeMessage("Quantity required"), HTTPStatus.BAD_REQUEST
-        elif (quantityStr.isdecimal()):  # good path, continue forward
-            quantityInt = int(quantityStr)
-        else:
-            return makeMessage("Quantity must be a positive number"), HTTPStatus.BAD_REQUEST
-        
-        errors = {}
-        
-        # todo probably remove after ORM implementation
-        match type:
-            case ItemTypes.BOOK:
-                errors = AttributeValidator.validateBook(itemData)
-            case ItemTypes.DEVICE:
-                errors = AttributeValidator.validateDevice(itemData)
-            case ItemTypes.EQUIPMENT:
-                errors = AttributeValidator.validateEquipment(itemData)
-            case ItemTypes.CABLE:
-                errors = AttributeValidator.validateIO_Cable(itemData)
-    
-        if (len(errors) > 0):
-            return jsonify({"errors": errors}), HTTPStatus.BAD_REQUEST
-        
-        # todo add items via ORM instead of raw SQL.. it's just gonna save a lot of time
-        # todo return the serial numbers for every item added
-        for _ in range(quantityInt):
-            break
-        
-        # todo remove after development
-        serials = []
-        for x in range(quantityInt):
-            serials.append(f"ICF-0000{x}")
-        
-        return jsonify(serials), HTTPStatus.CREATED
+        return itemsController.addItem()
     
     
     # get all items of item id
     if (id != None and request.method == "GET"):
-        items: list[dict[str, Any]] = []
-        
-        # todo update with ORM
-        try:
-            items = database.readAllItemsById(type, id)
-        except DatabaseConnectionError:
-            returnDatabaseConnectionError()
-            
-        return jsonify(items)
+        return itemsController.getAllOfItem(type, id)
     
     
     # update all items of item id

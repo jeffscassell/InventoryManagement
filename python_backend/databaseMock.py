@@ -1,59 +1,41 @@
 import datetime
 
-from python_backend.inventoryItem import InventoryItem
-from python_backend.user import User
-from python_backend.inventoryItemAttributes import ItemAttributes
-from python_backend.inventoryItem import InventoryItem
-from python_backend.exceptions import InvalidLoginError, EntryAlreadyExistsError
-from python_backend.labTypes import ItemTypes
+from python_backend.exceptions import InvalidCredentialsError, EntryAlreadyExistsError
+from python_backend.types import ItemTypes, UserDict
+from python_backend.abstractDatabase import Database
 
 
 
-class MockDatabase():
+class MockDatabase(Database):
     """
     A class made to return static data for use in developing the API.
     Does not actually connect to anything, and the data does not change.
     """
 
-    def isValidLogin(self, email, password):
+    def validateCredentials(self, email, password):
         if (email == "tyler.durden@utsa.edu" and password == "abc123"):
             return True
         if (email == "john.smith@utsa.edu" and password == "password"):
             return True
         
-        raise InvalidLoginError
+        raise InvalidCredentialsError
     
-    def getNewInventorySerial(self) -> str:
+    def __getNewInventorySerial(self) -> str:
         return "ICF-1000"
     
+    # todo might not need, check after ORM development
     def readItemTypeBySerial(self, serial: str) -> str:
         return ItemTypes.BOOK
     
-    def createUser(self, email: str, firstName: str, lastName: str, hashedPassword: str, phone: str = "") -> None:
-        if (email == "tyler.durden@utsa.edu" or email == "john.smith@utsa.edu"):
+    def addItem(self, type: ItemTypes, item: dict) -> str: ...
+    
+    def createUser(self, user: UserDict) -> None:
+        if (user["email"] == "tyler.durden@utsa.edu" or user["email"] == "john.smith@utsa.edu"):
             raise EntryAlreadyExistsError
         return
 
     def modifyUserFreeze(self, id: int, state: bool) -> None: ...
     def modifyUserAdmin(self, id: int, state: bool) -> None: ...
-    
-    def readAuthors(self) -> list[str]:
-        return ["Dan Abnett", "OccupyTheWeb", "Glen Cook", "Brandon Sanderson"]
-    
-    def readManufacturers(self) -> list[str]:
-        return ["YI", "Corsair", "LG", "HP", "Razor", "TP-Link"]
-
-    def readEquipmentTypes(self) -> list[str]:
-        return ["Card Reader", "Network Card", "Laptop", "Desktop"]
-        
-    def readDeviceTypes(self) -> list[str]:
-        return ["Camera", "Printer", "LightHub", "Thermostat"]
-
-    def readAddressTypes(self) -> list[str]:
-        return ["IPv4", "IPv6", "MAC"]
-    
-    def readFeatures(self) -> list[str]:
-        return ["Camera", "Wi-Fi 2.4 GHz", "Wi-Fi 5 GHz", "802.11b", "802.11g", "802.11n", "802.15.4", "Bluetooth LE"]
     
     def readUserById(self, id: int) -> dict | None:
         return {
@@ -136,6 +118,37 @@ class MockDatabase():
             "isFrozen": True
         }]
     
+    def readAuthors(self) -> list[str]:
+        return ["Dan Abnett", "OccupyTheWeb", "Glen Cook", "Brandon Sanderson"]
+    
+    def readManufacturers(self) -> list[str]:
+        return ["YI", "Corsair", "LG", "HP", "Razor", "TP-Link"]
+
+    def readEquipmentTypes(self) -> list[str]:
+        return ["Card Reader", "Network Card", "Laptop", "Desktop"]
+        
+    def readDeviceTypes(self) -> list[str]:
+        return ["Camera", "Printer", "LightHub", "Thermostat"]
+
+    def readAddressTypes(self) -> list[str]:
+        return ["IPv4", "IPv6", "MAC"]
+    
+    def readFeatures(self) -> list[str]:
+        return ["Camera", "Wi-Fi 2.4 GHz", "Wi-Fi 5 GHz", "802.11b", "802.11g", "802.11n", "802.15.4", "Bluetooth LE"]
+    
+    def readRecord(self, id: int) -> dict:
+        return {
+            "id": "3",
+            "userId": "4",
+            "name": "USB Wi-Fi Network Adapter",
+            "inventorySerial": "ICF-1002",
+            "itemType": ItemTypes.EQUIPMENT,
+            "dateCheckedOut": self.__formatDate("2024-08-22 10:31-06:00"),
+            "dateDue": self.__formatDate("2024-09-22 10:31-06:00"),
+            "dateCheckedIn": self.__formatDate("2024-09-19 11:20-06:00"),
+            "daysRemaining": 4
+        }
+    
     def readOpenRecordsOfUser(self, id: int):
         return [{
             "id": "1",
@@ -158,19 +171,6 @@ class MockDatabase():
             "dateCheckedIn": None,
             "daysRemaining": -1
         }]
-    
-    def readRecord(self, id: int) -> dict:
-        return {
-            "id": "3",
-            "userId": "4",
-            "name": "USB Wi-Fi Network Adapter",
-            "inventorySerial": "ICF-1002",
-            "itemType": ItemTypes.EQUIPMENT,
-            "dateCheckedOut": self.__formatDate("2024-08-22 10:31-06:00"),
-            "dateDue": self.__formatDate("2024-09-22 10:31-06:00"),
-            "dateCheckedIn": self.__formatDate("2024-09-19 11:20-06:00"),
-            "daysRemaining": 4
-        }
         
     def readAllRecordsOfUser(self, id: int) -> list[dict]:
         return [{
@@ -205,7 +205,7 @@ class MockDatabase():
             "daysRemaining": None
         }]
     
-    def readRecordsOverdueInNumDays(self): ...
+    def readRecordsOverdueInNumDays(self, days: int): ...
 
     def __formatDate(self, timestamp: str) -> str:
         # make a timezone object
@@ -403,7 +403,7 @@ class MockDatabase():
                 
         return []
         
-    def readAllItemsById(self, type: str, id: int) -> list[dict]:
+    def readAllItemsOfTypeById(self, type: str, id: int) -> list[dict]:
         match type:
             case ItemTypes.BOOK:
                 return [
@@ -567,11 +567,3 @@ class MockDatabase():
                     }
                 ]
         return []
-
-
-# this is the beginnings of essentially building an ORM. just use an ORM.
-class Book():
-    properties: dict
-
-    def getDisplayKey(self):
-        return "title"

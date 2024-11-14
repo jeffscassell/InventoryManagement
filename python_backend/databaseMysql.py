@@ -54,7 +54,7 @@ class MySqlDatabase(Database):
         return True
 
 
-    def isValidLogin(self, userAbc: str, userHash: str) -> bool:
+    def validateCredentials(self, userAbc: str, userHash: str) -> bool:
         sql = "SELECT COUNT(1) AS 'can_login' FROM user WHERE user_abc=%s AND user_hash=%s"
         values = (userAbc, userHash)
         self.__sendQuery(sql, values)

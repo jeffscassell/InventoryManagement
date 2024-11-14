@@ -7,8 +7,9 @@ import datetime
 from typing import Callable, Any, TypedDict, Concatenate
 from functools import wraps
 
-from python_backend.user import User
 from python_backend import ACCESS_TOKEN_SECRET, REFRESH_TOKEN_SECRET
+from python_backend.user import User
+from python_backend.types import JwtToken
 
 
 
@@ -150,20 +151,3 @@ def tokenRequired(function: Callable[Concatenate[User, ...], Any]) -> Callable:
         return function(user=user, *args, **kwargs)
     
     return verifyToken
-
-
-
-class UserDict(TypedDict):
-    id: str
-    firstName: str
-    lastName: str
-    email: str
-    phone: str
-    isAdmin: bool
-    isFrozen: bool
-
-class JwtToken(TypedDict):
-    user: UserDict
-    exp: datetime.datetime
-    iat: datetime.datetime
-    sub: str

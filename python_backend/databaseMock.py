@@ -29,7 +29,7 @@ class MockDatabase(Database):
     
     def addItem(self, type: ItemTypes, item: dict) -> str: ...
     
-    def createUser(self, user: UserDict) -> None:
+    def addUser(self, user: UserDict) -> None:
         if (user["email"] == "tyler.durden@utsa.edu" or user["email"] == "john.smith@utsa.edu"):
             raise EntryAlreadyExistsError
         return

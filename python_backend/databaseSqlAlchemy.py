@@ -19,7 +19,7 @@ class SqlAlchemyDatabase(Database):
     # Users
     #======
     
-    def createUser(self, user: dict) -> None:
+    def addUser(self, user: dict) -> None:
         ...
         
     

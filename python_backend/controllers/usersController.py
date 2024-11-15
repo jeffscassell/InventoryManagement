@@ -86,7 +86,7 @@ def register():
     
     # todo replace with ORM
     try:
-        database.createUser(userData)
+        database.addUser(userData)
     except EntryAlreadyExistsError:
         return makeMessage("Email is already registered"), HTTPStatus.CONFLICT
     except DatabaseConnectionError:

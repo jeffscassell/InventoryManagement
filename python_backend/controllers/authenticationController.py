@@ -6,7 +6,7 @@ from python_backend import database, REFRESH_TOKEN_SECRET, ACCESS_TOKEN_SECRET
 from python_backend.apiFunctions import makeMessage, returnDatabaseConnectionError, makeAccessToken, makeRefreshToken
 from python_backend.exceptions import DatabaseConnectionError, InvalidCredentialsError, EntryAlreadyExistsError
 from python_backend.user import User
-from python_backend.types import UserDict, JwtToken
+from python_backend.labTypes import UserDict, JwtToken
 
 
 

@@ -9,7 +9,7 @@ from functools import wraps
 
 from python_backend import ACCESS_TOKEN_SECRET, REFRESH_TOKEN_SECRET
 from python_backend.user import User
-from python_backend.types import JwtToken
+from python_backend.labTypes import JwtToken
 
 
 

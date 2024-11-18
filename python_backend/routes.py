@@ -4,7 +4,7 @@ from python_backend import app, database
 from python_backend.attributeValidator import AttributeValidator
 from python_backend.user import User
 from python_backend.record import Record
-from python_backend.types import ItemTypes, AddressTypes
+from python_backend.labTypes import ItemTypes, AddressTypes
 from python_backend.apiFunctions import *
 from python_backend.exceptions import DatabaseConnectionError, InvalidCredentialsError, EntryAlreadyExistsError
 from python_backend.controllers import authenticationController, usersController, itemsController

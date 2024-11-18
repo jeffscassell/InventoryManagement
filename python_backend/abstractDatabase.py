@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 import datetime
 
-from python_backend.types import ItemTypes
+from python_backend.labTypes import ItemTypes
 
 
 

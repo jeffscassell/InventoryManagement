@@ -3,7 +3,7 @@ from http import HTTPStatus
 from typing import Any
 
 from python_backend import database
-from python_backend.types import ItemTypes
+from python_backend.labTypes import ItemTypes
 from python_backend.exceptions import DatabaseConnectionError
 from python_backend.apiFunctions import makeMessage, returnDatabaseConnectionError
 from python_backend.attributeValidator import AttributeValidator

@@ -1,7 +1,7 @@
 import datetime
 
 from python_backend.exceptions import InvalidCredentialsError, EntryAlreadyExistsError
-from python_backend.types import ItemTypes, UserDict
+from python_backend.labTypes import ItemTypes, UserDict
 from python_backend.abstractDatabase import Database
 
 

@@ -2,7 +2,7 @@ from flask import request, jsonify
 from http import HTTPStatus
 
 from python_backend import database
-from python_backend.types import UserDict
+from python_backend.labTypes import UserDict
 from python_backend.exceptions import DatabaseConnectionError, EntryAlreadyExistsError
 from python_backend.apiFunctions import returnDatabaseConnectionError, makeMessage, hashPassword
 

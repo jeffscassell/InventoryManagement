@@ -1,12 +1,21 @@
 import datetime
+from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
 
 from python_backend.abstractDatabase import Database
 from python_backend.exceptions import DatabaseConnectionError, InvalidCredentialsError
-from python_backend.types import ItemTypes
+from python_backend.labTypes import ItemTypes
 
 
 
 class SqlAlchemyDatabase(Database):
+
+    db = SQLAlchemy
+
+    def __init__(self, app: Flask):
+        app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///database.sqlite"
+        self.db = SQLAlchemy(app)
+
     
     def __getNewInventorySerial(self) -> str:
         ...
@@ -20,6 +29,11 @@ class SqlAlchemyDatabase(Database):
     #======
     
     def addUser(self, user: dict) -> None:
+        #someverylong.foreignlastname@my.utsa.edu -- 50~ chars
+        #AVerySecurePa$5w0rd...Nani?:) -- 30~ chars
+        #(210) 555.1234 -- 14 chars
+        #Someverylongfirst -- 25~
+        #Someverylonglast -- 25~
         ...
         
     

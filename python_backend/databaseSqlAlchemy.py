@@ -12,6 +12,7 @@ class SqlAlchemyDatabase(Database):
 
     db = SQLAlchemy
 
+
     def __init__(self, app: Flask):
         app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///database.sqlite"
         self.db = SQLAlchemy(app)
@@ -23,7 +24,7 @@ class SqlAlchemyDatabase(Database):
     
     def validateCredentials(self, email: str, password: str) -> bool:
         ...
-        
+    
     #======
     # Users
     #======
@@ -32,30 +33,30 @@ class SqlAlchemyDatabase(Database):
         #someverylong.foreignlastname@my.utsa.edu -- 50~ chars
         #AVerySecurePa$5w0rd...Nani?:) -- 30~ chars
         #(210) 555.1234 -- 14 chars
-        #Someverylongfirst -- 25~
-        #Someverylonglast -- 25~
+        #Someverylongfirst -- 20
+        #Someverylonglast -- 20
         ...
-        
+    
     
     def readUserByEmail(self, email: str) -> dict | None:
         ...
-        
-        
+    
+    
     def readUserById(self, id: int) -> dict | None:
         ...
-        
-        
+    
+    
     def readAllUsers(self) -> list[dict]:
         ...
-        
-        
+    
+    
     def modifyUserAdmin(self, id: int, state: bool) -> None:
         ...
-        
-        
+    
+    
     def modifyUserFreeze(self, id: int, state: bool) -> None:
         ...
-        
+    
     #==========
     # Inventory
     #==========

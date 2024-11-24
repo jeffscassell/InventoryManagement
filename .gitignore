@@ -1,10 +1,10 @@
-__pycache__
-assets/lab.inventory.python.ERD.diagram.iteration*
 .vscode/
 .vs/
-MySQL Server.bat
-__pycache__
+__pycache__/
+Lib/
+venv/
+
 ~$*
 .env
-Lib/
-.venv
+assets/lab.inventory.python.ERD.diagram.iteration*
+MySQL Server.bat

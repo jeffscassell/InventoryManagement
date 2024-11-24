@@ -3,7 +3,7 @@ from flask_cors import CORS
 from os import getenv
 from dotenv import load_dotenv
 
-from python_backend.databaseMock import MockDatabase
+from python_backend.databaseSqlAlchemy import SqlAlchemyDatabase
 
 
 
@@ -38,7 +38,7 @@ REFRESH_TOKEN_SECRET = getenv("REFRESH_TOKEN_SECRET")
 if not ACCESS_TOKEN_SECRET or not REFRESH_TOKEN_SECRET:
     raise Exception("Problem retrieving JWT secrets from environment variables")
 
-database: MockDatabase = MockDatabase()
+database: SqlAlchemyDatabase  = SqlAlchemyDatabase(app)
 
 
 

@@ -10,10 +10,10 @@ class Database(ABC):
 
     # singleton pattern (there is only ever a SINGLE database instance)
     # TODO is this necessary? is it slowing down performance?
-    def __new__(cls):
-        if not hasattr(cls, "instance"):
-            cls.instance = super(Database, cls).__new__(cls)
-        return cls.instance
+    # def __new__(cls):
+    #     if not hasattr(cls, "instance"):
+    #         cls.instance = super(Database, cls).__new__(cls)
+    #     return cls.instance
 
     @abstractmethod
     def validateCredentials(self, email: str, password: str) -> bool:

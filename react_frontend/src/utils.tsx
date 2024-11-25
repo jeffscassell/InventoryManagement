@@ -45,7 +45,7 @@ export class TimeUtilities {
         // console.log("Is DST active right now?", isDSTActive);
 
         //! bug
-        // there appears to be a time discrepancywhen displaying old datetimes,
+        // there appears to be a time discrepancy when displaying old datetimes,
         // if the old datetime and the current datetime are in two DIFFERENT daylight savings times
         //* note: this is a theory as to the problem; needs confirming
 

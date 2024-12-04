@@ -24,7 +24,7 @@ class AttributeValidator():
     
     def __checkForErrors(self):
         if self.errorsDict:
-            exception = ValidationError()
+            exception = ValidationError(self.errorsDict)
             exception.errors = self.errorsDict
             raise exception
 
@@ -39,7 +39,7 @@ class AttributeValidator():
             minLength: int = 0,
             exactLength: int = 0,
             regexPattern: re.Pattern | None = None
-        ) -> None:
+        ) -> bool:
         
         
         def processSingleAttribute(singleAttribute):
@@ -87,8 +87,10 @@ class AttributeValidator():
         
         if errorList:
             self.errorsDict[property] = errorList
+            return False
         else:
             self.newAttributes[property] = attribute
+            return True
         
     
     
@@ -115,8 +117,7 @@ class AttributeValidator():
         isbn: str = self.attributes.get("isbn", "")
         errorList = []
         if isbn:
-            isbn = isbn.replace("-", "")
-            isbn = isbn.replace(" ", "")
+            isbn = isbn.replace("-", "").replace(" ", "")
             isbn10PatternWithoutSeparation = re.compile(r'\b\d{9}[\dX]\b')
             isbn13PatternWithoutSeparation = re.compile(r'\b97[89]\d{10}\b')
 
@@ -271,9 +272,30 @@ class AttributeValidator():
     
     
     def validateAndFormatUser(self) -> dict:
+        
+        def formatPhone(phone: str) -> str:
+            return f"({phone[:3]}) {phone[3:6]}-{phone[6:]}"
+            
         # Required
         emailPattern = re.compile(r"^[a-zA-Z' -]{2,18}\.[a-zA-Z' -]{2,18}@(my\.)?utsa\.edu$")
         self.__validateProperty("email", isRequired=True, maxLength=50, regexPattern=emailPattern)
+        self.__validateProperty("firstName", newProperty="first_name", isRequired=True, maxLength=18)
+        self.__validateProperty("lastName", newProperty="last_name", isRequired=True, maxLength=18)
+        
+        passwordPattern = re.compile(r"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@#$!%*?&])[A-Za-z\d@#$!%*?&]{10,}$")
+        self.__validateProperty("password", isRequired=True, regexPattern=passwordPattern)
+        
+        # Optional
+        phone: str = self.attributes.get("phone", "")
+        phone = phone.replace("-", "")\
+            .replace(" ", "")\
+            .replace("(", "")\
+            .replace(")", "")\
+            .replace(".", "")
+        self.attributes["phone"] = phone
+        if self.__validateProperty("phone", exactLength=10):
+            self.attributes["phone"] = formatPhone(phone)
+            self.newAttributes["phone"] = formatPhone(phone)
 
         self.__checkForErrors()
         return self.attributes

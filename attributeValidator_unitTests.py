@@ -84,6 +84,11 @@ class TestValidateUser(unittest.TestCase):
     def testKnownGood(self):
         formatted = self.validator.validateAndFormatUser()
         self.assertIsInstance(formatted, dict)
+        self.assertEqual(self.validator.attributes.get("phone"), "(210) 555-1234")
+        self.assertEqual(self.validator.attributes.get("firstName"), None)
+        self.assertEqual(self.validator.attributes.get("first_name"), "Jeff")
+        self.assertEqual(self.validator.attributes.get("lastName"), None)
+        self.assertEqual(self.validator.attributes.get("last_name"), "Cassell")
     
     def testMissingEmail(self):
         self.validator.attributes["email"] = ""
@@ -102,25 +107,51 @@ class TestValidateUser(unittest.TestCase):
         self.assertRaises(ValidationError, self.validator.validateAndFormatUser)
     
     def testEmailLong(self):
-        ...
+        # over 50 characters
+        self.validator.attributes["email"] = "averylongfirstname.anevenlongerlastname@my.utsa.edu"
+        self.assertRaises(ValidationError, self.validator.validateAndFormatUser)
     
     def testFirstNameLong(self):
-        ...
+        # over 18 characters
+        self.validator.attributes["firstName"] = "a name 19+ characters"
+        self.assertRaises(ValidationError, self.validator.validateAndFormatUser)
     
     def testLastNameLong(self):
-        ...
+        # over 18 characters
+        self.validator.attributes["lastName"] = "a name 19+ characters"
+        self.assertRaises(ValidationError, self.validator.validateAndFormatUser)
     
     def testPhoneShort(self):
-        ...
+        self.validator.attributes["phone"] = "210555123"
+        self.assertRaises(ValidationError, self.validator.validateAndFormatUser)
     
     def testPhoneLong(self):
-        ...
+        self.validator.attributes["phone"] = "21055512344"
+        self.assertRaises(ValidationError, self.validator.validateAndFormatUser)
     
-    def testPhoneNotInteger(self):
-        ...
+    def testPhoneDashes(self):
+        self.validator.attributes["phone"] = "210-555-1234"
+        self.validator.validateAndFormatUser()
+        self.assertEqual(self.validator.attributes.get("phone"), "(210) 555-1234")
     
-    def testPassword(self):
-        ...
+    def testPhonePeriods(self):
+        self.validator.attributes["phone"] = "210.555.1234"
+        formatted = self.validator.validateAndFormatUser()
+        self.assertEqual(formatted.get("phone"), "(210) 555-1234")
+    
+    def testPhoneSpaces(self):
+        self.validator.attributes["phone"] = "210 555 1234"
+        formatted = self.validator.validateAndFormatUser()
+        self.assertEqual(formatted.get("phone"), "(210) 555-1234")
+    
+    def testPhoneAlreadyFormatted(self):
+        self.validator.attributes["phone"] = "(210) 555-1234"
+        formatted = self.validator.validateAndFormatUser()
+        self.assertEqual(formatted.get("phone"), "(210) 555-1234")
+    
+    def testPasswordWeak(self):
+        self.validator.attributes["password"] = "apassword!1"
+        self.assertRaises(ValidationError, self.validator.validateAndFormatUser)
 
 
 

@@ -3,7 +3,7 @@ from http import HTTPStatus
 from typing import Any
 
 from python_backend import database
-from python_backend.exceptions import DatabaseConnectionError, ItemValidationError
+from python_backend.exceptions import DatabaseConnectionError, ValidationError
 from python_backend.apiFunctions import makeMessage, returnDatabaseConnectionError
 
 
@@ -23,7 +23,7 @@ def addItem(type: str):
     try:
         serials = database.addNewItems(type, quantityInt, itemData)
         return jsonify(serials), HTTPStatus.CREATED
-    except ItemValidationError as e:
+    except ValidationError as e:
         return jsonify(e.errors), HTTPStatus.BAD_REQUEST
 
 

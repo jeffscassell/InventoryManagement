@@ -1,7 +1,7 @@
 import re
 
 from python_backend.labTypes import AddressTypes
-from python_backend.exceptions import ItemValidationError
+from python_backend.exceptions import ValidationError
 
 
 class AttributeValidator():
@@ -9,8 +9,11 @@ class AttributeValidator():
     types of inventory items, e.g., A Book's ISBN is the appropriate amount of digits. """
 
     attributes: dict
-    newAttributes: dict
     errorsDict: dict[str, list[str]]
+    
+    # return this instead if you want to return a dict with ONLY attributes that
+    # we're validating
+    newAttributes: dict
     
     
     def __init__(self, attributes: dict):
@@ -21,7 +24,7 @@ class AttributeValidator():
     
     def __checkForErrors(self):
         if self.errorsDict:
-            exception = ItemValidationError()
+            exception = ValidationError()
             exception.errors = self.errorsDict
             raise exception
 
@@ -271,11 +274,6 @@ class AttributeValidator():
         # Required
         emailPattern = re.compile(r"^[a-zA-Z' -]{2,18}\.[a-zA-Z' -]{2,18}@(my\.)?utsa\.edu$")
         self.__validateProperty("email", isRequired=True, maxLength=50, regexPattern=emailPattern)
-        
-        if self.errorsDict:
-            exception = ItemValidationError()
-            exception.errors = self.errorsDict
-            raise exception
 
         self.__checkForErrors()
         return self.attributes

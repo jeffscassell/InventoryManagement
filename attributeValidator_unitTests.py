@@ -1,7 +1,7 @@
 import unittest
 
 from python_backend.attributeValidator import AttributeValidator
-from python_backend.exceptions import ItemValidationError
+from python_backend.exceptions import ValidationError
 
 
 
@@ -26,35 +26,41 @@ class TestValidateBook(unittest.TestCase):
         self.assertEqual(formatted.get("pageCount"), None)
         self.assertEqual(formatted.get("page_count"), 211)
         
-    def testMissingRequired(self):
+    def testMissingTitle(self):
         self.validator.attributes["title"] = ""
+        self.assertRaises(ValidationError, self.validator.validateAndFormatBook)
+    
+    def testMissingAuthors(self):
         self.validator.attributes["authors"] = []
+        self.assertRaises(ValidationError, self.validator.validateAndFormatBook)
+    
+    def testMissingIsbn(self):
         self.validator.attributes["isbn"] = ""
-        self.assertRaises(ItemValidationError, self.validator.validateAndFormatBook)
+        self.assertRaises(ValidationError, self.validator.validateAndFormatBook)
     
     def testTitleLong(self):
         self.validator.attributes["title"] = "This title is beyond 50 characters and will fail validation"
-        self.assertRaises(ItemValidationError, self.validator.validateAndFormatBook)
+        self.assertRaises(ValidationError, self.validator.validateAndFormatBook)
     
     def testIsbnShort(self):
         self.validator.attributes["isbn"] = "978159327855"
-        self.assertRaises(ItemValidationError, self.validator.validateAndFormatBook)
+        self.assertRaises(ValidationError, self.validator.validateAndFormatBook)
     
     def testIsbnNotInteger(self):
         self.validator.attributes["isbn"] = "shfiftyfive"
-        self.assertRaises(ItemValidationError, self.validator.validateAndFormatBook)
+        self.assertRaises(ValidationError, self.validator.validateAndFormatBook)
     
     def testEdition(self):
         self.validator.attributes["edition"] = "edition can only be 25 characters"
-        self.assertRaises(ItemValidationError, self.validator.validateAndFormatBook)
+        self.assertRaises(ValidationError, self.validator.validateAndFormatBook)
     
     def testYearLong(self):
         self.validator.attributes["year"] = "20024"
-        self.assertRaises(ItemValidationError, self.validator.validateAndFormatBook)
+        self.assertRaises(ValidationError, self.validator.validateAndFormatBook)
     
     def testYearStr(self):
         self.validator.attributes["year"] = "fail"
-        self.assertRaises(ItemValidationError, self.validator.validateAndFormatBook)
+        self.assertRaises(ValidationError, self.validator.validateAndFormatBook)
     
     def testPageCount(self):
         self.validator.attributes["pageCount"] = ""
@@ -74,17 +80,26 @@ class TestValidateUser(unittest.TestCase):
             "password": "Apassword!1"
         }
         self.validator = AttributeValidator(goodUser)
-        
+    
     def testKnownGood(self):
         formatted = self.validator.validateAndFormatUser()
         self.assertIsInstance(formatted, dict)
     
-    def testRequiredMissing(self):
+    def testMissingEmail(self):
         self.validator.attributes["email"] = ""
+        self.assertRaises(ValidationError, self.validator.validateAndFormatUser)
+    
+    def testMissingFirstName(self):
         self.validator.attributes["firstName"] = ""
+        self.assertRaises(ValidationError, self.validator.validateAndFormatUser)
+    
+    def testMissingLastName(self):
         self.validator.attributes["lastName"] = ""
+        self.assertRaises(ValidationError, self.validator.validateAndFormatUser)
+    
+    def testMissingPassword(self):
         self.validator.attributes["password"] = ""
-        self.assertRaises(ItemValidationError, self.validator.validateAndFormatUser)
+        self.assertRaises(ValidationError, self.validator.validateAndFormatUser)
     
     def testEmailLong(self):
         ...

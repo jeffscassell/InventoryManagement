@@ -60,7 +60,7 @@ export default function Signup() {
             return
 
         try {
-            const response = await axios.post(
+            await axios.post(
                 SIGNUP_URL,
                 JSON.stringify({
                     email: formData.email,

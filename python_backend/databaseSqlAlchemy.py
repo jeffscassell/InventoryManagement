@@ -65,28 +65,12 @@ class SqlAlchemyDatabase(Database):
         return
     
     def addUser(self, user: dict) -> None:
-        email = user.get("email")
-        firstName = user.get("firstName")
-        lastName = user.get("lastName")
-        phone: str = user.get("phone", "")  # use an empty string if blank, for type checking
-        password: str = user.get("password", "")
+        validator = AttributeValidator(user)
+        formatted = validator.validateAndFormatUser()
         
-        # todo input validation
-        # if (not email or not firstName or not lastName or not password):
-        #     raise MissingRequiredParameters
-        #     return makeMessage("Email, first and last name, and password are required fields"), HTTPStatus.BAD_REQUEST
-    
-        # TODO standardize inputs (like phone number)
+        passwordHash = hashPassword(formatted.pop("password", ""))
         
-        passwordHash = hashPassword(password)
-        
-        newUser = User(
-            email=email,
-            first_name=firstName,
-            last_name=lastName,
-            phone=phone,
-            password_hash=passwordHash
-        )
+        newUser = User(**formatted, password_hash=passwordHash)
         db.session.add(newUser)
         db.session.commit()
     

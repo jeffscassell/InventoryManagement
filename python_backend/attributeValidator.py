@@ -296,6 +296,9 @@ class AttributeValidator():
         if self.__validateProperty("phone", exactLength=10):
             self.attributes["phone"] = formatPhone(phone)
             self.newAttributes["phone"] = formatPhone(phone)
+        
+        self.__validateProperty("isAdmin", newProperty="is_admin")
+        self.__validateProperty("isFrozen", newProperty="is_frozen")
 
         self.__checkForErrors()
         return self.attributes

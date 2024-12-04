@@ -3,8 +3,10 @@
 __pycache__/
 Lib/
 venv/
+instance/
 
 ~$*
 .env
 assets/lab.inventory.python.ERD.diagram.iteration*
 MySQL Server.bat
+database.sqlite

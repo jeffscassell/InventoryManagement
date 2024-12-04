@@ -11,7 +11,7 @@ class ItemTypes(StrEnum):
     EQUIPMENT = "Equipment"
     CABLE = "Cables"
 
-class UserDict(TypedDict):
+class UserDict(dict):
     id: str
     firstName: str
     lastName: str
@@ -20,7 +20,7 @@ class UserDict(TypedDict):
     isAdmin: bool
     isFrozen: bool
 
-class JwtToken(TypedDict):
+class JwtToken(dict):
     user: UserDict
     exp: datetime.datetime
     iat: datetime.datetime

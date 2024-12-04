@@ -1,8 +1,6 @@
 from abc import ABC, abstractmethod
 import datetime
 
-from python_backend.labTypes import ItemTypes
-
 
 
 class Database(ABC):
@@ -16,23 +14,26 @@ class Database(ABC):
     #     return cls.instance
 
     @abstractmethod
+    def _getNewInventorySerial(self) -> str:
+        """
+        Check the latest inventory serial and increment by 1, returning
+        the value. For use in adding new items to inventory.
+        
+        If there are no entries yet, it returns the starting serial of
+        "ICF-10000".
+        """
+
+    #=====
+    # User
+    #=====
+
+    @abstractmethod
     def validateCredentials(self, email: str, password: str) -> bool:
         """
         Attempt to validate user credentials (email and password).
         
         :raises InvalidCredentialsError: If credentials are invalid.
         """
-        ...
-
-    @abstractmethod
-    def __getNewInventorySerial(self) -> str:
-        """
-        Check the latest inventory serial and increment by 1, returning
-        the value. For use in adding new items to inventory; a serial
-        is needed to assign to the item.
-        """
-
-    ##### User #####
 
     @abstractmethod
     def addUser(self, user: dict) -> None: ...
@@ -42,40 +43,45 @@ class Database(ABC):
     @abstractmethod
     def readUserByEmail(self, email: str) -> dict | None: ...
     @abstractmethod
-    def readAllUsers(self) -> list[dict]: ...
+    def readAllUsers(self) -> list[dict] | None: ...
     
     @abstractmethod
-    def modifyUserFreeze(self, id: int, state: bool) -> None: ...
+    def updateUserFreeze(self, id: int, state: bool) -> None: ...
     @abstractmethod
-    def modifyUserAdmin(self, id: int, state: bool) -> None: ...
+    def updateUserAdmin(self, id: int, state: bool) -> None: ...
     
-    ##### Inventory #####
+    #==========
+    # Inventory
+    #==========
     
     @abstractmethod
-    def addItem(self, type: ItemTypes, item: dict) -> str:
+    def addNewItems(self, itemType: str, quantity: int, itemProperties: dict) -> list[str]:
         """
-        Add an item and return the item's inventory serial number.
+        Add new items and return the items' inventory serial numbers.
         
-        :param type: The type of item being added (book, device. etc.)
-        :param item: A dictionary containing the properties of the item being added.
-        :return str: Returns the newly-created inventory serial of the item.
+        :param itemType: The type of item being added (book, device. etc.)
+        :param quantity: The number of item instances being added.
+        :param itemProperties: A dictionary containing the properties of the item being added.
+        :return list[str]: Returns the newly-created inventory serials of the items.
+        """
+        
+    @abstractmethod
+    def addExistingItems(self, itemType: str, id: int, quantity: int) -> list[str]:
+        """
+        Add additional instances of an item that already exists and return
+        the new inventory serial numbers.
         """
     
     @abstractmethod
-    def readAuthors(self) -> list[str]: ...
-    @abstractmethod
-    def readManufacturers(self) -> list[str]: ...
-    @abstractmethod
-    def readEquipmentTypes(self) -> list[str]: ...
-    @abstractmethod
-    def readDeviceTypes(self) -> list[str]: ...
-    @abstractmethod
-    def readAddressTypes(self) -> list[str]: ...
-    @abstractmethod
-    def readFeatures(self) -> list[str]: ...
+    def deleteItem(self, serial: str) -> None:
+        """ Delete a single instance of an item. """
     
     @abstractmethod
-    def readItem(self, inventorySerial: str) -> list[dict[str, None|bool|str|list[str|dict[str, str]]]]:
+    def deleteAllItem(self, itemType: str, id: int) -> None:
+        """ Delete all instances of an item. """
+    
+    @abstractmethod
+    def readItem(self, inventorySerial: str) -> dict[str, None|bool|str|list[str|dict[str, str]]]:
         """
         Retrieve a single item from the database via its inventory serial with all
         data on the item.
@@ -83,18 +89,20 @@ class Database(ABC):
         :param inventorySerial: The item's inventory serial.
         :return dict: Return the item in dictionary format.
         """
+        
     @abstractmethod
-    def readAllItemsOfTypeById(self, type: ItemTypes, id: int) -> list[dict[str, None|bool|str|list[str|dict[str, str]]]]:
+    def readAllItemsOfTypeById(self, itemType: str, id: int) -> list[dict[str, None|bool|str|list[str|dict[str, str]]]]:
         """
         Read all instances of an item from the database of matching item type and ID (e.g.,
         Book type with an ID of 1 will return all Books with the Book ID of 1).
         
-        :param type: Item type (book, device, etc.).
+        :param itemType: Item type (book, device, etc.).
         :param id: The ID of the item, specific to its type. (e.g., Book ID 1).
         :return list: Returns a list of all instances of a specific item.
         """
+        
     @abstractmethod
-    def readAllItemGroupsByType(self, type: ItemTypes) -> list[dict[str, None|bool|str|list[str|dict[str, str]]]]:
+    def readAllItemGroupsByType(self, itemType: str) -> list[dict[str, None|bool|str|list[str|dict[str, str]]]]:
         """
         This is the call to make for a high-level overview of the inventory.
         
@@ -110,8 +118,9 @@ class Database(ABC):
         available, and all of the inventory serials within that group. Still contains most relevant other data to that item.
         """
     
-
-    ##### Record #####
+    #=======
+    # Record
+    #=======
 
     @abstractmethod
     def readRecord(self, id: int) -> dict[str, None|str|datetime.datetime|int]: ...
@@ -122,3 +131,20 @@ class Database(ABC):
     
     @abstractmethod
     def readRecordsOverdueInNumDays(self, days: int = 0) -> list[dict[str, None|str|datetime.datetime|int]]: ...
+    
+    #=====
+    # Misc
+    #=====
+    
+    @abstractmethod
+    def readAuthors(self) -> list[str]: ...
+    @abstractmethod
+    def readManufacturers(self) -> list[str]: ...
+    @abstractmethod
+    def readEquipmentTypes(self) -> list[str]: ...
+    @abstractmethod
+    def readDeviceTypes(self) -> list[str]: ...
+    # @abstractmethod
+    # def readAddressTypes(self) -> list[str]: ...
+    @abstractmethod
+    def readFeatures(self) -> list[str]: ...

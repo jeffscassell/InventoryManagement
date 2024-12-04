@@ -14,10 +14,10 @@ export default function AddEquipment() {
     const axiosPrivate = useAxiosPrivate()
 
     const formStartingState = {
-        equipmentName: "",
-        equipmentType: "",
+        name: "",
+        type: "",
         manufacturer: "",
-        notes: "",
+        description: "",
         quantity: ""
     }
     const [formData, setFormData] = React.useState(formStartingState)
@@ -196,7 +196,7 @@ export default function AddEquipment() {
 
             <form onSubmit={handleSubmit}>
                 <Text
-                    label="Equipment Name" value={formData.equipmentName} id="equipmentName" onChange={handleFormChange}
+                    label="Equipment Name" value={formData.name} id="name" onChange={handleFormChange}
                     required={true} autoComplete="off"
                 />
                 <br />
@@ -210,8 +210,23 @@ export default function AddEquipment() {
                 <br />
 
                 <Search
-                    label="Equipment Type" value={formData.equipmentType} id="equipmentType" onChange={handleFormChange}
+                    label="Equipment Type" value={formData.type} id="type" onChange={handleFormChange}
                     autoComplete="off" list={equipmentTypes} required={true}
+                />
+                <br />
+                <br />
+
+                <label htmlFor="description">Description</label>
+                <br />
+                <textarea
+                    cols={50}
+                    rows={6}
+                    id="description"
+                    name="description"
+                    value={formData.description}
+                    onChange={handleFormChange}
+                    autoComplete="off"
+                    disabled={isSubmitted}
                 />
                 <br />
                 <br />

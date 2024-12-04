@@ -1,12 +1,11 @@
-from python_backend.inventoryItemAttributes import ItemAttributes
+from python_backend.itemAttributes import ItemAttributes
 
-class InventoryItem():
-    """ A class for inventory objects. """
-
+class Item():
+    """ A class for inventory item instances. """
 
     inventorySerial: str
-    inventoryName: str
-    isBroken: bool
+    isAvailable: bool
+    itemType: str
     attributes: ItemAttributes
     # TODO add picture, location
 
@@ -14,14 +13,14 @@ class InventoryItem():
     def __init__(
             self,
             inventorySerial: str,
-            inventoryName: str,
-            isBroken: bool,
+            isAvailable: bool,
+            itemType: str,
             attributes: ItemAttributes
         ):
 
         self.inventorySerial = inventorySerial
-        self.inventoryName = inventoryName
-        self.isBroken = isBroken
+        self.isAvailable = isAvailable
+        self.itemType = itemType
         self.attributes = attributes
     
     def getAttributes(self) -> ItemAttributes:

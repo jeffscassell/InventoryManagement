@@ -4,14 +4,23 @@ import base64
 from flask import Response, jsonify, request
 from http import HTTPStatus
 import datetime
-from typing import Callable, Any, TypedDict, Concatenate
+from typing import Callable, Any, Concatenate
 from functools import wraps
+from os import getenv
+from dotenv import load_dotenv
 
-from python_backend import ACCESS_TOKEN_SECRET, REFRESH_TOKEN_SECRET
 from python_backend.user import User
-from python_backend.labTypes import JwtToken
+from python_backend.labTypes import JwtToken, UserDict
 
 
+
+# read JWT secrets from .env file
+load_dotenv("python_backend/.env")  # read the stored file's variables into environment
+ACCESS_TOKEN_SECRET = getenv("ACCESS_TOKEN_SECRET")  # read the variables from the environment
+REFRESH_TOKEN_SECRET = getenv("REFRESH_TOKEN_SECRET")
+
+if not ACCESS_TOKEN_SECRET or not REFRESH_TOKEN_SECRET:
+    raise Exception("Problem retrieving JWT secrets from environment variables")
 
 def hashPassword(password: str) -> str:
     passwordBytes = password.encode()  # convert password string to bytes
@@ -115,6 +124,8 @@ def tokenRequired(function: Callable[Concatenate[User, ...], Any]) -> Callable:
     .. ATTENTION::
         Any routes using this decorator **require** a `user` parameter within the function's signature.
         
+        `@app.route(...)`
+        
         `@tokenRequired`
         
         `def routeFunction(user: User): ...`
@@ -140,7 +151,7 @@ def tokenRequired(function: Callable[Concatenate[User, ...], Any]) -> Callable:
             # verify token
             tokenData: JwtToken = jwt.decode(token, ACCESS_TOKEN_SECRET, algorithms=["HS256"])
             
-            userData = tokenData.get("user")
+            userData: UserDict = tokenData.get("user", {})
             user: User = User(**userData)
             
         except jwt.ExpiredSignatureError:
@@ -151,3 +162,5 @@ def tokenRequired(function: Callable[Concatenate[User, ...], Any]) -> Callable:
         return function(user=user, *args, **kwargs)
     
     return verifyToken
+
+

@@ -64,9 +64,12 @@ export default function AddBook() {
 
     function addAuthor() {
         // append query to author list if it isn't already in it
-        if (!authors.includes(authorQuery))
+        if (!authors.includes(authorQuery)){
             setAuthors(oldAuthors => [ ...oldAuthors, authorQuery ])
 
+            if(!fetchedAuthors.includes(authorQuery))
+                setFetchedAuthors(oldAuthors => [...oldAuthors, authorQuery])
+        }
         setAuthorQuery("")
     }
 

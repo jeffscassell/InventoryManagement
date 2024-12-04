@@ -30,8 +30,8 @@ export default function Signup() {
     const [errors, setErrors] = React.useState(errorsStartingState)
     const [feedback, setFeedback] = React.useState("")
     
-    const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]{1,}\.[a-zA-Z0-9._%+-]{1,}@(utsa|my.utsa).edu$/
-    const NAME_REGEX = /^[a-zA-Z' -]{2,}$/
+    const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]{2,18}\.[a-zA-Z0-9._%+-]{2,18}@(utsa|my.utsa).edu$/
+    const NAME_REGEX = /^[a-zA-Z' -]{2,18}$/
     const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@#$!%*?&])[A-Za-z\d@#$!%*?&]{10,}$/
     const PHONE_REGEX = /^\d{3}[-. ]?\d{3}[-. ]?\d{4}$/
 

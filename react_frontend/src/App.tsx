@@ -1,5 +1,5 @@
 import AddBook from './pages/Admin/AddInventory/AddBook'
-import AddIO_Cable from './pages/Admin/AddInventory/AddIO_Cable'
+import AddIO_Cable from './pages/Admin/AddInventory/AddCable'
 import AddDevice from './pages/Admin/AddInventory/AddDevice'
 import AddEquipment from './pages/Admin/AddInventory/AddEquipment'
 

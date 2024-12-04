@@ -51,9 +51,9 @@ def updateUser(id: int):
     try:
         match property:
             case "admin":
-                database.modifyUserAdmin(id, state)
+                database.updateUserAdmin(id, state)
             case "freeze":
-                database.modifyUserFreeze(id, state)
+                database.updateUserFreeze(id, state)
     except DatabaseConnectionError:
         returnDatabaseConnectionError()
     
@@ -68,23 +68,6 @@ def register():
     if (not isinstance(userData, dict)):
             return {}, HTTPStatus.BAD_REQUEST
     
-    # todo move to database implementation
-    # email = formData.get("email")
-    # firstName = formData.get("firstName")
-    # lastName = formData.get("lastName")
-    # phone: str = formData.get("phone", "")  # use an empty string if blank, for typing
-    # password: str = formData.get("password", "")
-    
-    # if (not email or not firstName or not lastName or not password):
-    #     return makeMessage("Email, first and last name, and password are required fields"), HTTPStatus.BAD_REQUEST
-    
-    # TODO validate inputs
-    
-    # TODO standardize inputs (like phone number)
-    
-    # hashedPassword = hashPassword(password)
-    
-    # todo replace with ORM
     try:
         database.addUser(userData)
     except EntryAlreadyExistsError:

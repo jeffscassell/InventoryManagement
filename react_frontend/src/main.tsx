@@ -33,7 +33,7 @@ import AdminLayout from './components/Admin/AdminLayout.tsx'
 import AddBook from './pages/Admin/AddInventory/AddBook.tsx'
 import AddDevice from './pages/Admin/AddInventory/AddDevice.tsx'
 import AddEquipment from './pages/Admin/AddInventory/AddEquipment.tsx'
-import AddIO_Cable from './pages/Admin/AddInventory/AddIO_Cable.tsx'
+import AddIO_Cable from './pages/Admin/AddInventory/AddCable.tsx'
 
 // managing inventory
 import CheckInInventory from './pages/Admin/CheckInInventory.tsx'

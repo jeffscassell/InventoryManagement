@@ -2,7 +2,7 @@ import datetime
 
 from python_backend.exceptions import InvalidCredentialsError, EntryAlreadyExistsError
 from python_backend.labTypes import ItemTypes, UserDict
-from python_backend.abstractDatabase import Database
+from python_backend.databaseAbstract import Database
 
 
 
@@ -11,6 +11,13 @@ class MockDatabase(Database):
     A class made to return static data for use in developing the API.
     Does not actually connect to anything, and the data does not change.
     """
+    
+    def _getNewInventorySerial(self) -> str:
+        return "ICF-1000"
+    
+    #=====
+    # User
+    #=====
 
     def validateCredentials(self, email, password):
         if (email == "tyler.durden@utsa.edu" and password == "abc123"):
@@ -20,22 +27,13 @@ class MockDatabase(Database):
         
         raise InvalidCredentialsError
     
-    def __getNewInventorySerial(self) -> str:
-        return "ICF-1000"
-    
-    # todo might not need, check after ORM development
-    def readItemTypeBySerial(self, serial: str) -> str:
-        return ItemTypes.BOOK
-    
-    def addItem(self, type: ItemTypes, item: dict) -> str: ...
-    
     def addUser(self, user: UserDict) -> None:
         if (user["email"] == "tyler.durden@utsa.edu" or user["email"] == "john.smith@utsa.edu"):
             raise EntryAlreadyExistsError
         return
 
-    def modifyUserFreeze(self, id: int, state: bool) -> None: ...
-    def modifyUserAdmin(self, id: int, state: bool) -> None: ...
+    def updateUserFreeze(self, id: int, state: bool) -> None: ...
+    def updateUserAdmin(self, id: int, state: bool) -> None: ...
     
     def readUserById(self, id: int) -> dict | None:
         return {
@@ -117,110 +115,13 @@ class MockDatabase(Database):
             "isAdmin": False,
             "isFrozen": True
         }]
-    
-    def readAuthors(self) -> list[str]:
-        return ["Dan Abnett", "OccupyTheWeb", "Glen Cook", "Brandon Sanderson"]
-    
-    def readManufacturers(self) -> list[str]:
-        return ["YI", "Corsair", "LG", "HP", "Razor", "TP-Link"]
-
-    def readEquipmentTypes(self) -> list[str]:
-        return ["Card Reader", "Network Card", "Laptop", "Desktop"]
         
-    def readDeviceTypes(self) -> list[str]:
-        return ["Camera", "Printer", "LightHub", "Thermostat"]
-
-    def readAddressTypes(self) -> list[str]:
-        return ["IPv4", "IPv6", "MAC"]
+    #=====
+    # Item
+    #=====
     
-    def readFeatures(self) -> list[str]:
-        return ["Camera", "Wi-Fi 2.4 GHz", "Wi-Fi 5 GHz", "802.11b", "802.11g", "802.11n", "802.15.4", "Bluetooth LE"]
-    
-    def readRecord(self, id: int) -> dict:
-        return {
-            "id": "3",
-            "userId": "4",
-            "name": "USB Wi-Fi Network Adapter",
-            "inventorySerial": "ICF-1002",
-            "itemType": ItemTypes.EQUIPMENT,
-            "dateCheckedOut": self.__formatDate("2024-08-22 10:31-06:00"),
-            "dateDue": self.__formatDate("2024-09-22 10:31-06:00"),
-            "dateCheckedIn": self.__formatDate("2024-09-19 11:20-06:00"),
-            "daysRemaining": 4
-        }
-    
-    def readOpenRecordsOfUser(self, id: int):
-        return [{
-            "id": "1",
-            "userId": "0",
-            "name": "Linux Basics for Hackers",
-            "inventorySerial": "ICF-1012",
-            "itemType": ItemTypes.BOOK,
-            "dateCheckedOut": self.__formatDate("2024-08-22 10:30-06:00"),
-            "dateDue": self.__formatDate("2024-09-22 10:30-06:00"),
-            "dateCheckedIn": None,
-            "daysRemaining": 1
-        }, {
-            "id": "2",
-            "userId": "0",
-            "name": "Raspberry Pi 2 Kit",
-            "inventorySerial": "ICF-1001",
-            "itemType": ItemTypes.EQUIPMENT,
-            "dateCheckedOut": self.__formatDate("2024-08-22 10:30-06:00"),
-            "dateDue": self.__formatDate("2024-09-20 10:30-06:00"),
-            "dateCheckedIn": None,
-            "daysRemaining": -1
-        }]
-        
-    def readAllRecordsOfUser(self, id: int) -> list[dict]:
-        return [{
-            "id": "1",
-            "userId": "0",
-            "name": "Linux Basics for Hackers",
-            "inventorySerial": "ICF-1012",
-            "itemType": ItemTypes.BOOK,
-            "dateCheckedOut": self.__formatDate("2024-08-22 10:30-06:00"),
-            "dateDue": self.__formatDate("2024-09-22 10:30-06:00"),
-            "dateCheckedIn": None,
-            "daysRemaining": 1
-        }, {
-            "id": "2",
-            "userId": "0",
-            "name": "Raspberry Pi 2 Kit",
-            "inventorySerial": "ICF-1001",
-            "itemType": ItemTypes.EQUIPMENT,
-            "dateCheckedOut": self.__formatDate("2024-08-22 10:30-06:00"),
-            "dateDue": self.__formatDate("2024-09-20 10:30-06:00"),
-            "dateCheckedIn": None,
-            "daysRemaining": -1
-        }, {
-            "id": "3",
-            "userId": "0",
-            "name": "USB Wi-Fi Network Adapter",
-            "inventorySerial": "ICF-1002",
-            "itemType": ItemTypes.EQUIPMENT,
-            "dateCheckedOut": self.__formatDate("2024-08-22 10:31-06:00"),
-            "dateDue": self.__formatDate("2024-09-22 10:31-06:00"),
-            "dateCheckedIn": self.__formatDate("2024-09-19 11:20-06:00"),
-            "daysRemaining": None
-        }]
-    
-    def readRecordsOverdueInNumDays(self, days: int): ...
-
-    def __formatDate(self, timestamp: str) -> str:
-        # make a timezone object
-        cstTimezone = datetime.timezone(-datetime.timedelta(hours=6))
-        
-        # create a datetime object from a timestamp
-        obj = datetime.datetime.fromisoformat(timestamp)
-        
-        # make a naive datetime object aware by providing it with a timezone
-        # obj = obj.replace(tzinfo=cstTimezone)
-        
-        # convert from one timezone to another (UTC here)
-        obj = obj.astimezone(datetime.timezone.utc)  # records' timestamps are stored in UTC
-        
-        return obj.isoformat()
+    def addNewItems(self, type: str, quantity: int, properties: dict) -> list[str]: ...
+    def addExistingItems(self, type: str, quantity: int) -> list[str]: ...
     
     def readItem(self, serial: str) -> dict:
         return {
@@ -567,3 +468,115 @@ class MockDatabase(Database):
                     }
                 ]
         return []
+    
+    #=======
+    # Record
+    #=======
+    
+    def readRecord(self, id: int) -> dict:
+        return {
+            "id": "3",
+            "userId": "4",
+            "name": "USB Wi-Fi Network Adapter",
+            "inventorySerial": "ICF-1002",
+            "itemType": ItemTypes.EQUIPMENT,
+            "dateCheckedOut": self.__formatDate("2024-08-22 10:31-06:00"),
+            "dateDue": self.__formatDate("2024-09-22 10:31-06:00"),
+            "dateCheckedIn": self.__formatDate("2024-09-19 11:20-06:00"),
+            "daysRemaining": 4
+        }
+    
+    def readOpenRecordsOfUser(self, id: int):
+        return [{
+            "id": "1",
+            "userId": "0",
+            "name": "Linux Basics for Hackers",
+            "inventorySerial": "ICF-1012",
+            "itemType": ItemTypes.BOOK,
+            "dateCheckedOut": self.__formatDate("2024-08-22 10:30-06:00"),
+            "dateDue": self.__formatDate("2024-09-22 10:30-06:00"),
+            "dateCheckedIn": None,
+            "daysRemaining": 1
+        }, {
+            "id": "2",
+            "userId": "0",
+            "name": "Raspberry Pi 2 Kit",
+            "inventorySerial": "ICF-1001",
+            "itemType": ItemTypes.EQUIPMENT,
+            "dateCheckedOut": self.__formatDate("2024-08-22 10:30-06:00"),
+            "dateDue": self.__formatDate("2024-09-20 10:30-06:00"),
+            "dateCheckedIn": None,
+            "daysRemaining": -1
+        }]
+        
+    def readAllRecordsOfUser(self, id: int) -> list[dict]:
+        return [{
+            "id": "1",
+            "userId": "0",
+            "name": "Linux Basics for Hackers",
+            "inventorySerial": "ICF-1012",
+            "itemType": ItemTypes.BOOK,
+            "dateCheckedOut": self.__formatDate("2024-08-22 10:30-06:00"),
+            "dateDue": self.__formatDate("2024-09-22 10:30-06:00"),
+            "dateCheckedIn": None,
+            "daysRemaining": 1
+        }, {
+            "id": "2",
+            "userId": "0",
+            "name": "Raspberry Pi 2 Kit",
+            "inventorySerial": "ICF-1001",
+            "itemType": ItemTypes.EQUIPMENT,
+            "dateCheckedOut": self.__formatDate("2024-08-22 10:30-06:00"),
+            "dateDue": self.__formatDate("2024-09-20 10:30-06:00"),
+            "dateCheckedIn": None,
+            "daysRemaining": -1
+        }, {
+            "id": "3",
+            "userId": "0",
+            "name": "USB Wi-Fi Network Adapter",
+            "inventorySerial": "ICF-1002",
+            "itemType": ItemTypes.EQUIPMENT,
+            "dateCheckedOut": self.__formatDate("2024-08-22 10:31-06:00"),
+            "dateDue": self.__formatDate("2024-09-22 10:31-06:00"),
+            "dateCheckedIn": self.__formatDate("2024-09-19 11:20-06:00"),
+            "daysRemaining": None
+        }]
+    
+    def readRecordsOverdueInNumDays(self, days: int): ...
+
+    def __formatDate(self, timestamp: str) -> str:
+        # make a timezone object
+        cstTimezone = datetime.timezone(-datetime.timedelta(hours=6))
+        
+        # create a datetime object from a timestamp
+        obj = datetime.datetime.fromisoformat(timestamp)
+        
+        # make a naive datetime object aware by providing it with a timezone
+        # obj = obj.replace(tzinfo=cstTimezone)
+        
+        # convert from one timezone to another (UTC here)
+        obj = obj.astimezone(datetime.timezone.utc)  # records' timestamps are stored in UTC
+        
+        return obj.isoformat()
+    
+    #=====
+    # Misc
+    #=====
+    
+    def readAuthors(self) -> list[str]:
+        return ["Dan Abnett", "OccupyTheWeb", "Glen Cook", "Brandon Sanderson"]
+    
+    def readManufacturers(self) -> list[str]:
+        return ["YI", "Corsair", "LG", "HP", "Razor", "TP-Link"]
+
+    def readEquipmentTypes(self) -> list[str]:
+        return ["Card Reader", "Network Card", "Laptop", "Desktop"]
+        
+    def readDeviceTypes(self) -> list[str]:
+        return ["Camera", "Printer", "LightHub", "Thermostat"]
+
+    def readAddressTypes(self) -> list[str]:
+        return ["IPv4", "IPv6", "MAC"]
+    
+    def readFeatures(self) -> list[str]:
+        return ["Camera", "Wi-Fi 2.4 GHz", "Wi-Fi 5 GHz", "802.11b", "802.11g", "802.11n", "802.15.4", "Bluetooth LE"]

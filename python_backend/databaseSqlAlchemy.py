@@ -1,119 +1,477 @@
 import datetime
 from flask import Flask
-from flask_sqlalchemy import SQLAlchemy
 
-from python_backend.abstractDatabase import Database
-from python_backend.exceptions import DatabaseConnectionError, InvalidCredentialsError
+from python_backend.extensions import db
+from python_backend.databaseAbstract import Database
+from python_backend.exceptions import (
+    InvalidCredentialsError,
+    NotFoundError
+)
+from python_backend.attributeValidator import AttributeValidator
+from python_backend.apiFunctions import passwordsMatch, hashPassword
 from python_backend.labTypes import ItemTypes
+from python_backend.models import (
+    User,
+    Record,
+    Item,
+    Book,
+    Device,
+    Equipment,
+    Cable,
+    Author,
+    Manufacturer,
+    DeviceType,
+    EquipmentType,
+    Feature,
+    Address
+)
 
 
 
 class SqlAlchemyDatabase(Database):
-
-    db = SQLAlchemy
-
-
-    def __init__(self, app: Flask):
+    
+    def initialize(self, app: Flask):
         app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///database.sqlite"
-        self.db = SQLAlchemy(app)
-
+        db.init_app(app)
+        
+        with app.app_context():
+            db.drop_all()  # todo remove after development
+            db.create_all()
+            db.configure_mappers()
     
-    def __getNewInventorySerial(self) -> str:
-        ...
     
-    
-    def validateCredentials(self, email: str, password: str) -> bool:
-        ...
+    def _getNewInventorySerial(self) -> str:
+        latest = Item.query.order_by(Item.inventory_serial.desc()).first()
+        if latest:
+            number = latest.inventory_serial.split("-")[1]
+            number = int(number) + 1
+            return "ICF-" + str(number)
+        
+        return "ICF-10000"
     
     #======
     # Users
     #======
     
+    def validateCredentials(self, email: str, password: str) -> None:
+        user: User | None = User.query.filter_by(email=email).first()
+        
+        if not user:
+            raise InvalidCredentialsError
+        
+        if not passwordsMatch(password, user.password_hash):
+            raise InvalidCredentialsError
+
+        return
+    
     def addUser(self, user: dict) -> None:
-        #someverylong.foreignlastname@my.utsa.edu -- 50~ chars
-        #AVerySecurePa$5w0rd...Nani?:) -- 30~ chars
-        #(210) 555.1234 -- 14 chars
-        #Someverylongfirst -- 20
-        #Someverylonglast -- 20
-        ...
+        email = user.get("email")
+        firstName = user.get("firstName")
+        lastName = user.get("lastName")
+        phone: str = user.get("phone", "")  # use an empty string if blank, for type checking
+        password: str = user.get("password", "")
+        
+        # todo input validation
+        # if (not email or not firstName or not lastName or not password):
+        #     raise MissingRequiredParameters
+        #     return makeMessage("Email, first and last name, and password are required fields"), HTTPStatus.BAD_REQUEST
+    
+        # TODO standardize inputs (like phone number)
+        
+        passwordHash = hashPassword(password)
+        
+        newUser = User(
+            email=email,
+            first_name=firstName,
+            last_name=lastName,
+            phone=phone,
+            password_hash=passwordHash
+        )
+        db.session.add(newUser)
+        db.session.commit()
     
     
     def readUserByEmail(self, email: str) -> dict | None:
-        ...
+        user: User|None = User.query.filter_by(email=email).first()
+        if not user:
+            return
+        
+        return user.getDictionary()
     
     
     def readUserById(self, id: int) -> dict | None:
-        ...
+        user: User|None = User.query.filter_by(id=id).first()
+        
+        if not user:
+            return
+        
+        return user.getDictionary()
     
     
     def readAllUsers(self) -> list[dict]:
-        ...
+        users: list[User] = User.query.all()
+        
+        userDictionaries = []
+        for user in users:
+            userDictionaries.append(user.getDictionary())
+        
+        return userDictionaries
     
     
-    def modifyUserAdmin(self, id: int, state: bool) -> None:
-        ...
+    def updateUserAdmin(self, id: int, state: bool) -> None:
+        user: User | None = User.query.filter_by(id=id).first()
+        
+        if not user:
+            raise NotFoundError
+        
+        user.is_admin = state
+        db.session.commit()
     
     
-    def modifyUserFreeze(self, id: int, state: bool) -> None:
-        ...
+    def updateUserFreeze(self, id: int, state: bool) -> None:
+        user: User | None = User.query.filter_by(id=id).first()
+        
+        if not user:
+            raise NotFoundError
+        
+        user.is_frozen = state
+        db.session.commit()
+    
+    
+    def deleteUser(self, id: int) -> None:
+        user: User|None = User.query.filter_by(id=id).first()
+        
+        if not user:
+            raise NotFoundError
+        
+        user.softDelete()
+        db.session.commit()
     
     #==========
     # Inventory
     #==========
     
-    def addItem(self, type: ItemTypes, item: dict) -> str:
-        ...
+    def addNewItems(self, itemType: str, quantity: int, properties: dict) -> list[str]:
+        id: int
+        
+        properties.pop("quantity")
+        
+        # add new item first and get its specific item type's ID
+        try:
+            match itemType:
+                case ItemTypes.BOOK:
+                    id = self.__addBook(properties)
+                case ItemTypes.DEVICE:
+                    id = self.__addDevice(properties)
+                case ItemTypes.EQUIPMENT:
+                    id = self.__addEquipment(properties)
+                case ItemTypes.CABLE:
+                    id = self.__addCable(properties)
+        except Exception:
+            raise Exception("Problem creating a definition model!"+
+                "This needs a unique Exception class to be added")
+        
+        # create the instances of the item
+        return self.addExistingItems(itemType, id, quantity)
+    
+    
+    def __addBook(self, properties: dict) -> int:
+        validator = AttributeValidator(properties)
+        formatted = validator.validateAndFormatBook()
+        authorList = formatted.pop("authors")
+        
+        authors: list[Author] = []
+        for author in authorList:
+            found = Author.query.filter_by(name=author).first()
+            
+            if not found:
+                newAuthor = Author(name=author)
+                db.session.add(newAuthor)
+                authors.append(newAuthor)
+            else:
+                authors.append(found)
+        
+        book = Book(**formatted)
+        book.authors = authors
+        db.session.add(book)
+        db.session.commit()
+        return book.id
+
+    
+    def __addDevice(self, properties: dict) -> int:
+        validator = AttributeValidator(properties)
+        formatted = validator.validateAndFormatDevice()
+        manufacturer = formatted.pop("manufacturer")
+        type = formatted.pop("type")
+        features = formatted.pop("features")
+        addresses = formatted.pop("addresses")
+        
+        manufacturerObj = Manufacturer.query.filter_by(name=manufacturer).first()
+        if not manufacturerObj:
+            manufacturerObj = Manufacturer(name=manufacturer)
+            db.session.add(manufacturerObj)
+        
+        typeObj = DeviceType.query.filter_by(name=type).first()
+        if not typeObj:
+            typeObj = DeviceType(name=type)
+            db.session.add(typeObj)
+        
+        featureObjs = []
+        for feature in features:
+            featureObj = Feature.query.filter_by(name=feature).first()
+            if not featureObj:
+                featureObj = Feature(name=feature)
+                db.session.add(featureObj)
+            featureObjs.append(featureObj)
+        
+        device = Device(
+            **formatted,
+            manufacturer=manufacturerObj,
+            type=typeObj,
+            features=featureObjs
+        )
+        
+        addressObjs = []
+        for address in addresses:
+            addressObj = Address.query.filter_by(type=address.type, value=address.value).first()
+            if not addressObj:
+                addressObj = Address(type=address.type, value=address.value, device=device)
+                db.session.add(addressObj)
+            addressObjs.append(addressObj)
+        
+        device.addresses = addressObjs
+        db.session.add(device)
+        db.session.commit()
+        return device.id
+
+    
+    def __addEquipment(self, properties: dict) -> int:
+        validator = AttributeValidator(properties)
+        formattedProperties = validator.validateAndFormatEquipment()
+        
+        equipment = Equipment(**formattedProperties)
+        db.session.add(equipment)
+        db.session.commit()
+        return equipment.id
+
+    
+    def __addCable(self, properties: dict) -> int:
+        validator = AttributeValidator(properties)
+        formattedProperties = validator.validateAndFormatCable()
+        
+        cable = Cable(**formattedProperties)
+        db.session.add(cable)
+        db.session.commit()
+        return cable.id
+    
+    
+    def addExistingItems(self, itemType: str, id: int, quantity: int) -> list[str]:
+        idDict = {}
+        
+        match itemType:
+            case ItemTypes.BOOK:
+                idDict["book_id"] = id
+            case ItemTypes.DEVICE:
+                idDict["device_id"] = id
+            case ItemTypes.EQUIPMENT:
+                idDict["equipment_id"] = id
+            case ItemTypes.CABLE:
+                idDict["cable_id"] = id
+                
+        serials = []
+        for _ in range(quantity):
+            newSerial = self._getNewInventorySerial()
+            item = Item(inventory_serial=newSerial, type=itemType, **idDict)
+            db.session.add(item)
+            db.session.commit()
+            serials.append(newSerial)
+        
+        return serials
+    
+    
+    def deleteItem(self, serial: str) -> None:
+        item: Item|None = Item.query.filter_by(inventory_serial=serial).first()
+        
+        if not item:
+            raise NotFoundError
+        
+        item.softDelete()
+        db.session.commit()
+    
+    
+    def deleteAllItem(self, itemType: str, id: int) -> None:
+        itemDefinition = None
+        
+        match itemType:
+            case ItemTypes.BOOK:
+                itemDefinition = Book.query.filter_by(id=id).first()
+            case ItemTypes.DEVICE:
+                itemDefinition = Device.query.filter_by(id=id).first()
+            case ItemTypes.EQUIPMENT:
+                itemDefinition = Equipment.query.filter_by(id=id).first()
+            case ItemTypes.CABLE:
+                itemDefinition = Cable.query.filter_by(id=id).first()
+        
+        instances = []
+        if itemDefinition:
+            instances: list[Item] = itemDefinition.instances.filter(Item.deleted_at == None).all()
+        
+        for instance in instances:
+            instance.softDelete()
+        
+        db.session.commit()
+    
+        
+    def readItem(self, inventorySerial: str) -> dict[str, None|bool|str|list[str|dict[str, str]]]:
+        item: Item|None = Item.query.filter_by(inventory_serial=inventorySerial).first()
+        
+        if not item:
+            raise NotFoundError
+        
+        return item.getDictionary()
         
         
-    def readAuthors(self) -> list[str]:
-        ...
+    def readAllItemsOfTypeById(self, itemType: str, id: int) -> list[dict[str, None|bool|str|list[str|dict[str, str]]]]:
+        # get matching item definition
+        definition = None
+        match itemType:
+            case ItemTypes.BOOK:
+                definition = Book.query.filter_by(id=id).first()
+            case ItemTypes.DEVICE:
+                definition = Device.query.filter_by(id=id).first()
+            case ItemTypes.EQUIPMENT:
+                definition = Equipment.query.filter_by(id=id).first()
+            case ItemTypes.CABLE:
+                definition = Cable.query.filter_by(id=id).first()
+        
+        if not definition:
+            return []
+        
+        instanceList: list[Item] = []
+        
+        # get instances of definition (that aren't soft deleted)
+        instanceList = definition.instances.filter(Item.deleted_at == None).all()
+
+        return [instance.getDictionary() for instance in instanceList]
         
         
-    def readManufacturers(self) -> list[str]:
-        ...
+    def readAllItemGroupsByType(self, itemType: str) -> list[dict[str, None|bool|str|list[str|dict[str, str]]]]:
+        # get all definitions of item type
+        definitionList = None
+        match itemType:
+            case ItemTypes.BOOK:
+                definitionList = Book.query.all()
+            case ItemTypes.DEVICE:
+                definitionList = Device.query.all()
+            case ItemTypes.EQUIPMENT:
+                definitionList = Equipment.query.all()
+            case ItemTypes.CABLE:
+                definitionList = Cable.query.all()
         
-    def readEquipmentTypes(self) -> list[str]:
-        ...
+        if not definitionList:
+            return []
         
+        dictionaryList = []
         
-    def readDeviceTypes(self) -> list[str]:
-        ...
-        
-        
-    def readAddressTypes(self) -> list[str]:
-        ...
-        
-        
-    def readFeatures(self) -> list[str]:
-        ...
-        
-        
-    def readItem(self, inventorySerial: str) -> list[dict[str, None|bool|str|list[str|dict[str, str]]]]:
-        ...
-        
-        
-    def readAllItemsOfTypeById(self, type: ItemTypes, id: int) -> list[dict[str, None|bool|str|list[str|dict[str, str]]]]:
-        ...
-        
-        
-    def readAllItemGroupsByType(self, type: ItemTypes) -> list[dict[str, None|bool|str|list[str|dict[str, str]]]]:
-        ...
+        # iterate through definitions and get all instances
+        for definition in definitionList:
+            instances = definition.instances.filter(Item.deleted_at == None).all()
+            
+            groupDictionary = definition.getDictionary()
+            groupDictionary["numTotal"] = str(len(instances))
+            
+            inventorySerials: list[str] = []
+            numAvailable = 0
+            
+            # for each instance, aggregate the inventory serials and availability
+            for instance in instances:
+                inventorySerials.append(instance.inventory_serial)
+            
+                if instance.is_available:
+                    numAvailable += 1
+            
+            groupDictionary["inventorySerials"] = inventorySerials
+            groupDictionary["numAvailable"] = str(numAvailable)
+            dictionaryList.append(groupDictionary)
+                
+        return dictionaryList
         
     #========
     # Records
     #========
     
     def readRecord(self, id: int) -> dict[str, None|str|datetime.datetime|int]:
-        ...
+        record: Record|None = Record.query.filter_by(id=id).first()
+        
+        if not record:
+            raise NotFoundError
+        
+        return record.getDictionary()
         
         
     def readOpenRecordsOfUser(self, id: int) -> list[dict[str, None|str|datetime.datetime|int]]:
-        ...
+        # get user
+        user = User.query.filter_by(id=id).first()
+        
+        if not user:
+            raise NotFoundError
+        
+        # get records of user that are not checked in
+        records = user.getOpenRecords()
+        
+        return [record.getDictionary() for record in records]
         
         
     def readAllRecordsOfUser(self, id: int) -> list[dict[str, None|str|datetime.datetime|int]]:
-        ...
+        # get user
+        user = User.query.filter_by(id=id).first()
+        
+        if not user:
+            raise NotFoundError
+        
+        # get records of user that are not checked in
+        records = user.getAllRecords()
+        
+        return [record.getDictionary() for record in records]
         
         
     def readRecordsOverdueInNumDays(self, days: int = 0) -> list[dict[str, None|str|datetime.datetime|int]]:
-        ...
+        records = Record.getOverdueInNumDays(days)
+        return [record.getDictionary() for record in records]
+    
+    #=====
+    # Misc
+    #=====
+    
+    def readAuthors(self) -> list[str]:
+        authors = Author.query.all()
+        
+        return [author.name for author in authors]
+        
+        
+    def readManufacturers(self) -> list[str]:
+        manufacturers = Manufacturer.query.all()
+        
+        return [manufacturer.name for manufacturer in manufacturers]
+    
+    
+    def readEquipmentTypes(self) -> list[str]:
+        types = EquipmentType.query.all()
+        
+        return [type.name for type in types]
+        
+        
+    def readDeviceTypes(self) -> list[str]:
+        types = DeviceType.query.all()
+        
+        return [type.name for type in types]
+        
+        
+    def readAddressTypes(self) -> list[str]:
+        return ["IPv4", "IPv6", "MAC"]
+        
+        
+    def readFeatures(self) -> list[str]:
+        features = Feature.query.all()
+        
+        return [feature.name for feature in features]

@@ -1,26 +1,11 @@
-from python_backend import database
 import datetime
 
+from python_backend.extensions import db
+from python_backend.labTypes import ItemTypes
 
 
-db = database.db
 
-class User(db.Model):  # type: ignore -- linting doesn't like this class
-    id = db.Column(db.Integer, primary_key=True)
-    first_name = db.Column(db.String(20), nullable=False)
-    last_name = db.Column(db.String(20), nullable=False)
-    email = db.Column(db.String(50), nullable=False)
-    password_hash = db.Column(db.String(64), nullable=False)
-    is_admin = db.Column(db.Boolean, nullable=False, default=False)
-    is_frozen = db.Column(db.Boolean, nullable=False, default=False)
-    last_login = db.Column(db.DateTime, nullable=True)
-    phone = db.Column(db.String(14))
-
-    # the "one" side of a one-to-many relationship
-    records = db.relationship("Record", back_populates="user", lazy="dynamic")
-
-
-class Record(db.Model):  # type: ignore
+class Record(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     date_checked_out = db.Column(
         db.DateTime,
@@ -42,29 +27,72 @@ class Record(db.Model):  # type: ignore
     item_id = db.Column(db.Integer, db.ForeignKey("item.id"), nullable=False)
     item = db.relationship("Item", back_populates="records", lazy="select")
     
-    def getDaysRemaining(self) -> int:
-        return self.date_due - datetime.datetime.now(datetime.timezone.utc)
+    def getDaysRemaining(self) -> int | None:
+        if self.date_checked_in:
+            return None
+        
+        return (self.date_due - datetime.datetime.now(datetime.timezone.utc)).days
     
-    @property
-    def __currentTimeUtc(self) -> datetime.datetime:
-        return datetime.datetime.now(datetime.timezone.utc)
+    def getDictionary(self) -> dict:
+        return {
+            "id": str(self.id),
+            "userId": str(self.user_id),
+            "name": self.item.getDisplayName(),
+            "inventorySerial": self.item.inventory_serial,
+            "itemType": self.item.type,
+            "dateCheckedOut": self.date_checked_out.isoformat(),
+            "dateDue": self.date_due.isoformat(),
+            "dateCheckedIn": self.date_checked_in.isoformat() \
+                if self.date_checked_in else None,
+            "daysRemaining": self.getDaysRemaining()
+        }
+    
+    @classmethod
+    def getOverdueInNumDays(cls, days: int) -> list:
+        openRecords = cls.query.filter(cls.date_checked_in == None).all()
+        
+        for record in openRecords:
+            if not record.getDaysRemaining() <= days:
+                openRecords.pop()
+        
+        return openRecords
 
 
-class Item(db.Model):
+class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    inventory_serial = db.Column(db.String(10), nullable=False)
-    is_available = db.Column(db.Boolean, nullable=False, default=True)
-    type = db.Column(db.String(9), nullable=False)
+    email = db.Column(db.String(50), unique=True, nullable=False)
+    first_name = db.Column(db.String(20), nullable=False)
+    last_name = db.Column(db.String(20), nullable=False)
+    password_hash = db.Column(db.String(64), nullable=False)
+    phone = db.Column(db.String(14), nullable=True)
+    is_admin = db.Column(db.Boolean, nullable=False, default=False)
+    is_frozen = db.Column(db.Boolean, nullable=False, default=False)
+    last_login = db.Column(db.DateTime, nullable=True)
+    deleted_at = db.Column(db.DateTime, nullable=True)
+
+    # the "one" side of a one-to-many relationship
+    records = db.relationship("Record", back_populates="user", lazy="dynamic")
+    checked_out_items = db.relationship("Item", back_populates="current_holder", lazy="dynamic")
     
-    book_id = db.Column(db.Integer, db.ForeignKey("book.id"), nullable=True)
-    device_id = db.Column(db.Integer, db.ForeignKey("device.id"), nullable=True)
-    equipment_id = db.Column(db.Integer, db.ForeignKey("equipment.id"), nullable=True)
-    cable_id = db.Column(db.Integer, db.ForeignKey("cable.id"), nullable=True)
+    def getDictionary(self) -> dict:
+        return {
+            "id": self.id,
+            "email": self.email,
+            "firstName": self.first_name,
+            "lastName": self.last_name,
+            "phone": self.phone,
+            "isAdmin": self.is_admin,
+            "isFrozen": self.is_frozen
+        }
+        
+    def softDelete(self):
+        self.deleted_at = datetime.datetime.now(datetime.timezone.utc)
     
-    book = db.relationship("Book", back_populates="instances")
-    device = db.relationship("Device", back_populates="instances")
-    equipment = db.relationship("Equipment", back_populates="instances")
-    cable = db.relationship("Cable", back_populates="instances")
+    def getOpenRecords(self) -> list:
+        return Record.query.filter_by(user_id=self.id, date_checked_in=None).all()
+    
+    def getAllRecords(self) -> list:
+        return Record.query.filter_by(user_id=self.id).all()
 
 
 book_author = db.Table(
@@ -77,10 +105,10 @@ book_author = db.Table(
 class Book(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     title = db.Column(db.String(50), nullable=False)
-    isbn = db.Column(db.String(25), nullable=False)
+    isbn = db.Column(db.String(25), unique=True, nullable=False)
     edition = db.Column(db.String(25), nullable=True)
     year = db.Column(db.Integer, nullable=True)
-    pageCount = db.Column(db.Integer, nullable=True)
+    page_count = db.Column(db.Integer, nullable=True)
     
     authors = db.relationship(
         "Author",
@@ -89,11 +117,36 @@ class Book(db.Model):
         lazy="dynamic"
     )
     instances = db.relationship("Item", back_populates="book", lazy="dynamic")
+    
+    def __getAuthors(self) -> list[str]:
+        # more verbose, but clearer version
+        
+        # authors: list[Author] = self.authors.all()
+        # authorList = []
+        # for author in authors:
+        #     authorList.append(author.name)
+        # return authorList
+        
+        return [author.name for author in self.authors.all()]
+    
+    def getDictionary(self) -> dict:
+        return {
+            "id": str(self.id),
+            "title": self.title,
+            "authors": self.__getAuthors(),
+            "isbn": self.isbn,
+            "edition": self.edition,
+            "year": str(self.year),
+            "pageCount": str(self.page_count)
+        }
+    
+    def getDisplayName(self) -> str:
+        return self.title
 
 
 class Author(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(50), nullable=False)
+    name = db.Column(db.String(50), unique=True, nullable=False)
     
     books = db.relationship(
         "Book",
@@ -122,7 +175,8 @@ class Device(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(50), nullable=False)
     model = db.Column(db.String(25), nullable=True)
-    version = db.Column(db.String(25, nullable=True))
+    version = db.Column(db.String(25), nullable=True)
+    description = db.Column(db.Text, nullable=True)
     
     type_id = db.Column(db.Integer, db.ForeignKey("device_type.id"), nullable=False)
     type = db.relationship("DeviceType", back_populates="devices", lazy="joined")
@@ -136,8 +190,31 @@ class Device(db.Model):
         back_populates="devices",
         lazy="dynamic"
     )
-    addresses = db.relationship("Address", back_populates="device")
+    addresses = db.relationship("Address", back_populates="device", lazy="dynamic")
     instances = db.relationship("Item", back_populates="device", lazy="dynamic")
+    
+    def __getFeatures(self) -> list[str]:
+        return [feature.name for feature in self.features.all()]
+    
+    def __getAddresses(self) -> list[dict]:
+        return [{"type": address.type, "value": address.value} \
+            for address in self.addresses.all()]
+    
+    def getDictionary(self) -> dict:
+        return {
+            "id": str(self.id),
+            "name": self.name,
+            "model": self.model,
+            "version": self.version,
+            "type": self.type.name,
+            "description": self.description,
+            "manufacturer": self.manufacturer.name,
+            "features": self.__getFeatures(),
+            "addresses": self.__getAddresses()
+        }
+    
+    def getDisplayName(self) -> str:
+        return self.name
 
 
 class DeviceType(db.Model):
@@ -157,7 +234,7 @@ class Address(db.Model):
     value = db.Column(db.String(50), nullable=False)
     
     device_id = db.Column(db.Integer, db.ForeignKey("device.id"), nullable=False)
-    device = db.relationship("Device", back_populates="addresses", lazy="dynamic")
+    device = db.relationship("Device", back_populates="addresses")
 
 
 equipment_feature = db.Table(
@@ -169,7 +246,8 @@ equipment_feature = db.Table(
 
 class Equipment(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(25), nullable=False)
+    name = db.Column(db.String(50), nullable=False)
+    description = db.Column(db.Text, nullable=True)
     
     type_id = db.Column(db.Integer, db.ForeignKey("equipment_type.id"), nullable=False)
     type = db.relationship("EquipmentType", back_populates="equipment", lazy="joined")
@@ -184,6 +262,22 @@ class Equipment(db.Model):
         lazy="dynamic"
     )
     instances = db.relationship("Item", back_populates="equipment", lazy="dynamic")
+    
+    def __getFeatures(self) -> list[str]:
+        return [feature.name for feature in self.features.all()]
+    
+    def getDictionary(self) -> dict:
+        return {
+            "id": str(self.id),
+            "name": self.name,
+            "description": self.description,
+            "type": self.type.name,
+            "manufacturer": self.manufacturer.name,
+            "features": self.__getFeatures()
+        }
+    
+    def getDisplayName(self) -> str:
+        return self.name
 
 
 class EquipmentType(db.Model):
@@ -229,13 +323,32 @@ class Cable(db.Model):
         "UsbConnector",
         secondary=cable_usb_connector,
         back_populates="cables",
-        lazy="joined"
+        lazy="dynamic"
     )
     
     type_id = db.Column(db.Integer, db.ForeignKey("cable_type.id"), nullable=False)
     type = db.relationship("CableType", back_populates="cables", lazy="joined")
     
     instances = db.relationship("Item", back_populates="cable", lazy="dynamic")
+    
+    def __getConnectors(self) -> list[str]:
+        return [connector.name for connector in self.usb_connectors.all()]
+    
+    def getDictionary(self) -> dict:
+        connectors = self.__getConnectors()
+        return {
+            "id": str(self.id),
+            "type": self.type.name,
+            "length": str(self.length_inches),
+            "version": self.version,
+            "outputVolts": str(self.output_volts),
+            "outputMilliamps": str(self.output_milliamps),
+            "usbConnectorA": connectors[0] if connectors else None,
+            "usbConnectorB": connectors[1] if connectors else None
+        }
+    
+    def getDisplayName(self) -> str:
+        return self.type.name
 
 
 class CableType(db.Model):
@@ -255,3 +368,72 @@ class UsbConnector(db.Model):
         back_populates="usb_connectors",
         lazy="dynamic"
     )
+
+
+class Item(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    inventory_serial = db.Column(db.String(10), nullable=False)
+    # is_available = db.Column(db.Boolean, nullable=False, default=True)
+    type = db.Column(db.String(9), nullable=False)
+    deleted_at = db.Column(db.DateTime, nullable=True)
+    
+    records = db.relationship("Record", back_populates="item", lazy="dynamic")
+    
+    current_holder_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=True)
+    current_holder = db.relationship("User", back_populates="checked_out_items")
+    
+    book_id = db.Column(db.Integer, db.ForeignKey("book.id"), nullable=True)
+    book = db.relationship("Book", back_populates="instances")
+    
+    device_id = db.Column(db.Integer, db.ForeignKey("device.id"), nullable=True)
+    device = db.relationship("Device", back_populates="instances")
+    
+    equipment_id = db.Column(db.Integer, db.ForeignKey("equipment.id"), nullable=True)
+    equipment = db.relationship("Equipment", back_populates="instances")
+    
+    cable_id = db.Column(db.Integer, db.ForeignKey("cable.id"), nullable=True)
+    cable = db.relationship("Cable", back_populates="instances")
+    
+    @property
+    def is_available(self) -> bool:
+        return self.current_holder == None and self.deleted_at == None
+    
+    def getDictionary(self) -> dict:
+        itemDict = {
+            "itemId": self.id,
+            "itemType": self.type,
+            "inventorySerial": self.inventory_serial,
+            "isAvailable": self.is_available,
+            "currentHolder": \
+                f"{self.current_holder.first_name} {self.current_holder.last_name}" \
+                if self.current_holder else None
+        }
+        definition = self.getItemDefinition()
+        definitionDict = {}
+        
+        if definition:
+            definitionDict = definition.getDictionary()
+        
+        return {**itemDict, **definitionDict}
+        
+    def getItemDefinition(self):
+        match self.type:
+            case ItemTypes.BOOK:
+                return self.book
+            case ItemTypes.DEVICE:
+                return self.device
+            case ItemTypes.EQUIPMENT:
+                return self.equipment
+            case ItemTypes.CABLE:
+                return self.cable
+    
+    def getDisplayName(self) -> str:
+        definition = self.getItemDefinition()
+        
+        if not definition:
+            raise Exception("Could not get item's definition")
+        
+        return definition.getDisplayName()
+        
+    def softDelete(self):
+        self.deleted_at = datetime.datetime.now(datetime.timezone.utc)

@@ -2,15 +2,21 @@ from flask import request, make_response, Response, jsonify
 from http import HTTPStatus
 import jwt
 
-from python_backend import database, REFRESH_TOKEN_SECRET, ACCESS_TOKEN_SECRET
-from python_backend.apiFunctions import makeMessage, returnDatabaseConnectionError, makeAccessToken, makeRefreshToken
-from python_backend.exceptions import DatabaseConnectionError, InvalidCredentialsError, EntryAlreadyExistsError
+from python_backend.databaseAbstract import Database
+from python_backend.apiFunctions import (
+    makeMessage,
+    returnDatabaseConnectionError,
+    makeAccessToken,
+    makeRefreshToken,
+    REFRESH_TOKEN_SECRET
+)
+from python_backend.exceptions import DatabaseConnectionError, InvalidCredentialsError
 from python_backend.user import User
 from python_backend.labTypes import UserDict, JwtToken
 
 
 
-def handleLogin():
+def handleLogin(database: Database):
     userFormData = request.get_json()  # parse the data being sent from frontend into JSON
 
     if (not isinstance(userFormData, dict)):
@@ -20,20 +26,19 @@ def handleLogin():
     userPassword = userFormData.get("password")
     
     # gatekeepers
+    
     if (not userEmail or not userPassword):  # missing email or password
         return makeMessage("Missing username or password"), HTTPStatus.BAD_REQUEST
     
-    # todo replace with ORM
     try:
         database.validateCredentials(userEmail, userPassword)
     except InvalidCredentialsError:
         return makeMessage("Invalid login credentials"), HTTPStatus.UNAUTHORIZED
     except DatabaseConnectionError:
         returnDatabaseConnectionError()
-
     
     # if we made it past the gatekeepers, do work
-    # todo replace with ORM
+    
     try:
         user = database.readUserByEmail(userEmail)
     except DatabaseConnectionError:
@@ -64,14 +69,15 @@ def handleLogin():
         samesite="Lax"  # CSRF protection
     )
     
-    return response, HTTPStatus.OK
+    return response
+
 
 
 def handleAccessTokenRefresh():
     """
     When a client's access token has expired it requests a new one from this function.
     The client will send their refresh token, which lives in an HTTP-only cookie, to create
-    the new access token. If the refresh token has expired user must authenticate again.
+    the new access token. If the refresh token has expired the user must authenticate again.
     """
     
     # get refresh token from cookie
@@ -88,7 +94,7 @@ def handleAccessTokenRefresh():
         tokenData: JwtToken = jwt.decode(refreshToken, REFRESH_TOKEN_SECRET, algorithms=["HS256"])
         
         # extract user data from refresh token to create new access token
-        userData: UserDict = tokenData.get("user")
+        userData: UserDict = tokenData.get("user", {})
         user: User = User(**userData)
         
         newAccessToken = makeAccessToken(user)
@@ -99,6 +105,7 @@ def handleAccessTokenRefresh():
         return makeMessage("Refresh token has expired, re-login"), HTTPStatus.FORBIDDEN
     except jwt.InvalidTokenError:
         return makeMessage("Invalid refresh token"), HTTPStatus.UNAUTHORIZED
+    
     
     
 def handleLogout():

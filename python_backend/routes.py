@@ -1,7 +1,6 @@
 from flask import make_response
 
 from python_backend import app, database
-from python_backend.attributeValidator import AttributeValidator
 from python_backend.user import User
 from python_backend.record import Record
 from python_backend.labTypes import ItemTypes, AddressTypes
@@ -17,9 +16,7 @@ from python_backend.controllers import authenticationController, usersController
 
 @app.route("/authenticate", methods=["POST"])
 def login():
-    # todo input validation
-    
-    return authenticationController.handleLogin()
+    return authenticationController.handleLogin(database)
 
 
 @app.route("/refresh", methods=["GET"])
@@ -30,7 +27,7 @@ def refreshAccessToken():
 @app.route("/logout", methods=["POST"])
 def logout():
     return authenticationController.handleLogout()
-    
+
 #============
 # User routes
 #============
@@ -78,33 +75,34 @@ def handleUsers(user: User, id: int):
 def handleInventoryItem(user: User, type: str, id: int):
     """
     Handle all instances ("item group") of a single inventory item (need type, optional id for a specific item).
-    i.e., retrieve information on all copies of the "Linux Basics for Hackers" book.
+    E.g., retrieve information on all copies of the "Linux Basics for Hackers" book.
     """
     
     if (not type in ItemTypes):
         return makeMessage("Invalid item type"), HTTPStatus.BAD_REQUEST
     
     
+    # add new items
     if (id == None and request.method == "POST"):
         if (not user.isAdmin):
             return makeMessage("Admin privilege required"), HTTPStatus.FORBIDDEN
         
-        return itemsController.addItem()
+        return itemsController.addItem(type)
     
     
-    # get all items of item id
+    # get all instances of item id
     if (id != None and request.method == "GET"):
-        return itemsController.getAllOfItem(type, id)
+        return itemsController.getInstancesOfItem(type, id)
     
     
-    # update all items of item id
+    # update properties of item id
     if (id != None and request.method == "PATCH"):
         if (not user.isAdmin):
             return HTTPStatus.FORBIDDEN
         
-        # todo implement updates to all items of a matching id
+        # todo implement updates to item of a matching id
     
-    # soft delete all items of item id
+    # soft delete all instances of item id
     if (id != None and request.method == "DELETE"):
         if (not user.isAdmin):
             return HTTPStatus.FORBIDDEN
@@ -344,7 +342,6 @@ def getAddressTypes(user: User):
     
     addressTypes = []
 
-    # todo update with ORM
     try:
         addressTypes = database.readAddressTypes()
     except DatabaseConnectionError:

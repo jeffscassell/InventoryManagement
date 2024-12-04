@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 import mysql.connector
 from mysql.connector import errorcodes
 
-from abstractDatabase import Database
+from python_backend.databaseAbstract import Database
 from exceptions import DatabaseConnectionError
 
 
@@ -154,7 +154,7 @@ class MySqlDatabase(Database):
 
 
     def __createInventoryItemEntry(self, databaseItem: DatabaseItem) -> str: 
-        inventorySerial = self.__getNewInventorySerial()
+        inventorySerial = self._getNewInventorySerial()
         self.__createInventoryItem_InventoryEntry(
             inventorySerial, 
             databaseItem.sqlInterface.inventoryTypeTableName,

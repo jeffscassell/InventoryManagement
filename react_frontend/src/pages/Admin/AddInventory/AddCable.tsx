@@ -11,7 +11,7 @@ export default function AddIO_Cable() {
         cableType: "",
         length: "",
         version: "",
-        notes: "",
+        description: "",
         voltsOutput: "",
         milliampsOutput: "",
         usbConnectorA: "",
@@ -219,15 +219,16 @@ export default function AddIO_Cable() {
                 <br />
                 <br />
 
-                <label htmlFor="notes">Notes</label>
+                <label htmlFor="description">Description</label>
                 <br />
                 <textarea
                     cols={50}
                     rows={6}
-                    id="notes"
-                    name="notes"
-                    value={formData.notes}
+                    id="description"
+                    name="description"
+                    value={formData.description}
                     onChange={handleFormChange}
+                    autoComplete="off"
                     disabled={isSubmitted}
                 />
                 <br />

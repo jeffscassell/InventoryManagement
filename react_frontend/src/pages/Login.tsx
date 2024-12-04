@@ -81,14 +81,14 @@ export default function Login() {
     function fillAdmin() {
         setFormData({
             email: "tyler.durden@utsa.edu",
-            password: "abc123"
+            password: "Apassword!1"
         })
     }
 
     function fillUser() {
         setFormData({
             email: "john.smith@utsa.edu",
-            password: "password"
+            password: "Apassword!1"
         })
     }
 
@@ -106,7 +106,7 @@ export default function Login() {
                 <Email id="email" value={formData.email} label="Email" required={true} onChange={handleChange} />
                 <br />
                 <br />
-
+                
                 <Password id="password" value={formData.password} label="Password" required={true} onChange={handleChange} />
                 <br />
                 <br />

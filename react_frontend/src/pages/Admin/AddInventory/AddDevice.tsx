@@ -17,12 +17,12 @@ export default function AddDevice() {
     const axiosPrivate = useAxiosPrivate()
 
     const formStartingState = {
-        deviceName: "",
+        name: "",
         model: "",
         version: "",
-        notes: "",
+        description: "",
         manufacturer: "",
-        deviceType: "",
+        type: "",
         quantity: ""
     }
     const [formData, setFormData] = React.useState(formStartingState)
@@ -275,8 +275,8 @@ export default function AddDevice() {
 
             <form onSubmit={handleSubmit}>
                 <Text
-                    label="Device Name" id="deviceName" required={true} autoComplete="off"
-                    value={formData.deviceName} onChange={handleFormChange} disabled={isSubmitted}
+                    label="Device Name" id="name" required={true} autoComplete="off"
+                    value={formData.name} onChange={handleFormChange} disabled={isSubmitted}
                 />
                 <br />
                 <br />
@@ -295,9 +295,17 @@ export default function AddDevice() {
                 <br />
                 <br />
 
-                <Text
-                    label="Notes" id="notes" value={formData.notes} autoComplete="off"
-                    onChange={handleFormChange} disabled={isSubmitted}
+                <label htmlFor="description">Description</label>
+                <br />
+                <textarea
+                    cols={50}
+                    rows={6}
+                    id="description"
+                    name="description"
+                    value={formData.description}
+                    onChange={handleFormChange}
+                    autoComplete="off"
+                    disabled={isSubmitted}
                 />
                 <br />
                 <br />
@@ -310,8 +318,8 @@ export default function AddDevice() {
                 <br />
 
                 <Search
-                    label="Device Type" id="deviceType" required={true} autoComplete="off" disabled={isSubmitted}
-                    onChange={handleFormChange} list={deviceTypes} value={formData.deviceType}
+                    label="Device Type" id="type" required={true} autoComplete="off" disabled={isSubmitted}
+                    onChange={handleFormChange} list={deviceTypes} value={formData.type}
                 />
                 <br />
                 <br />

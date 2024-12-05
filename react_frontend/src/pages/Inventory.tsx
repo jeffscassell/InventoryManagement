@@ -280,7 +280,6 @@ export default function Inventory() {
 
     // Actually perform the filtering and update the table
     React.useEffect(() => {
-        console.log("filter rows effect")
         setRowData(getFilteredRows())
         restoreTablePageLocation()
     }, [items, itemGroups, itemFilter, itemTypeFilter, searchFilter])
@@ -331,7 +330,6 @@ export default function Inventory() {
     }
 
     function setItemFilterButtonName(itemType: string, id: string) {
-        console.log("set item filter button name")
 
         switch (itemType) {
             case ItemTypes.BOOK:
@@ -381,12 +379,11 @@ export default function Inventory() {
     //! if performance is an issue, implement this as a button and memoize; otherwise, it happens every time the page loads
     //! in the useEffect at the top
     async function fetchItemGroups() {
-        console.log("fetching item groups")
         try {
             const response = await axiosPrivate.get("/inventory")
             const itemGroups = response.data?.itemGroups
             setItemGroups(itemGroups)
-            console.log("fetching item groups complete")
+            console.log(itemGroups)
         } catch (error: any) {
             if (!error?.response) {
                 setFeedback("No response from server")
@@ -399,12 +396,10 @@ export default function Inventory() {
 
     // fetch all instances of a single item
     async function fetchItems(itemType: string, itemId: string) {
-        console.log("fetching items")
         try {
             const response = await axiosPrivate.get(`/allItems/${itemType}/${itemId}`)
             const items = response.data
             setItems(items)
-            console.log("fetching items complete")
         } catch (error: any) {
             if (!error?.response) {
                 setFeedback("No response from server")
@@ -426,7 +421,6 @@ export default function Inventory() {
         // and only if it was on a different page than starting
         if (gridReference.current) {
             if (currentPage !== 0)
-                console.log("restore table state")
                 gridReference.current.paginationGoToPage(currentPage)
         }
     }
@@ -462,7 +456,6 @@ export default function Inventory() {
 
         // if clicking a singular item, navigate to item's page via serial
         if (itemFilter) {
-            console.log(event.data)
             navigate(`/item/${event.data.inventorySerial}`)
         }
     }
@@ -480,7 +473,6 @@ export default function Inventory() {
 
     //! could use some optimization, maybe with classes
     function getFilteredRows() {
-        console.log("get filtered rows")
 
         function objectContainsSearchValue(object: Object): boolean {
             // somewhere this function is getting called with an empty object on occasion

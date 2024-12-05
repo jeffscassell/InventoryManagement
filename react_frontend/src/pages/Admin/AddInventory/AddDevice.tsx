@@ -72,11 +72,8 @@ export default function AddDevice() {
 
     React.useEffect(() => {
         fetchDeviceTypes()
-
         fetchManufacturers()
-
         fetchFeatures()
-
         fetchAddressTypes()
     }, [])
 

@@ -34,27 +34,8 @@ def init():
     database.initialize(app)
 
     # todo remove after development
-    adminUser = {
-        "email": "tyler.durden@utsa.edu",
-        "firstName": "Tyler",
-        "lastName": "Durden",
-        "phone": "2105551234",
-        "password": "Apassword!1",
-        "isAdmin": True,
-        "isFrozen": False
-    }
-    baseUser = {
-        "email": "john.smith@utsa.edu",
-        "firstName": "John",
-        "lastName": "Smith",
-        "phone": "(210) 555-1234",
-        "password": "Apassword!1",
-        "isAdmin": False,
-        "isFrozen": False
-    }
-    with app.app_context():
-        database.addUser(adminUser)
-        database.addUser(baseUser)
+    database.addSampleSeeds(app)
+
 
 
 # routes reference the Flask app and must be imported after its initialization

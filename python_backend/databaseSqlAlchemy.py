@@ -37,7 +37,53 @@ class SqlAlchemyDatabase(Database):
         with app.app_context():
             db.drop_all()  # todo remove after development
             db.create_all()
+            
+            # unnecessary but lets us know early if there's a problem with any of the models
             db.configure_mappers()
+    
+    
+    def addSampleSeeds(self, app: Flask):
+        adminUser = {
+            "email": "tyler.durden@utsa.edu",
+            "firstName": "Tyler",
+            "lastName": "Durden",
+            "phone": "2105551234",
+            "password": "Apassword!1",
+            "isAdmin": True,
+            "isFrozen": False
+        }
+        baseUser = {
+            "email": "john.smith@utsa.edu",
+            "firstName": "John",
+            "lastName": "Smith",
+            "phone": "(210) 555-1234",
+            "password": "Apassword!1",
+            "isAdmin": False,
+            "isFrozen": False
+        }
+        book = {
+            "title": "A Book Title",
+            "authors": ["Distinguished Author"],
+            "isbn": "9780000000001",
+            "edition": "1st",
+            "year": "2024",
+            "pageCount": "500"
+        }
+        device = {
+            "name": "YI 1080p Home Camera",
+            "model": "1080p",
+            "version": "v1",
+            "description": "A cheap Chinese camera.",
+            "manufacturer": "YI",
+            "type": "Camera",
+            "features": ["Camera", "Wi-Fi 2.4 GHz"],
+            "addresses": [{"type": "IPv4", "value": "192.168.0.1"}]
+        }
+        with app.app_context():
+            self.addUser(adminUser)
+            self.addUser(baseUser)
+            self.addNewItems(ItemTypes.BOOK, 2, book)
+            self.addNewItems(ItemTypes.DEVICE, 3, device)
     
     
     def _getNewInventorySerial(self) -> str:
@@ -61,7 +107,7 @@ class SqlAlchemyDatabase(Database):
         
         if not passwordsMatch(password, user.password_hash):
             raise InvalidCredentialsError
-
+        
         return
     
     def addUser(self, user: dict) -> None:
@@ -138,7 +184,7 @@ class SqlAlchemyDatabase(Database):
     def addNewItems(self, itemType: str, quantity: int, properties: dict) -> list[str]:
         id: int
         
-        properties.pop("quantity")
+        properties.pop("quantity", None)  # todo remove
         
         # add new item first and get its specific item type's ID
         try:
@@ -193,19 +239,16 @@ class SqlAlchemyDatabase(Database):
         manufacturerObj = Manufacturer.query.filter_by(name=manufacturer).first()
         if not manufacturerObj:
             manufacturerObj = Manufacturer(name=manufacturer)
-            db.session.add(manufacturerObj)
         
         typeObj = DeviceType.query.filter_by(name=type).first()
         if not typeObj:
             typeObj = DeviceType(name=type)
-            db.session.add(typeObj)
         
         featureObjs = []
         for feature in features:
             featureObj = Feature.query.filter_by(name=feature).first()
             if not featureObj:
                 featureObj = Feature(name=feature)
-                db.session.add(featureObj)
             featureObjs.append(featureObj)
         
         device = Device(
@@ -217,10 +260,9 @@ class SqlAlchemyDatabase(Database):
         
         addressObjs = []
         for address in addresses:
-            addressObj = Address.query.filter_by(type=address.type, value=address.value).first()
+            addressObj = Address.query.filter_by(type=address["type"], value=address["value"]).first()
             if not addressObj:
-                addressObj = Address(type=address.type, value=address.value, device=device)
-                db.session.add(addressObj)
+                addressObj = Address(type=address["type"], value=address["value"], device=device)
             addressObjs.append(addressObj)
         
         device.addresses = addressObjs
@@ -362,6 +404,7 @@ class SqlAlchemyDatabase(Database):
             instances = definition.instances.filter(Item.deleted_at == None).all()
             
             groupDictionary = definition.getDictionary()
+            groupDictionary["itemType"] = itemType
             groupDictionary["numTotal"] = str(len(instances))
             
             inventorySerials: list[str] = []
@@ -377,7 +420,7 @@ class SqlAlchemyDatabase(Database):
             groupDictionary["inventorySerials"] = inventorySerials
             groupDictionary["numAvailable"] = str(numAvailable)
             dictionaryList.append(groupDictionary)
-                
+        
         return dictionaryList
         
     #========

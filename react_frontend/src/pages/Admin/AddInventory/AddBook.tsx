@@ -96,8 +96,10 @@ export default function AddBook() {
         } catch (error: any) {
             if (!error?.response) {
                 setFeedback("No response from server")
-            } else {
+            } else if (error.response?.status === 400) {
                 setFeedback("Validation errors in submission")
+            } else {
+                setFeedback("Unknown error occurred")
             }
 
             return

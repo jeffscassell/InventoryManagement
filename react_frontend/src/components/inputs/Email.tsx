@@ -23,7 +23,7 @@ export default function Email(props: Props) {
 
     return (
         <div className="form--email" style={{ display: "inline-block" }}>
-            <label htmlFor={props.id}>{props.label}</label>
+            <label htmlFor={props.id}>{required ? <strong>{props.label}*</strong> : props.label}</label>
             <br />
             <input
                 type="email"

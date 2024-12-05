@@ -28,6 +28,8 @@ export default function Login() {
     async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault()
         setFeedback("")
+        if (formData.email === "" || formData.password === "")
+            return
 
         try {
             const response = await axios.post(
@@ -103,11 +105,11 @@ export default function Login() {
         <div>
             {feedback && <p style={{ color: "red" }}>{feedback}</p>}
             <form onSubmit={handleSubmit}>
-                <Email id="email" value={formData.email} label="Email" required={true} onChange={handleChange} />
+                <Email id="email" value={formData.email} label="Email" onChange={handleChange} />
                 <br />
                 <br />
                 
-                <Password id="password" value={formData.password} label="Password" required={true} onChange={handleChange} />
+                <Password id="password" value={formData.password} label="Password" onChange={handleChange} />
                 <br />
                 <br />
                 

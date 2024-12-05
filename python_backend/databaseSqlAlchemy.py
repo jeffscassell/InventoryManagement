@@ -5,7 +5,8 @@ from python_backend.extensions import db
 from python_backend.databaseAbstract import Database
 from python_backend.exceptions import (
     InvalidCredentialsError,
-    NotFoundError
+    NotFoundError,
+    ValidationError
 )
 from python_backend.attributeValidator import AttributeValidator
 from python_backend.apiFunctions import passwordsMatch, hashPassword
@@ -197,8 +198,10 @@ class SqlAlchemyDatabase(Database):
                     id = self.__addEquipment(properties)
                 case ItemTypes.CABLE:
                     id = self.__addCable(properties)
+        except ValidationError:
+            raise
         except Exception:
-            raise Exception("Problem creating a definition model!"+
+            raise Exception("Problem creating a definition model! "+
                 "This needs a unique Exception class to be added")
         
         # create the instances of the item

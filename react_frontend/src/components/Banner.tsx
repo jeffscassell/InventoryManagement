@@ -22,7 +22,6 @@ export default function Banner() {
 
 
 
-    // TODO replace date with current one after development
     return (
         <div>
             { authorization?.accessToken
@@ -43,7 +42,7 @@ export default function Banner() {
                 : ""
             }
 
-            {utils.getDate(utils.sampleDate)}
+            {utils.getCurrentDate()}
             <br />
 
             <img src="/banner.png" />

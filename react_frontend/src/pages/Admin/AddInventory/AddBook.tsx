@@ -52,6 +52,39 @@ export default function AddBook() {
 
 
 
+
+    async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+        event.preventDefault()
+        setFeedback("")
+
+        // stop processing if there are any errors reported
+        if (Object.values(errors).some(error => error !== ""))
+            return
+        
+        try {
+            const response = await axiosPrivate.post(
+                `/allItems/${ItemTypes.BOOK}`,
+                formData
+            )
+            const serials = response?.data
+            setInventorySerials(serials)
+        } catch (error: any) {
+            if (!error?.response) {
+                setFeedback("No response from server")
+            } else if (error.response?.status === 400) {
+                const validationErrors = JSON.stringify(error.response.data)
+                setFeedback(`Validation errors in submission: ${validationErrors}`)
+            } else {
+                setFeedback("Unknown error occurred")
+            }
+
+            return
+        }
+
+        // disable all inputs and enable the Clear button
+        setIsSubmitted(true)
+    }
+
     function handleFormChange(event: React.ChangeEvent<HTMLInputElement>) {
         const {name, value} = event.currentTarget
 
@@ -76,37 +109,6 @@ export default function AddBook() {
 
     function removeAuthor(authorToRemove: string) {
         setAuthors(oldAuthors => oldAuthors.filter(author => author !== authorToRemove))
-    }
-
-
-    async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-        event.preventDefault()
-
-        // stop processing if there are any errors reported
-        if (Object.values(errors).some(error => error !== ""))
-            return
-        
-        try {
-            const response = await axiosPrivate.post(
-                `/allItems/${ItemTypes.BOOK}`,
-                formData
-            )
-            const serials = response?.data
-            setInventorySerials(serials)
-        } catch (error: any) {
-            if (!error?.response) {
-                setFeedback("No response from server")
-            } else if (error.response?.status === 400) {
-                setFeedback("Validation errors in submission")
-            } else {
-                setFeedback("Unknown error occurred")
-            }
-
-            return
-        }
-
-        // disable all inputs and enable the Clear button
-        setIsSubmitted(true)
     }
 
 
@@ -240,7 +242,7 @@ export default function AddBook() {
                 {errors.authors && <span style={{ color: "red" }}>{errors.authors}</span>}
                 <br />
 
-                <h5>Selected Author{authors.length > 1 ? "s" : ""}</h5>
+                <h5>Selected Author*{authors.length > 1 ? "s" : ""}</h5>
                 <ol>
                     {authorsListElements}
                 </ol>

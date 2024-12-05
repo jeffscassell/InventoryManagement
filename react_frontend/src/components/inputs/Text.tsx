@@ -23,7 +23,7 @@ export default function Text(props: Props) {
 
     return (
         <div style={{ display: "inline-block" }}>
-            <label htmlFor={props.id}>{props.label}</label>
+            <label htmlFor={props.id}>{required ? <strong>{props.label}*</strong> : props.label}</label>
             <br />
             <input
                 type="text"

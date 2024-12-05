@@ -28,7 +28,7 @@ export default function Search(props: Props) {
     
     return (
         <div className="form--search" style={{ display: "inline-block" }}>
-            <label htmlFor={props.id}>{props.label}</label>
+            <label htmlFor={props.id}>{required ? <strong>{props.label}*</strong> : props.label}</label>
             <br />
             <input
                 type="search"

@@ -141,7 +141,7 @@ export default function Inventory() {
         { field: "id", hide: true },
         { field: "availability", flex: 1 },
         { field: "name", flex: 3 },
-        { field: "itemType", flex: 1 }
+        { field: "itemType", flex: 1, hide: false }
     ]), [])
     const bookColumns = useMemo(() => [
         { field: "bookId", hide: true },
@@ -233,14 +233,15 @@ export default function Inventory() {
     }, [])
     
 
+    // if an item is selected, fetch items, update URL and filter button
     React.useEffect(() => {
         if (itemFilter){
             const itemParam = itemFilter.split("-")
             const itemType = itemParam[0]
             const itemId = itemParam[1]
             
-            updateItemFilterParam(itemType, itemId)
             fetchItems(itemType, itemId)
+            updateItemFilterParam(itemType, itemId)
             setItemFilterButtonName(itemType, itemId)  // needs itemGroups to be populated
         } else {
             updateItemFilterParam()

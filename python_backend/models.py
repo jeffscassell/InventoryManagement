@@ -93,6 +93,9 @@ class User(db.Model):
     
     def getAllRecords(self) -> list:
         return Record.query.filter_by(user_id=self.id).all()
+    
+    def login(self):
+        self.last_login = datetime.datetime.now(datetime.timezone.utc)
 
 
 book_author = db.Table(
@@ -318,6 +321,7 @@ class Cable(db.Model):
     version = db.Column(db.String(25), nullable=True)
     output_volts = db.Column(db.Integer, nullable=True)
     output_milliamps = db.Column(db.Integer, nullable=True)
+    description = db.Column(db.Text, nullable=True)
     
     usb_connectors = db.relationship(
         "UsbConnector",
@@ -348,6 +352,13 @@ class Cable(db.Model):
         }
     
     def getDisplayName(self) -> str:
+        # if self.type == "USB":
+        #     connectors = self.__getConnectors()
+        #     for connector in connectors:
+        #         strings = connector.split("-")
+        #         if len(strings) > 1:
+        #             ...
+        # else:
         return self.type.name
 
 

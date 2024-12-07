@@ -25,26 +25,17 @@ def handleLogin(database: Database):
     userEmail = userFormData.get("email")
     userPassword = userFormData.get("password")
     
-    # gatekeepers
-    
     if (not userEmail or not userPassword):  # missing email or password
         return makeMessage("Missing username or password"), HTTPStatus.BAD_REQUEST
     
     try:
-        database.validateCredentials(userEmail, userPassword)
+        user = database.attemptLogin(userEmail, userPassword)
     except InvalidCredentialsError:
         return makeMessage("Invalid login credentials"), HTTPStatus.UNAUTHORIZED
     except DatabaseConnectionError:
         returnDatabaseConnectionError()
     
-    # if we made it past the gatekeepers, do work
-    
-    try:
-        user = database.readUserByEmail(userEmail)
-    except DatabaseConnectionError:
-        returnDatabaseConnectionError()
-    
-    if (user == None):
+    if not user:
         return makeMessage("User not found"), HTTPStatus.NOT_FOUND
     
     user = User(**user)

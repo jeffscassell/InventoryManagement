@@ -10,7 +10,7 @@ from python_backend.exceptions import (
 )
 from python_backend.attributeValidator import AttributeValidator
 from python_backend.apiFunctions import passwordsMatch, hashPassword
-from python_backend.labTypes import ItemTypes
+from python_backend.labTypes import ItemTypes, cableTypes, usbConnectors, AddressTypes
 from python_backend.models import (
     User,
     Record,
@@ -24,7 +24,9 @@ from python_backend.models import (
     DeviceType,
     EquipmentType,
     Feature,
-    Address
+    Address,
+    CableType,
+    UsbConnector
 )
 
 
@@ -100,7 +102,7 @@ class SqlAlchemyDatabase(Database):
     # Users
     #======
     
-    def validateCredentials(self, email: str, password: str) -> None:
+    def attemptLogin(self, email: str, password: str) -> dict:
         user: User | None = User.query.filter_by(email=email).first()
         
         if not user:
@@ -109,7 +111,9 @@ class SqlAlchemyDatabase(Database):
         if not passwordsMatch(password, user.password_hash):
             raise InvalidCredentialsError
         
-        return
+        user.login()
+        db.session.commit()
+        return user.getDictionary()
     
     def addUser(self, user: dict) -> None:
         validator = AttributeValidator(user)
@@ -122,19 +126,19 @@ class SqlAlchemyDatabase(Database):
         db.session.commit()
     
     
-    def readUserByEmail(self, email: str) -> dict | None:
-        user: User|None = User.query.filter_by(email=email).first()
-        if not user:
-            return
+    # def readUserByEmail(self, email: str) -> dict:
+    #     user: User|None = User.query.filter_by(email=email).first()
+    #     if not user:
+    #         raise NotFoundError
         
-        return user.getDictionary()
+    #     return user.getDictionary()
     
     
-    def readUserById(self, id: int) -> dict | None:
+    def readUserById(self, id: int) -> dict:
         user: User|None = User.query.filter_by(id=id).first()
         
         if not user:
-            return
+            raise NotFoundError
         
         return user.getDictionary()
     
@@ -276,9 +280,28 @@ class SqlAlchemyDatabase(Database):
     
     def __addEquipment(self, properties: dict) -> int:
         validator = AttributeValidator(properties)
-        formattedProperties = validator.validateAndFormatEquipment()
+        formatted = validator.validateAndFormatEquipment()
+        manufacturer = formatted.pop("manufacturer")
+        type = formatted.pop("type")
+        features = formatted.pop("features")
         
-        equipment = Equipment(**formattedProperties)
+        manufacturerObj = Manufacturer.query.filter_by(name=manufacturer).first()
+        if not manufacturerObj:
+            manufacturerObj = Manufacturer(name=manufacturer)
+        
+        typeObj = EquipmentType.query.filter_by(name=type).first()
+        if not typeObj:
+            typeObj = EquipmentType(name=type)
+        
+        featureObjs = []
+        for feature in features:
+            featureObj = Feature.query.filter_by(name=feature).first()
+            if not featureObj:
+                featureObj = Feature(name=feature)
+            featureObjs.append(featureObj)
+                
+        
+        equipment = Equipment(**formatted, manufacturer=manufacturerObj, type=typeObj, features=featureObjs)
         db.session.add(equipment)
         db.session.commit()
         return equipment.id
@@ -286,9 +309,33 @@ class SqlAlchemyDatabase(Database):
     
     def __addCable(self, properties: dict) -> int:
         validator = AttributeValidator(properties)
-        formattedProperties = validator.validateAndFormatCable()
+        formatted = validator.validateAndFormatCable()
+        type = formatted.pop("type")
+        usbA = formatted.pop("usb_connector_a")
+        usbB = formatted.pop("usb_connector_b")
         
-        cable = Cable(**formattedProperties)
+        typeObj = CableType.query.filter_by(name=type).first()
+        if not typeObj:
+            typeObj = CableType(name=type)
+        
+        usbAObj = None
+        if usbA:
+            usbAObj = UsbConnector.query.filter_by(name=usbA).first()
+            if not usbAObj:
+                usbAObj = UsbConnector(name=usbA)
+        
+        usbBObj = None
+        if usbB:
+            usbBObj = UsbConnector.query.filter_by(name=usbB).first()
+            if not usbBObj:
+                usbBObj = UsbConnector(name=usbB)
+        
+        if usbAObj:
+            connectors = {"usb_connectors": [usbAObj, usbBObj]}
+        else:
+            connectors = {}
+        
+        cable = Cable(**formatted, type=typeObj, **connectors)
         db.session.add(cable)
         db.session.commit()
         return cable.id
@@ -326,6 +373,7 @@ class SqlAlchemyDatabase(Database):
         
         item.softDelete()
         db.session.commit()
+        return
     
     
     def deleteAllItem(self, itemType: str, id: int) -> None:
@@ -349,6 +397,7 @@ class SqlAlchemyDatabase(Database):
             instance.softDelete()
         
         db.session.commit()
+        return
     
         
     def readItem(self, inventorySerial: str) -> dict[str, None|bool|str|list[str|dict[str, str]]]:
@@ -495,10 +544,24 @@ class SqlAlchemyDatabase(Database):
         types = DeviceType.query.all()
         
         return [type.name for type in types]
+    
+    
+    def readCableTypes(self) -> list[str]:
+        # not actually fetched from database because the frontend page does not support adding new types
+        # (these are not expected to really ever change)
+        return cableTypes
+    
+    
+    def readUsbConnectors(self) -> list[str]:
+        # not actually fetched from database because the frontend page does not support adding new types
+        # (these are not expected to really ever change)
+        return usbConnectors
         
         
     def readAddressTypes(self) -> list[str]:
-        return ["IPv4", "IPv6", "MAC"]
+        # not actually fetched from database because the frontend page does not support adding new types
+        # (these are not expected to really ever change)
+        return [member.value for member in AddressTypes]
         
         
     def readFeatures(self) -> list[str]:

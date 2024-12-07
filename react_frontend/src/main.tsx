@@ -33,7 +33,7 @@ import AdminLayout from './components/Admin/AdminLayout.tsx'
 import AddBook from './pages/Admin/AddInventory/AddBook.tsx'
 import AddDevice from './pages/Admin/AddInventory/AddDevice.tsx'
 import AddEquipment from './pages/Admin/AddInventory/AddEquipment.tsx'
-import AddIO_Cable from './pages/Admin/AddInventory/AddCable.tsx'
+import AddCable from './pages/Admin/AddInventory/AddCable.tsx'
 
 // managing inventory
 import CheckInInventory from './pages/Admin/CheckInInventory.tsx'
@@ -70,7 +70,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
                               <Route path="add-book" element={<AddBook />} />
                               <Route path="add-device" element={<AddDevice />} />
                               <Route path="add-equipment" element={<AddEquipment />} />
-                              <Route path="add-io-cable" element={<AddIO_Cable />} />
+                              <Route path="add-cable" element={<AddCable />} />
                               <Route path="edit-inventory" element={<EditInventory />} />
 
                               <Route path="manage-users" element={<ManageUsers />} />

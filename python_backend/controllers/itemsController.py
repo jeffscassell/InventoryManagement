@@ -30,7 +30,6 @@ def addItem(type: str):
 def getInstancesOfItem(type: str, id: int):
     items: list[dict[str, Any]] = []
     
-    # todo update with ORM
     try:
         items = database.readAllItemsOfTypeById(type, id)
     except DatabaseConnectionError:

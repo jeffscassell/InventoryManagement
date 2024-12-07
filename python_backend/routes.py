@@ -98,14 +98,14 @@ def handleInventoryItem(user: User, type: str, id: int):
     # update properties of item id
     if (id != None and request.method == "PATCH"):
         if (not user.isAdmin):
-            return HTTPStatus.FORBIDDEN
+            return {}, HTTPStatus.FORBIDDEN
         
         # todo implement updates to item of a matching id
     
     # soft delete all instances of item id
     if (id != None and request.method == "DELETE"):
         if (not user.isAdmin):
-            return HTTPStatus.FORBIDDEN
+            return {}, HTTPStatus.FORBIDDEN
         
         # todo implement soft delete of all items of a matching id
     
@@ -148,7 +148,6 @@ def inventory(user: User):
     
     # TODO implement caching (use a global to track when any of the items change to clear cache, or modify cache directly with change)
     
-    # todo update fetches with ORM
     # fetch all book groups
     bookGroups = None
     try:
@@ -256,7 +255,13 @@ def getOverdueRecords(user: User):
     if (not user.isAdmin):
         return {}, HTTPStatus.FORBIDDEN
     
-    # todo fetch all overdue records using ORM
+    try:
+        records = database.readRecordsOverdueInNumDays(-1)
+    except Exception as e:
+        print(e)
+        return {}, HTTPStatus.INTERNAL_SERVER_ERROR
+    
+    return jsonify(records)
 
 
 @app.route("/records", defaults={"id": None}, methods=["GET"])
@@ -271,7 +276,6 @@ def handleRecords(user: User, id: int):
     if (id == None and request.method == "GET"):
         records = []
         
-        # todo update with ORM
         try:
             records = database.readOpenRecordsOfUser(user.id)
         except DatabaseConnectionError:
@@ -284,7 +288,6 @@ def handleRecords(user: User, id: int):
     if (id != None and request.method == "GET"):
         record = {}
         
-        # todo update with ORM
         try:
             record = database.readRecord(id)
         except DatabaseConnectionError:
@@ -308,9 +311,9 @@ def handleRecords(user: User, id: int):
 def getManufacturers(user: User):
     """ Fetch list of manufacturers. """
     
-    manufacturers = []
-
-    # todo update with ORM
+    if (not user.isAdmin):
+        return {}, HTTPStatus.FORBIDDEN
+    
     try:
         manufacturers = database.readManufacturers()
     except DatabaseConnectionError:
@@ -324,9 +327,9 @@ def getManufacturers(user: User):
 def getFeatures(user: User):
     """ Fetch list of features. """
     
-    features = []
-
-    # todo update with ORM
+    if (not user.isAdmin):
+        return {}, HTTPStatus.FORBIDDEN
+    
     try:
         features = database.readFeatures()
     except DatabaseConnectionError:
@@ -340,8 +343,9 @@ def getFeatures(user: User):
 def getAddressTypes(user: User):
     """ Fetch list of address types (IPv4, MAC, etc.). """
     
-    addressTypes = []
-
+    if (not user.isAdmin):
+        return {}, HTTPStatus.FORBIDDEN
+    
     try:
         addressTypes = database.readAddressTypes()
     except DatabaseConnectionError:
@@ -355,9 +359,9 @@ def getAddressTypes(user: User):
 def getEquipmentTypes(user: User):
     """ Fetch list of equipment types. """
     
-    equipmentTypes = []
-
-    # todo update with ORM
+    if (not user.isAdmin):
+        return {}, HTTPStatus.FORBIDDEN
+    
     try:
         equipmentTypes = database.readEquipmentTypes()
     except DatabaseConnectionError:
@@ -371,9 +375,9 @@ def getEquipmentTypes(user: User):
 def getDeviceTypes(user: User):
     """ Fetch list of device types. """
     
-    deviceTypes = []
-
-    # todo update with ORM
+    if (not user.isAdmin):
+        return {}, HTTPStatus.FORBIDDEN
+    
     try:
         deviceTypes = database.readDeviceTypes()
     except DatabaseConnectionError:
@@ -382,14 +386,46 @@ def getDeviceTypes(user: User):
     return jsonify(deviceTypes)
 
 
+@app.route("/cableTypes", methods=["GET"])
+@tokenRequired
+def getCableTypes(user: User):
+    """ Fetch list of cable types. """
+    
+    if (not user.isAdmin):
+        return {}, HTTPStatus.FORBIDDEN
+    
+    try:
+        cableTypes = database.readCableTypes()
+    except DatabaseConnectionError:
+        returnDatabaseConnectionError()
+    
+    return jsonify(cableTypes)
+
+
+@app.route("/usbConnectors", methods=["GET"])
+@tokenRequired
+def getUsbConnectors(user: User):
+    """ Fetch list of device types. """
+    
+    if (not user.isAdmin):
+        return {}, HTTPStatus.FORBIDDEN
+    
+    try:
+        usbConnectors = database.readUsbConnectors()
+    except DatabaseConnectionError:
+        returnDatabaseConnectionError()
+    
+    return jsonify(usbConnectors)
+
+
 @app.route("/authors", methods=["GET"])
 @tokenRequired
 def getAuthors(user: User):
     """ Fetch authors list. """
     
-    authors = []
+    if (not user.isAdmin):
+        return {}, HTTPStatus.FORBIDDEN
     
-    # todo update with ORM
     try:
         authors = database.readAuthors()
     except DatabaseConnectionError:

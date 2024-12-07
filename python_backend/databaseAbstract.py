@@ -28,9 +28,9 @@ class Database(ABC):
     #=====
 
     @abstractmethod
-    def validateCredentials(self, email: str, password: str) -> bool:
+    def attemptLogin(self, email: str, password: str) -> dict:
         """
-        Attempt to validate user credentials (email and password).
+        Attempt to validate user credentials (email and password) and login.
         
         :raises InvalidCredentialsError: If credentials are invalid.
         """
@@ -39,9 +39,16 @@ class Database(ABC):
     def addUser(self, user: dict) -> None: ...
     
     @abstractmethod
-    def readUserById(self, id: int) -> dict | None: ...
-    @abstractmethod
-    def readUserByEmail(self, email: str) -> dict | None: ...
+    def readUserById(self, id: int) -> dict: ...
+    """
+    Read a User based on their ID.
+    
+    :raises NotFoundError: If the user ID does not exist in the database.
+    """
+    
+    # @abstractmethod
+    # def readUserByEmail(self, email: str) -> dict: ...
+    
     @abstractmethod
     def readAllUsers(self) -> list[dict] | None: ...
     

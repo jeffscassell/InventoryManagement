@@ -16,7 +16,7 @@ export default function AdminNavBar() {
                 <br />
                 <NavLink to="/admin/add-device" className={({ isActive }) => isActive ? "nav-current" : ""}>Add Device</NavLink>
                 <br />
-                <NavLink to="/admin/add-io-cable" className={({ isActive }) => isActive ? "nav-current" : ""}>Add IO Cable</NavLink>
+                <NavLink to="/admin/add-cable" className={({ isActive }) => isActive ? "nav-current" : ""}>Add Cable</NavLink>
                 <br />
                 <NavLink to="/admin/add-equipment" className={({ isActive }) => isActive ? "nav-current" : ""}>Add Equipment</NavLink>
                 <br />

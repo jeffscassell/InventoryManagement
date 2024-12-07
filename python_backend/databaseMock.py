@@ -19,11 +19,27 @@ class MockDatabase(Database):
     # User
     #=====
 
-    def validateCredentials(self, email, password):
-        if (email == "tyler.durden@utsa.edu" and password == "abc123"):
-            return True
-        if (email == "john.smith@utsa.edu" and password == "password"):
-            return True
+    def attemptLogin(self, email, password):
+        if (email == "tyler.durden@utsa.edu"):
+            return {
+                "id": "0",
+                "firstName": "Tyler",
+                "lastName": "Durden",
+                "email": "tyler.durden@utsa.edu",
+                "phone": "(210) 555-1234",
+                "isAdmin": True,
+                "isFrozen": False
+            }
+        if (email == "john.smith@utsa.edu"):
+            return {
+                "id": "1",
+                "firstName": "John",
+                "lastName": "Smith",
+                "email": "john.smith@utsa.edu",
+                "phone": "(210) 555-4321",
+                "isAdmin": False,
+                "isFrozen": False
+            }
         
         raise InvalidCredentialsError
     
@@ -45,33 +61,6 @@ class MockDatabase(Database):
                 "isAdmin": True,
                 "isFrozen": False
             }
-    
-    def readUserByEmail(self, email: str) -> dict | None:
-        if (email == "tyler.durden@utsa.edu"):
-            return {
-                "id": "0",
-                "firstName": "Tyler",
-                "lastName": "Durden",
-                "email": "tyler.durden@utsa.edu",
-                "phone": "(210) 555-1234",
-                "isAdmin": True,
-                "isFrozen": False
-            }
-        if (email == "john.smith@utsa.edu"):
-            return {
-                "id": "1",
-                "firstName": "John",
-                "lastName": "Smith",
-                "email": "john.smith@utsa.edu",
-                "phone": "(210) 555-4321",
-                "isAdmin": False,
-                "isFrozen": False
-            }
-        return None
-        
-        # necessary to make type checking happy, but in the real module
-        # this will always return a user (isValidLogin is called first)
-        raise Exception("User email could not be found")
 
     def readAllUsers(self) -> list[dict]: 
         return [{

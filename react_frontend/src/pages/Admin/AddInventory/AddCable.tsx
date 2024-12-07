@@ -2,18 +2,22 @@ import React from "react"
 
 import Text from "../../../components/inputs/Text"
 import Select from "../../../components/inputs/Select"
+import useAxiosPrivate from "../../../hooks/useAxiosPrivate"
+import { ItemTypes } from "../../../types"
 
 
 
-export default function AddIO_Cable() {
+export default function AddCable() {
+
+    const axiosPrivate = useAxiosPrivate()
 
     const formStartingState = {
-        cableType: "",
+        type: "",
         length: "",
         version: "",
         description: "",
-        voltsOutput: "",
-        milliampsOutput: "",
+        outputVolts: "",
+        outputMilliamps: "",
         usbConnectorA: "",
         usbConnectorB: "",
         quantity: ""
@@ -23,12 +27,13 @@ export default function AddIO_Cable() {
     const [fetchedCableTypes, setFetchedCableTypes] = React.useState<string[]>([])
     const errorsStartingState = {
         length: "",
-        voltsOutput: "",
-        milliampsOutput: "",
+        outputVolts: "",
+        outputMilliamps: "",
         quantity: ""
     }
     const [errors, setErrors] = React.useState(errorsStartingState)
     const [inventorySerials, setInventorySerials] = React.useState<string[]>([])
+    const [feedback, setFeedback] = React.useState("")
     const [isSubmitted, setIsSubmitted] = React.useState(false)
 
     // TODO ensure length is an integer, not float
@@ -39,16 +44,111 @@ export default function AddIO_Cable() {
 
 
     React.useEffect(() => {
-        // TODO fetch cable types from API
-        setFetchedCableTypes(["Ethernet", "Power", "Power Adaptor", "USB", "Lightning", "Thunderbolt"])
-
-        // TODO fetch USB connectors from API
-        setFetchedUsbConnectors(["USB-A", "USB-B", "USB-C", "Mini", "Micro"])
+        fetchCableTypes()
+        fetchUsbConnectors()
     }, [])
 
 
 
-    // VALIDATION
+    //==========
+    // Functions
+    //==========
+
+    async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+        event.preventDefault()
+        setFeedback("")
+
+        // don't submit if there are errors
+        if (Object.values(errors).some(error => error !== ""))
+            return
+
+        try {
+            const response = await axiosPrivate.post(
+                `/allItems/${ItemTypes.CABLE}`,
+                formData
+            )
+            const serials = response?.data
+            setInventorySerials(serials)
+        } catch (error: any) {
+            if (!error?.response) {
+                setFeedback("No response from server")
+            } else if (error.response?.status === 400) {
+                const validationErrors = JSON.stringify(error.response.data)
+                setFeedback(`Validation errors in submission: ${validationErrors}`)
+            } else {
+                setFeedback("Unknown error occurred")
+            }
+
+            return
+        }
+
+        // disable all inputs and enable the Clear button
+        setIsSubmitted(true)
+    }
+
+
+    function handleFormChange(event: React.ChangeEvent<HTMLInputElement> | React.ChangeEvent<HTMLSelectElement> | React.ChangeEvent<HTMLTextAreaElement>) {
+        const { name, value } = event.currentTarget
+
+        setFormData(oldFormData => {
+            return {
+                ...oldFormData,
+                [name]: value
+            }
+        })
+    }
+
+
+    function handleClear() {
+        setFormData(formStartingState)
+        setErrors(errorsStartingState)
+        setInventorySerials([])
+        setIsSubmitted(false)
+    }
+
+
+    async function fetchCableTypes() {
+        try {
+            const response = await axiosPrivate.get("/cableTypes")
+            const types = response?.data
+            setFetchedCableTypes(types)
+        } catch (error: any) {
+            if (!error?.response) {
+                setFeedback("No response from server")
+            } else {
+                setFeedback("Could not retrieve author list")
+            }
+        }
+    }
+    
+
+    async function fetchUsbConnectors() {
+        try {
+            const response = await axiosPrivate.get("/usbConnectors")
+            const connectors = response?.data
+            setFetchedUsbConnectors(connectors)
+        } catch (error: any) {
+            if (!error?.response) {
+                setFeedback("No response from server")
+            } else {
+                setFeedback("Could not retrieve author list")
+            }
+        }
+    }
+
+    React.useEffect(() => {
+        if (formData.type !== "USB")
+            setFormData(oldData => ({
+                ...oldData,
+                usbConnectorA: "",
+                usbConnectorB: ""
+            })
+        )
+    }, [formData.type])
+
+    //===========
+    // Validation
+    //===========
 
     React.useEffect(() => {
         if (formData.length && !LENGTH_REGEX.test(formData.length))
@@ -64,30 +164,30 @@ export default function AddIO_Cable() {
     }, [formData.length])
 
     React.useEffect(() => {
-        if (formData.voltsOutput && !POWER_REGEX.test(formData.voltsOutput))
+        if (formData.outputVolts && !POWER_REGEX.test(formData.outputVolts))
             setErrors(oldErrors => ({
                 ...oldErrors,
-                voltsOutput: "Must be a number no longer than 5 digits"
+                outputVolts: "Must be a number no longer than 5 digits"
             }))
         else
             setErrors(oldErrors => ({
                 ...oldErrors,
-                voltsOutput: ""
+                outputVolts: ""
             }))
-    }, [formData.voltsOutput])
+    }, [formData.outputVolts])
 
     React.useEffect(() => {
-        if (formData.milliampsOutput && !POWER_REGEX.test(formData.milliampsOutput))
+        if (formData.outputMilliamps && !POWER_REGEX.test(formData.outputMilliamps))
             setErrors(oldErrors => ({
                 ...oldErrors,
-                milliampsOutput: "Must be a number no longer than 5 digits"
+                outputMilliamps: "Must be a number no longer than 5 digits"
             }))
         else
             setErrors(oldErrors => ({
                 ...oldErrors,
-                milliampsOutput: ""
+                outputMilliamps: ""
             }))
-    }, [formData.milliampsOutput])
+    }, [formData.outputMilliamps])
 
     React.useEffect(() => {
         if (formData.quantity && !QUANTITY_REGEX.test(formData.quantity))
@@ -104,54 +204,19 @@ export default function AddIO_Cable() {
 
 
 
-    function handleFormChange(event: React.ChangeEvent<HTMLInputElement> | React.ChangeEvent<HTMLSelectElement> | React.ChangeEvent<HTMLTextAreaElement>) {
-        const { name, value } = event.currentTarget
-
-        setFormData(oldFormData => {
-            return {
-                ...oldFormData,
-                [name]: value
-            }
-        })
-    }
-
-    function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-        event.preventDefault()
-
-        // don't submit if there are errors
-        if (Object.values(errors).some(error => error !== ""))
-            return
-
-        // TODO submit to API
-        console.log(formData)
-
-        // TODO catch returned inventory serials
-        setInventorySerials([...Array(Number(formData.quantity))].map((_, index) => `ICF-000${index}`))
-
-        // disable all inputs and enable the Clear button
-        setIsSubmitted(true)
-    }
-
-    function handleClear() {
-        setFormData(formStartingState)
-        setErrors(errorsStartingState)
-        setInventorySerials([])
-        setIsSubmitted(false)
-    }
-
-
-
     return (
         <>
+            {feedback && <p style={{ color: "red" }}>{feedback}</p>}
+            
             <form onSubmit={handleSubmit}>
                 <Select
-                    label="Cable Type" value={formData.cableType} id="cableType" disabled={isSubmitted}
+                    label="Cable Type" value={formData.type} id="type" disabled={isSubmitted}
                     onChange={handleFormChange} required={true} options={fetchedCableTypes}
                 />
                 <br />
                 <br />
 
-                {formData.cableType === "USB" &&
+                {formData.type === "USB" &&
                     <>
                         <Select
                             label="USB End Connector A" id="usbConnectorA" value={formData.usbConnectorA} onChange={handleFormChange}
@@ -169,29 +234,29 @@ export default function AddIO_Cable() {
                     </>
                 }
 
-                {formData.cableType === "Power Adaptor" &&
+                {formData.type === "Power Adaptor" &&
                     <>
                         <Text
-                            label="Volts Output" id="voltsOutput" value={formData.voltsOutput} onChange={handleFormChange}
+                            label="Volts Output" id="outputVolts" value={formData.outputVolts} onChange={handleFormChange}
                             autoComplete="off" required={true} disabled={isSubmitted}
                         />
-                        {errors.voltsOutput &&
+                        {errors.outputVolts &&
                             <>
                                 <br />
-                                <span style={{ color: "red" }}>{errors.voltsOutput}</span>
+                                <span style={{ color: "red" }}>{errors.outputVolts}</span>
                             </>
                         }
                         <br />
                         <br />
 
                         <Text
-                            label="Milliamps Output" id="milliampsOutput" value={formData.milliampsOutput} onChange={handleFormChange}
+                            label="Milliamps Output" id="outputMilliamps" value={formData.outputMilliamps} onChange={handleFormChange}
                             autoComplete="off" required={true} disabled={isSubmitted}
                         />
-                        {errors.milliampsOutput &&
+                        {errors.outputMilliamps &&
                             <>
                                 <br />
-                                <span style={{ color: "red" }}>{errors.milliampsOutput}</span>
+                                <span style={{ color: "red" }}>{errors.outputMilliamps}</span>
                             </>
                         }
                         <br />

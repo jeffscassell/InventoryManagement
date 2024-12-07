@@ -5,6 +5,7 @@ import Text from "../../../components/inputs/Text"
 import Search from "../../../components/inputs/Search"
 import Checkbox from "../../../components/inputs/Checkbox"
 import useAxiosPrivate from "../../../hooks/useAxiosPrivate"
+import { ItemTypes } from "../../../types"
 
 
 export default function AddEquipment() {
@@ -130,18 +131,33 @@ export default function AddEquipment() {
     }
 
 
-    function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault()
+        setFeedback("")
 
         // don't submit if there are errors
         if (Object.values(errors).some(error => error !== ""))
             return
 
-        // TODO submit to API
-        console.log(formData)
+        try {
+            const response = await axiosPrivate.post(
+                `/allItems/${ItemTypes.EQUIPMENT}`,
+                formData
+            )
+            const serials = response?.data
+            setInventorySerials(serials)
+        } catch (error: any) {
+            if (!error?.response) {
+                setFeedback("No response from server")
+            } else if (error.response?.status === 400) {
+                const validationErrors = JSON.stringify(error.response.data)
+                setFeedback(`Validation errors in submission: ${validationErrors}`)
+            } else {
+                setFeedback("Unknown error occurred")
+            }
 
-        // TODO catch inventory serials returned from API
-        setInventorySerials([...Array(Number(formData.quantity))].map((_, index) => `ICF-000${index}`))
+            return
+        }
 
         // disable inputs and enable Clear button
         setIsSubmitted(true)

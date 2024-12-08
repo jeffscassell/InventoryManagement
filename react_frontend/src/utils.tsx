@@ -23,32 +23,11 @@ export class TimeUtilities {
 
     /** [Deprecated]: Now performed by backend server. */
     public static getDaysRemaing(dueDate: Date): number {
-        // TODO replace sample date after development with Date.now()
-        return Math.ceil((dueDate.getTime() - this.sampleDate.getTime()) / 1000 / 60 / 60 / 24)
+        const sampleDate = new Date("2024-09-21 12:00")
+        return Math.ceil((dueDate.getTime() - sampleDate.getTime()) / 1000 / 60 / 60 / 24)
     }
 
-    // TODO remove after API development
-    public static sampleDate = new Date("2024-09-21 12:00")
-
     public static convertToLocal(timestamp: string): string {
-        // const january = new Date(new Date().getFullYear(), 0, 1);  // Jan 1, typically standard time
-        // const july = new Date(new Date().getFullYear(), 6, 1);     // Jul 1, typically DST if observed
-
-        // const stdTimezoneOffset = january.getTimezoneOffset();      // Standard time offset
-        // const dstTimezoneOffset = july.getTimezoneOffset();         // DST offset
-
-        // const isDSTObserved = stdTimezoneOffset !== dstTimezoneOffset;
-        // console.log("Is DST observed in this timezone?", isDSTObserved);
-
-        // const currentOffset = new Date().getTimezoneOffset();
-        // const isDSTActive = currentOffset !== stdTimezoneOffset;
-        // console.log("Is DST active right now?", isDSTActive);
-
-        //! bug
-        // there appears to be a time discrepancy when displaying old datetimes,
-        // if the old datetime and the current datetime are in two DIFFERENT daylight savings times
-        //* note: this is a theory as to the problem; needs confirming
-
         const utcDate = new Date(timestamp)
         return utcDate.toLocaleString()
     }

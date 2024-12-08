@@ -27,11 +27,20 @@ class Record(db.Model):
     item_id = db.Column(db.Integer, db.ForeignKey("item.id"), nullable=False)
     item = db.relationship("Item", back_populates="records", lazy="select")
     
+    def __formatDatetime(self, obj: datetime.datetime) -> str:
+        obj = obj.replace(tzinfo=datetime.timezone.utc)
+        return obj.isoformat()
+    
     def getDaysRemaining(self) -> int | None:
         if self.date_checked_in:
             return None
         
-        return (self.date_due - datetime.datetime.now(datetime.timezone.utc)).days
+        dueDate = self.date_due.replace(tzinfo=datetime.timezone.utc)
+        return (dueDate - datetime.datetime.now(datetime.timezone.utc)).days
+    
+    def checkIn(self) -> None:
+        self.date_checked_in = datetime.datetime.now(datetime.timezone.utc)
+        return
     
     def getDictionary(self) -> dict:
         return {
@@ -40,16 +49,16 @@ class Record(db.Model):
             "name": self.item.getDisplayName(),
             "inventorySerial": self.item.inventory_serial,
             "itemType": self.item.type,
-            "dateCheckedOut": self.date_checked_out.isoformat(),
-            "dateDue": self.date_due.isoformat(),
-            "dateCheckedIn": self.date_checked_in.isoformat() \
+            "dateCheckedOut": self.__formatDatetime(self.date_checked_out),
+            "dateDue": self.__formatDatetime(self.date_due),
+            "dateCheckedIn": self.__formatDatetime(self.date_checked_in) \
                 if self.date_checked_in else None,
             "daysRemaining": self.getDaysRemaining()
         }
     
     @classmethod
     def getOverdueInNumDays(cls, days: int) -> list:
-        openRecords = cls.query.filter(cls.date_checked_in == None).all()
+        openRecords = cls.query.filter_by(date_checked_in=None).all()
         
         for record in openRecords:
             if not record.getDaysRemaining() <= days:

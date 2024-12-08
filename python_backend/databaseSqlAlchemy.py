@@ -479,6 +479,34 @@ class SqlAlchemyDatabase(Database):
     # Records
     #========
     
+    def checkIn(self, inventorySerial: str) -> None:
+        item = Item.query.filter_by(inventory_serial=inventorySerial).first()
+        
+        if not item:
+            raise NotFoundError("Item not found")
+        
+        record = Record.query.filter_by(item=item, date_checked_in=None).first()
+        
+        if not record:
+            raise NotFoundError("Record not found")
+        
+        record.checkIn()
+        item.current_holder_id = None
+        db.session.commit()
+        return
+    
+    
+    def checkOut(self, inventorySerial: str, userId: int) -> None:
+        item = Item.query.filter_by(inventory_serial=inventorySerial).first()
+        
+        if not item:
+            raise NotFoundError
+        
+        item.current_holder_id = userId
+        record = Record(item=item, user_id=userId)
+        db.session.add(record)
+        db.session.commit()
+    
     def readRecord(self, id: int) -> dict[str, None|str|datetime.datetime|int]:
         record: Record|None = Record.query.filter_by(id=id).first()
         

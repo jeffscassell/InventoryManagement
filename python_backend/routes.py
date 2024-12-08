@@ -5,7 +5,7 @@ from python_backend.user import User
 from python_backend.record import Record
 from python_backend.labTypes import ItemTypes, AddressTypes
 from python_backend.apiFunctions import *
-from python_backend.exceptions import DatabaseConnectionError, InvalidCredentialsError, EntryAlreadyExistsError
+from python_backend.exceptions import DatabaseConnectionError, NotFoundError
 from python_backend.controllers import authenticationController, usersController, itemsController
 # todo remove unused imports after development
 
@@ -121,10 +121,12 @@ def viewItem(user: User, inventorySerial: str):
     e.g., fetch the single "Linux Basics for Hackers" book with the specified inventory serial.
     """
     
-    # todo implement fetching an item
     # no admin required
     if (inventorySerial and request.method == "GET"):
-        item = database.readItem(inventorySerial)
+        try:
+            item = database.readItem(inventorySerial)
+        except NotFoundError:
+            return {}, HTTPStatus.NOT_FOUND
         
         return item
     
@@ -197,17 +199,23 @@ def checkInItem(user: User, serial: str):
         return {}, HTTPStatus.FORBIDDEN
     
     if (serial):
-        # todo implement with ORM
-        # mark item as available
-        # close record
+        try:
+            database.checkIn(serial)
+        except NotFoundError:
+            return {}, HTTPStatus.NOT_FOUND
+        
         return {}, HTTPStatus.OK
 
 
 @app.route("/checkOut/<string:serial>", methods=["POST"])
 @tokenRequired
 def checkOutItem(user: User, serial: str):
-    # todo implement with ORM
     if (serial):
+        try:
+            database.checkOut(serial, int(user.id))
+        except NotFoundError:
+            return {}, HTTPStatus.NOT_FOUND
+        
         return {}, HTTPStatus.OK
     
     return {}, HTTPStatus.NOT_FOUND
@@ -223,11 +231,8 @@ def getUserRecords(user: User, id: int):
     
     # get all records, open and closed, from current user
     if (id == None):
-        records = []
-        
-        # todo update with ORM
         try:
-            records = database.readAllRecordsOfUser(user.id)
+            records = database.readAllRecordsOfUser(int(user.id))
         except DatabaseConnectionError:
             returnDatabaseConnectionError()
         

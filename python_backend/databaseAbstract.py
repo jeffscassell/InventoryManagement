@@ -36,7 +36,7 @@ class Database(ABC):
         """
 
     @abstractmethod
-    def addUser(self, user: dict) -> None: ...
+    def addUser(self, properties: dict) -> None: ...
     
     @abstractmethod
     def readUserById(self, id: int) -> dict: ...
@@ -62,7 +62,7 @@ class Database(ABC):
     #==========
     
     @abstractmethod
-    def addNewItems(self, itemType: str, quantity: int, itemProperties: dict) -> list[str]:
+    def addNewItems(self, itemType: str, quantity: int, properties: dict) -> list[str]:
         """
         Add new items and return the items' inventory serial numbers.
         

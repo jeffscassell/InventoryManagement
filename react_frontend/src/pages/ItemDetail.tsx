@@ -32,7 +32,7 @@ export default function ItemDetail() {
 
     const [item, setItem] = React.useState<InventoryItem>()
     const [feedback, setFeedback] = React.useState("")
-    const [component, setComponent] = React.useState<JSX.Element>()
+    const [displayComponent, setDisplayComponent] = React.useState<JSX.Element>()
 
 
     React.useEffect(() => {
@@ -44,16 +44,16 @@ export default function ItemDetail() {
         if (item) {
             switch (item.itemType) {
                 case ItemTypes.BOOK:
-                    setComponent(<BookDisplay book={item as Book} />)
+                    setDisplayComponent(<BookDisplay book={item as Book} />)
                     break
                 case ItemTypes.DEVICE:
-                    setComponent(<DeviceDisplay device={item as Device} />)
+                    setDisplayComponent(<DeviceDisplay device={item as Device} />)
                     break
                 case ItemTypes.EQUIPMENT:
-                    setComponent(<EquipmentDisplay equipment={item as Equipment} />)
+                    setDisplayComponent(<EquipmentDisplay equipment={item as Equipment} />)
                     break
                 case ItemTypes.CABLE:
-                    setComponent(<CableDisplay cable={item as Cable} />)
+                    setDisplayComponent(<CableDisplay cable={item as Cable} />)
                     break
             }
         }
@@ -74,6 +74,8 @@ export default function ItemDetail() {
 
 
     async function handleCheckout(serial: string) {
+        setFeedback("")
+
         try {
             await axiosPrivate.post(`/checkOut/${serial}`)
         } catch (error: any) {
@@ -82,10 +84,14 @@ export default function ItemDetail() {
             else
                 setFeedback(error.response?.data?.message)
         }
+
+        fetchItem()
     }
 
 
     async function handleCheckin(serial: string) {
+        setFeedback("")
+
         try {
             await axiosPrivate.post(`/checkIn/${serial}`)
         } catch (error: any) {
@@ -94,6 +100,8 @@ export default function ItemDetail() {
             else
                 setFeedback(error.response?.data?.message)
         }
+        
+        fetchItem()
     }
 
 
@@ -109,7 +117,7 @@ export default function ItemDetail() {
             <br />
             <br />
 
-            {component && component}
+            {displayComponent && displayComponent}
             <br />
             <br />
 

@@ -6,7 +6,7 @@ from python_backend.record import Record
 from python_backend.labTypes import ItemTypes, AddressTypes
 from python_backend.apiFunctions import *
 from python_backend.exceptions import DatabaseConnectionError, NotFoundError
-from python_backend.controllers import authenticationController, usersController, itemsController
+from python_backend.controllers import authenticationController, itemController, userController
 # todo remove unused imports after development
 
 
@@ -34,7 +34,7 @@ def logout():
 
 @app.route("/register", methods=["POST"])
 def register():
-    return usersController.register()
+    return userController.register()
 
 
 @app.route("/users", defaults={"id": None}, methods=["GET"])
@@ -47,15 +47,15 @@ def handleUsers(user: User, id: int):
 
     
     if (id == None and request.method == "GET"):
-        return usersController.getAllUsers()
+        return userController.getAllUsers()
 
     
     if (id != None and request.method == "GET"):
-        return usersController.getSingleUser(id)
+        return userController.getSingleUser(id)
     
     
     if (id != None and request.method == "PATCH"):
-        return usersController.updateUser(id)
+        return userController.updateUser(id)
     
     
     if (id != None and request.method == "DELETE"):
@@ -87,12 +87,12 @@ def handleInventoryItem(user: User, type: str, id: int):
         if (not user.isAdmin):
             return makeMessage("Admin privilege required"), HTTPStatus.FORBIDDEN
         
-        return itemsController.addItem(type)
+        return itemController.addItem(type)
     
     
     # get all instances of item id
     if (id != None and request.method == "GET"):
-        return itemsController.getInstancesOfItem(type, id)
+        return itemController.getInstancesOfItem(type, id)
     
     
     # update properties of item id

@@ -2,6 +2,7 @@ import React from "react"
 import { NavLink, useParams } from "react-router-dom"
 
 import { Record } from "../types"
+import { TimeUtilities as utils } from "../utils"
 import useAxiosPrivate from "../hooks/useAxiosPrivate"
 
 
@@ -47,11 +48,11 @@ export default function RecordDetail() {
             <br />
             <strong>Name:</strong> {record?.name}
             <br />
-            <strong>Date checked out:</strong> {record?.dateCheckedOut && record.dateCheckedOut}
+            <strong>Date checked out:</strong> {record?.dateCheckedOut && utils.convertToLocal(record.dateCheckedOut)}
             <br />
-            <strong>Date due:</strong> {record?.dateDue && record.dateDue}
+            <strong>Date due:</strong> {record?.dateDue && utils.convertToLocal(record.dateDue)}
             <br />
-            <strong>Date checked in:</strong> {record?.dateCheckedIn ? record.dateCheckedIn : "Still Open"}
+            <strong>Date checked in:</strong> {record?.dateCheckedIn ? utils.convertToLocal(record.dateCheckedIn) : "Still Open"}
             <br />
             <strong>Days remaining:</strong> {record?.daysRemaining && record.daysRemaining}
         </>

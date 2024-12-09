@@ -479,6 +479,25 @@ class SqlAlchemyDatabase(Database):
     # Records
     #========
     
+    def checkOut(self, inventorySerial: str, userId: int, daysDuration: int = 7) -> None:
+        item = Item.query.filter_by(inventory_serial=inventorySerial).first()
+        
+        if not item:
+            raise NotFoundError
+        
+        currentDatetime = datetime.datetime.now(datetime.timezone.utc)
+        dueDatetime = currentDatetime + datetime.timedelta(days=daysDuration)
+        item.current_holder_id = userId
+        record = Record(
+            item=item,
+            user_id=userId,
+            date_checked_out=currentDatetime,
+            date_due=dueDatetime
+        )
+        db.session.add(record)
+        db.session.commit()
+
+    
     def checkIn(self, inventorySerial: str) -> None:
         item = Item.query.filter_by(inventory_serial=inventorySerial).first()
         
@@ -495,17 +514,6 @@ class SqlAlchemyDatabase(Database):
         db.session.commit()
         return
     
-    
-    def checkOut(self, inventorySerial: str, userId: int) -> None:
-        item = Item.query.filter_by(inventory_serial=inventorySerial).first()
-        
-        if not item:
-            raise NotFoundError
-        
-        item.current_holder_id = userId
-        record = Record(item=item, user_id=userId)
-        db.session.add(record)
-        db.session.commit()
     
     def readRecord(self, id: int) -> dict[str, None|str|datetime.datetime|int]:
         record: Record|None = Record.query.filter_by(id=id).first()
@@ -525,6 +533,8 @@ class SqlAlchemyDatabase(Database):
         
         # get records of user that are not checked in
         records = user.getOpenRecords()
+        # for record in records:
+        #     print(record.date_checked_out.isoformat())
         
         return [record.getDictionary() for record in records]
         

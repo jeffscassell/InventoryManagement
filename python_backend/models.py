@@ -9,14 +9,11 @@ class Record(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     date_checked_out = db.Column(
         db.DateTime,
-        nullable=False,
-        default=datetime.datetime.now(datetime.timezone.utc)
+        nullable=False
     )
     date_due = db.Column(
         db.DateTime,
-        nullable=False,
-        default=datetime.datetime.now(datetime.timezone.utc)+\
-            datetime.timedelta(days=7)
+        nullable=False
     )
     date_checked_in = db.Column(db.DateTime, nullable=True)
     

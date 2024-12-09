@@ -82,7 +82,7 @@ class User(db.Model):
     
     def getDictionary(self) -> dict:
         return {
-            "id": self.id,
+            "id": str(self.id),
             "email": self.email,
             "firstName": self.first_name,
             "lastName": self.last_name,

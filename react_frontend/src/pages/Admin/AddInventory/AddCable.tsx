@@ -136,6 +136,7 @@ export default function AddCable() {
         }
     }
 
+    
     React.useEffect(() => {
         if (formData.type !== "USB")
             setFormData(oldData => ({
@@ -300,8 +301,8 @@ export default function AddCable() {
                 <br />
 
                 <Text
-                    id="quantity" value={formData.quantity} label="Quantity to Add" required={true} autoComplete="off" disabled={isSubmitted}
-                    onChange={handleFormChange}
+                    id="quantity" value={formData.quantity} label="Quantity to Add" required={true}
+                    onChange={handleFormChange} autoComplete="off" disabled={isSubmitted}
                 />
                 <button disabled={isSubmitted}>Add to Inventory</button>
                 <button type="button" onMouseUp={handleClear} disabled={!isSubmitted}>Clear</button>

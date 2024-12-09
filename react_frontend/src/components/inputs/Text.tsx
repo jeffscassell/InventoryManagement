@@ -9,15 +9,19 @@ interface Props {
     onChange: React.ChangeEventHandler,
     required?: boolean,
     autoComplete?: string,
-    disabled?: boolean
+    disabled?: boolean,
+    style?: object,
+    maxLength?: number|undefined
 }
 
 export default function Text(props: Props) {
 
-    const { required, autoComplete, disabled } = {
+    const { required, autoComplete, disabled, style, maxLength } = {
         required: false,
         autoComplete: "on",
         disabled: false,
+        style: {},
+        maxLength: undefined,
         ...props
     }
 
@@ -34,6 +38,8 @@ export default function Text(props: Props) {
                 autoComplete={autoComplete}
                 id={props.id}
                 disabled={disabled}
+                style={style}
+                maxLength={maxLength}
             />
         </div>
     )

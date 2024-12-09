@@ -384,7 +384,6 @@ export default function Inventory() {
             const response = await axiosPrivate.get("/inventory")
             const itemGroups = response.data?.itemGroups
             setItemGroups(itemGroups)
-            console.log(itemGroups)
         } catch (error: any) {
             if (!error?.response) {
                 setFeedback("No response from server")

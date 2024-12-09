@@ -431,8 +431,8 @@ class SqlAlchemyDatabase(Database):
         instanceList = definition.instances.filter(Item.deleted_at == None).all()
 
         return [instance.getDictionary() for instance in instanceList]
-        
-        
+    
+    
     def readAllItemGroupsByType(self, itemType: str) -> list[dict[str, None|bool|str|list[str|dict[str, str]]]]:
         # get all definitions of item type
         definitionList = None
@@ -474,7 +474,7 @@ class SqlAlchemyDatabase(Database):
             dictionaryList.append(groupDictionary)
         
         return dictionaryList
-        
+    
     #========
     # Records
     #========
@@ -496,6 +496,7 @@ class SqlAlchemyDatabase(Database):
         )
         db.session.add(record)
         db.session.commit()
+        return
 
     
     def checkIn(self, inventorySerial: str) -> None:
@@ -552,7 +553,7 @@ class SqlAlchemyDatabase(Database):
         return [record.getDictionary() for record in records]
         
         
-    def readRecordsOverdueInNumDays(self, days: int = 0) -> list[dict[str, None|str|datetime.datetime|int]]:
+    def readRecordsOverdueInNumDays(self, days: int) -> list[dict[str, None|str|datetime.datetime|int]]:
         records = Record.getOverdueInNumDays(days)
         return [record.getDictionary() for record in records]
     

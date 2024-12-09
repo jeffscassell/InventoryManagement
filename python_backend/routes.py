@@ -254,14 +254,15 @@ def getUserRecords(user: User, id: int):
     return {}, HTTPStatus.NOT_FOUND
 
 
-@app.route("/records/overdue", methods=["GET"])
+@app.route("/records/overdue", defaults={"days": -1}, methods=["GET"])
+@app.route("/records/overdue/<int:days>", methods=["GET"])
 @tokenRequired
-def getOverdueRecords(user: User):
+def getOverdueRecords(user: User, days: int):
     if (not user.isAdmin):
         return {}, HTTPStatus.FORBIDDEN
     
     try:
-        records = database.readRecordsOverdueInNumDays(-1)
+        records = database.readRecordsOverdueInNumDays(days)
     except Exception as e:
         print(e)
         return {}, HTTPStatus.INTERNAL_SERVER_ERROR

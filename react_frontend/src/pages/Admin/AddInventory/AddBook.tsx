@@ -7,6 +7,12 @@ import { ItemTypes } from "../../../types"
 
 
 export default function AddBook() {
+    
+    // TODO add storage location selection
+
+    //================
+    // Variables/State
+    //================
 
     const axiosPrivate = useAxiosPrivate()
     
@@ -34,23 +40,54 @@ export default function AddBook() {
     const [isSubmitted, setIsSubmitted] = React.useState(false)
     const [feedback, setFeedback] = React.useState("")
 
+    const authorsListElements = authors.length > 0
+        ?
+            <>{authors.map(author => (
+                <li key={author} style={{marginBottom: "5px" }}>
+                    {author} <button
+                        onMouseUp={() => removeAuthor(author)} disabled={isSubmitted}
+                        style={{ marginLeft: "20px" }}
+                        >
+                            x
+                        </button>
+                </li>
+            ))}</>
+        :
+            <li style={{ color: "red" }}>None</li>
+    
+    //==========================
+    // Validation Regex Patterns
+    //==========================
+
     const ISBN_REGEX = /^([0-9]{10}|[0-9]{13})$/
     const YEAR_REGEX = /^(19|20)[0-9]{2}$/
     const PAGES_REGEX = /^[1-9][0-9]{1,3}?$/
     const QUANTITY_REGEX = /^[1-9][0-9]?$/
 
-    const authorsListElements = authors.length > 0
-        ?
-            <>{authors.map(author => (
-                <li key={author}>{author} <button onMouseUp={() => removeAuthor(author)} disabled={isSubmitted}>x</button></li>
-            ))}</>
-        :
-            <li style={{ color: "red" }}>None</li>
-    
+    //==========
+    // Functions
+    //==========
 
-    // TODO add storage location selection
+    React.useEffect(() => {
+        fetchAuthors()
+
+        // TODO retrieve storage locations through API
+    }, [])
 
 
+    async function fetchAuthors() {
+        try {
+            const response = await axiosPrivate.get("/authors")
+            const authors = response?.data
+            setFetchedAuthors(authors)
+        } catch (error: any) {
+            if (!error?.response) {
+                setFeedback("No response from server")
+            } else {
+                setFeedback("Could not retrieve author list")
+            }
+        }
+    }
 
 
     async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -85,6 +122,7 @@ export default function AddBook() {
         setIsSubmitted(true)
     }
 
+
     function handleFormChange(event: React.ChangeEvent<HTMLInputElement>) {
         const {name, value} = event.currentTarget
 
@@ -95,7 +133,9 @@ export default function AddBook() {
     }
 
 
-    function addAuthor() {
+    function addAuthor(event: React.FormEvent) {
+        event.preventDefault()
+        
         // append query to author list if it isn't already in it
         if (!authors.includes(authorQuery)){
             setAuthors(oldAuthors => [ ...oldAuthors, authorQuery ])
@@ -121,30 +161,10 @@ export default function AddBook() {
         setIsSubmitted(false)
     }
 
+    //===========
+    // Validation
+    //===========
 
-    async function fetchAuthors() {
-        try {
-            const response = await axiosPrivate.get("/authors")
-            const authors = response?.data
-            setFetchedAuthors(authors)
-        } catch (error: any) {
-            if (!error?.response) {
-                setFeedback("No response from server")
-            } else {
-                setFeedback("Could not retrieve author list")
-            }
-        }
-    }
-
-
-
-    React.useEffect(() => {
-        fetchAuthors()
-
-        // TODO retrieve storage locations through API
-    }, [])
-
-    // VALIDATION
     React.useEffect(() => {
         if (authorQuery && authors.length === 0)
             setErrors(oldErrors => ({
@@ -219,61 +239,69 @@ export default function AddBook() {
             }))
     }, [formData.quantity])
 
-
+    //==========
+    // Component
+    //==========
 
     return (
         <>
             {feedback && <p style={{ color: "red" }}>{feedback}</p>}
             
-            <form className="form" onSubmit={handleSubmit}>
-                <Text
-                    label="Title" value={formData.title} id="title" onChange={handleFormChange}
-                    autoComplete="off" required={true} disabled={isSubmitted}
-                />
-                <br />
-                <br />
-                
+            <Text
+                label="Title" value={formData.title} id="title" onChange={handleFormChange}
+                autoComplete="off" required={true} disabled={isSubmitted}
+            />
+            <br />
+            
+            <form onSubmit={addAuthor}>
                 <Search
                     value={authorQuery} list={fetchedAuthors} id="authorSearch" autoComplete="off" disabled={isSubmitted} label="Author"
                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAuthorQuery(e.target.value)} required={authors.length === 0}
                 />
-                <button type="button" disabled={isSubmitted} onMouseUp={addAuthor}>Add Author</button>
-                <br />
-                {errors.authors && <span style={{ color: "red" }}>{errors.authors}</span>}
-                <br />
+                <button
+                    style={{ marginLeft: "10px" }}
+                    disabled={isSubmitted}
+                >
+                    Add Author
+                </button>
+            </form>
+            {errors.authors && <span style={{ color: "red" }}>{errors.authors}</span>}
+            <br />
 
-                <h5>Selected Author*{authors.length > 1 ? "s" : ""}</h5>
-                <ol>
-                    {authorsListElements}
-                </ol>
+            <h4>Selected Author{authors.length > 1 ? "s*" : "*"}</h4>
+            <ol>
+                {authorsListElements}
+            </ol>
+            <br />
 
-                <Text id="edition" value={formData.edition} label="Book Edition" onChange={handleFormChange} autoComplete="off" disabled={isSubmitted} />
-                <br />
-                <br />
+            <Text id="edition" value={formData.edition} label="Book Edition" onChange={handleFormChange} autoComplete="off" disabled={isSubmitted} />
+            <br />
 
-                <Text id="isbn" value={formData.isbn} label="ISBN" onChange={handleFormChange} autoComplete="off" required={true} disabled={isSubmitted} />
-                {errors.isbn && <span style={{ color: "red" }}>{errors.isbn}</span>}
-                <br />
-                <br />
+            <Text id="isbn" value={formData.isbn} label="ISBN" onChange={handleFormChange} autoComplete="off" required={true} disabled={isSubmitted} />
+            {errors.isbn && <span style={{ color: "red" }}>{errors.isbn}</span>}
+            <br />
 
-                <Text id="year" value={formData.year} label="Publishing Year" onChange={handleFormChange} autoComplete="off" disabled={isSubmitted} />
-                {errors.year && <span style={{ color: "red" }}>{errors.year}</span>}
-                <br />
-                <br />
+            <Text id="year" value={formData.year} label="Publishing Year" onChange={handleFormChange} autoComplete="off" disabled={isSubmitted} />
+            {errors.year && <span style={{ color: "red" }}>{errors.year}</span>}
+            <br />
 
-                <Text id="pageCount" value={formData.pageCount} label="Page Count" onChange={handleFormChange} autoComplete="off" disabled={isSubmitted} />
-                {errors.pageCount && <span style={{ color: "red" }}>{errors.pageCount}</span>}
-                <br />
-                <br />
-                <br />
-
+            <Text id="pageCount" value={formData.pageCount} label="Page Count" onChange={handleFormChange} autoComplete="off" disabled={isSubmitted} />
+            {errors.pageCount && <span style={{ color: "red" }}>{errors.pageCount}</span>}
+            <br />
+            <br />
+            
+            <form className="form" onSubmit={handleSubmit}>
                 <Text
                     id="quantity" value={formData.quantity} label="Quantity to Add" required={true} autoComplete="off" disabled={isSubmitted}
                     onChange={handleFormChange}
                 />
                 {errors.quantity && <p style={{ color: "red" }}>{errors.quantity}</p>}
-                <button disabled={isSubmitted}>Add to Inventory</button>
-                <button type="button" disabled={!isSubmitted} onMouseUp={clearForm}>Clear</button>
+                <button disabled={isSubmitted} style={{ marginLeft: "10px" }}>
+                    Add to Inventory
+                </button>
+                <button type="button" disabled={!isSubmitted} onMouseUp={clearForm} style={{ marginLeft: "10px" }}>
+                    Clear
+                </button>
             </form>
 
             {inventorySerials.length > 0 &&

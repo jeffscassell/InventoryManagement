@@ -9,7 +9,7 @@ import useAxiosPrivate from '../../hooks/useAxiosPrivate'
 export default function ManageUsers() {
 
     // todo add pagination
-    // todo convert to expandable components for each user's records viewing
+    // todo add the number of records to the records button (e.g., Records (12))
 
     const axiosPrivate = useAxiosPrivate()
     const [users, setUsers] = React.useState<User[]>([])
@@ -69,7 +69,11 @@ export default function ManageUsers() {
 
 
     function generateRecordsButton(user: User) {
-        return <Link to={`/admin/user-records/${user.id}`}><button>Records</button></Link>
+        const buttonText = user.records ? `Records (${user.records})` : "Records"
+        
+        return <Link to={`/admin/user-records/${user.id}`}><button>
+            {buttonText}
+        </button></Link>
     }
 
 

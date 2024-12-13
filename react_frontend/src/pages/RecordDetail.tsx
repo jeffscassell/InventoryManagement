@@ -39,7 +39,7 @@ export default function RecordDetail() {
 
 
     return (
-        <>
+        <div id="record-detail">
             {feedback && <p style={{ color: "red" }}>{feedback}</p>}
 
             <strong>Record ID:</strong> {record?.id}
@@ -55,6 +55,6 @@ export default function RecordDetail() {
             <strong>Date checked in:</strong> {record?.dateCheckedIn ? utils.convertToLocal(record.dateCheckedIn) : "Still Open"}
             <br />
             <strong>Days remaining:</strong> {record?.daysRemaining && record.daysRemaining}
-        </>
+        </div>
     )
 }

@@ -13,6 +13,7 @@ export interface User {
     firstName: string,
     lastName: string,
     phone: string,
+    records: string | null,
     isAdmin: boolean,
     isFrozen: boolean
 }

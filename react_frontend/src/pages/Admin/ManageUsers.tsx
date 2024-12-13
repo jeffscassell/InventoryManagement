@@ -26,7 +26,7 @@ export default function ManageUsers() {
             else
                 name = `${user.firstName} ${user.lastName}`
 
-            return <li key={user.email}>
+            return <li key={user.email} style={{ marginBottom: "10px" }}>
                     {user.isAdmin && adminTag}{name} {generateButtons(user)}
                 </li>
         })

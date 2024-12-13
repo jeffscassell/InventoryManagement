@@ -47,7 +47,6 @@ def updateUser(id: int):
     if (property not in ["admin", "freeze"]):
         return {}, HTTPStatus.BAD_REQUEST
     
-    # todo update with ORM
     try:
         match property:
             case "admin":

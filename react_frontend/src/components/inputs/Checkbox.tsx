@@ -20,7 +20,7 @@ export default function Checkbox(props: Props) {
     }
 
     return (
-        <div style={{ display: "inline-block" }}>
+        <div className="custom-checkbox">
             <input
                 type="checkbox"
                 id={props.id}
@@ -30,7 +30,9 @@ export default function Checkbox(props: Props) {
                 required={required}
                 disabled={disabled}
             />
-            <label htmlFor={props.id}>{props.label}</label>
+            <label htmlFor={props.id} style={{ marginLeft: "5px" }}>
+                {props.label}
+            </label>
         </div>
     )
 }

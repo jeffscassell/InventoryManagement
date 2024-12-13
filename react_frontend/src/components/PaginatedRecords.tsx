@@ -58,7 +58,7 @@ export default function PaginatedRecords(props: Props) {
 
 
     return (
-        <div>
+        <div className="paginated-records">
             {/* Table */}
             <table border={1}>
                 <thead>
@@ -76,13 +76,14 @@ export default function PaginatedRecords(props: Props) {
                             key={index}
                             className={!record.dateCheckedIn && record.daysRemaining &&
                                 record.daysRemaining < 0 ? "overdue" : ""}
-                            style={{ cursor: "pointer" }}
                             onMouseUp={() => handleRowClick(record.id)}
                         >
                             <td>{record.name}</td>
                             <td>{utils.convertToLocal(record.dateCheckedOut)}</td>
                             <td>{utils.convertToLocal(record.dateDue)}</td>
-                            {!hideCheckedIn && <td>{record.dateCheckedIn ? utils.convertToLocal(record.dateCheckedIn) : ""}</td>}
+                            {!hideCheckedIn && <td>{record.dateCheckedIn
+                                ? utils.convertToLocal(record.dateCheckedIn)
+                                : ""}</td>}
                             <td>{record.dateCheckedIn ? "" : record.daysRemaining}</td>
                         </tr>
                     ))}
@@ -91,14 +92,18 @@ export default function PaginatedRecords(props: Props) {
 
             {/* Pagination Controls */}
             <div className="pagination">
-                <button onClick={() => handlePageChange(currentPage - 1)} disabled={currentPage === 1}>
+                <button
+                    className="button" style={{ marginRight: "3px" }}
+                    onClick={() => handlePageChange(currentPage - 1)}
+                    disabled={currentPage === 1}
+                >
                     Previous
                 </button>
 
                 {/* Render page numbers */}
                 {Array.from({ length: totalPages }, (_, index) => (
                     <button
-                        key={index}
+                        key={index} className="button"
                         onClick={() => handlePageChange(index + 1)}
                         disabled={currentPage === index + 1}
                     >
@@ -106,7 +111,11 @@ export default function PaginatedRecords(props: Props) {
                     </button>
                 ))}
 
-                <button onClick={() => handlePageChange(currentPage + 1)} disabled={currentPage === totalPages}>
+                <button
+                    className="button" style={{ marginLeft: "3px" }}
+                    onClick={() => handlePageChange(currentPage + 1)}
+                    disabled={currentPage === totalPages}
+                >
                     Next
                 </button>
             </div>

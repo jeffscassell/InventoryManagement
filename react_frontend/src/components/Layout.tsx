@@ -7,8 +7,13 @@ export default function Layout() {
     
     return (
         <>
-            <NavBar />
-            <Outlet />
+            <div id="top-half-page">
+                <NavBar />
+            </div>
+            
+            <div id="bottom-half-page">
+                <Outlet />
+            </div>
         </>
     )
 }

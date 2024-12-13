@@ -2,6 +2,7 @@ from flask import Flask
 from flask_cors import CORS
 
 from python_backend.databaseSqlAlchemy import SqlAlchemyDatabase
+from python_backend.databaseAbstract import Database
 
 
 
@@ -28,7 +29,7 @@ CORS(app, resources={
     # },
 })
 
-database = SqlAlchemyDatabase()
+database: Database = SqlAlchemyDatabase()
 
 def init():
     database.initialize(app)

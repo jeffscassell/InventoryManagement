@@ -29,11 +29,11 @@ export default function Password(props: Props) {
                 type="password"
                 required={required}
                 autoComplete={autoComplete}
-                className=""
                 name={props.id}
                 value={props.value}
                 onChange={props.onChange}
                 id={props.id}
+                className="text-input"
                 disabled={disabled}
             />
         </div>

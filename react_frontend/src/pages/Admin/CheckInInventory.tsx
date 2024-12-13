@@ -47,11 +47,9 @@ export default function CheckInInventory() {
             <hr />
 
             <div id="checkin-content">
-                {/* <Outlet /> */}
-
                 {serial && !load
                     ? <ItemDetail serial={serial} />
-                    : "Item not found!"
+                    : `Item not found!`
                 }
             </div>
         </div>

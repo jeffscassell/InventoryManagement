@@ -9,8 +9,6 @@ interface Props {
 
 export default function DeviceDisplay(props: Props) {
 
-    // todo add pictures
-
     // todo add current storage location
 
     let features
@@ -20,7 +18,7 @@ export default function DeviceDisplay(props: Props) {
     let addressList
     if (props.device.addresses && props.device.addresses.length > 0) {
         addressList = props.device.addresses.map(address => {
-            return (<li>
+            return (<li key={`${address.type}-${address.value}`}>
                 {address.type} -- {address.value}
             </li>)
         })
@@ -35,8 +33,6 @@ export default function DeviceDisplay(props: Props) {
             <br />
             <strong>Type:</strong> {props.device.type}
             <br />
-            <strong>Inventory Serial:</strong> {props.device.inventorySerial}
-            <br />
 
             {props.device.model && <>
                 <strong>Model:</strong> {props.device.model}
@@ -49,15 +45,16 @@ export default function DeviceDisplay(props: Props) {
             </>}
 
             {features && <>
-                <strong>Features:</strong> <ul>{features}</ul>
-                <br />
+                <strong>Features:</strong> <ul id="features">{features}</ul>
             </>}
 
             {addressList && <>
-                <strong>Addresses:</strong> <ul>{addressList}</ul>
-                <br />
+                <strong>Addresses:</strong> <ul id="addresses">{addressList}</ul>
             </>}
 
+            <br />
+            <strong>Inventory Serial:</strong> {props.device.inventorySerial}
+            <br />
             <strong>Current Holder:</strong> {props.device.currentHolder ? props.device.currentHolder : "Available for checkout"}
             <br />
             <br />

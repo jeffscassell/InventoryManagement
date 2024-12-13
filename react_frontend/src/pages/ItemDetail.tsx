@@ -20,15 +20,28 @@ import CableDisplay from '../components/CableDisplay'
 
 
 
-export default function ItemDetail() {
+interface Props {
+    serial?: string
+}
+
+export default function ItemDetail(props: Props) {
+    const { serial } = {
+        serial: "",
+        ...props
+    }
 
     const parameters = useParams()
-    const itemSerial = parameters.serial
+    let itemSerial = parameters?.serial
+    if (!itemSerial)
+        itemSerial = serial
+    itemSerial = itemSerial.toUpperCase()
+
     const { authorization } = useAuthorization()
     const axiosPrivate = useAxiosPrivate()
 
     const token: AccessToken = jwtDecode(authorization.accessToken)
     const userIsAdmin = token.user.isAdmin
+    const userIsFrozen = token.user.isFrozen
 
     const [item, setItem] = React.useState<InventoryItem>()
     const [feedback, setFeedback] = React.useState("")
@@ -36,7 +49,8 @@ export default function ItemDetail() {
 
 
     React.useEffect(() => {
-        fetchItem()
+        if (itemSerial)
+            fetchItem()
     }, [])
 
 
@@ -62,7 +76,7 @@ export default function ItemDetail() {
 
     async function fetchItem() {
         try {
-            const response = await axiosPrivate.get(`/singleItem/${itemSerial}`)
+            const response = await axiosPrivate.get(`/singleItem/${itemSerial?.toUpperCase()}`)
             setItem(response.data)
         } catch (error: any) {
             if (!error?.response)
@@ -106,30 +120,44 @@ export default function ItemDetail() {
 
 
     return (
-        <div style={{ flexWrap: 'wrap', alignItems: 'center' }}>
+        <div id="item-detail">
             {feedback && <p style={{ color: "red" }}>{feedback}</p>}
 
-            <img
-                src="https://www.nist.gov/sites/default/files/styles/960_x_960_limit/public/images/2020/05/29/shutterstock_520084003.jpg?itok=EKOx_Zrp"
-                alt="item"
-                style={{ alignContent: 'center', height: '40%', width: '40%' }}
-            />
-            <br />
-            <br />
-
-            {displayComponent && displayComponent}
-            <br />
-            <br />
-
-            {item && <>
-                <button type="button" disabled={item.currentHolder !== null} onMouseUp={() => handleCheckout(item.inventorySerial)}>Check Out</button>
-                
-                {userIsAdmin && <>
-                    <button type="button" disabled={item.currentHolder === null} onMouseUp={() => handleCheckin(item.inventorySerial)}>Check In</button>
+            {item
+                ? <>
+                    <img
+                        src="https://www.nist.gov/sites/default/files/styles/960_x_960_limit/public/images/2020/05/29/shutterstock_520084003.jpg?itok=EKOx_Zrp"
+                        alt="item"
+                        style={{ width: '35%', display: "block", marginLeft: "auto", marginRight: "auto" }}
+                    />
                     <br />
-                </>}
-            </>}
+                    <br />
 
+                    {displayComponent && displayComponent}
+                    <br />
+
+                    <div style={{ display: "flex", justifyContent: "center" }}>
+                        <button
+                            type="button" disabled={item.currentHolder !== null || userIsFrozen}
+                            onMouseUp={() => handleCheckout(item.inventorySerial)}
+                        >
+                            Check Out
+                        </button>
+                        
+                        {userIsAdmin && <>
+                            <button
+                                type="button" disabled={item.currentHolder === null}
+                                onMouseUp={() => handleCheckin(item.inventorySerial)}
+                            style={{ marginLeft: "15px" }}
+                            >
+                                Check In
+                            </button>
+                            <br />
+                        </>}
+                    </div>
+                </>
+                : "Item not found!"
+            }
         </div>
     )
 }

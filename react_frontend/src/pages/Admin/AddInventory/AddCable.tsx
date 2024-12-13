@@ -9,6 +9,10 @@ import { ItemTypes } from "../../../types"
 
 export default function AddCable() {
 
+    //================
+    // Variables/State
+    //================
+
     const axiosPrivate = useAxiosPrivate()
 
     const formStartingState = {
@@ -36,23 +40,24 @@ export default function AddCable() {
     const [feedback, setFeedback] = React.useState("")
     const [isSubmitted, setIsSubmitted] = React.useState(false)
 
+    //==========================
+    // Validation Regex Patterns
+    //==========================
+
     // TODO ensure length is an integer, not float
     const LENGTH_REGEX = /^[0-9]{1,3}$/
     const POWER_REGEX = /^[0-9]{1,5}$/
     const QUANTITY_REGEX = /^[0-9]{1,2}$/
 
-
+    //==========
+    // Functions
+    //==========
 
     React.useEffect(() => {
         fetchCableTypes()
         fetchUsbConnectors()
     }, [])
 
-
-
-    //==========
-    // Functions
-    //==========
 
     async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault()
@@ -145,6 +150,14 @@ export default function AddCable() {
                 usbConnectorB: ""
             })
         )
+
+        if (formData.type !== "Power Adaptor")
+            setFormData(oldData => ({
+                ...oldData,
+                outputVolts: "",
+                outputMilliamps: ""
+            })
+        )
     }, [formData.type])
 
     //===========
@@ -203,109 +216,109 @@ export default function AddCable() {
             }))
     }, [formData.quantity])
 
-
+    //==========
+    // Component
+    //==========
 
     return (
         <>
             {feedback && <p style={{ color: "red" }}>{feedback}</p>}
             
+            <Select
+                label="Cable Type" value={formData.type} id="type" disabled={isSubmitted}
+                onChange={handleFormChange} required={true} options={fetchedCableTypes}
+            />
+            <br />
+
+            {formData.type === "USB" &&
+                <>
+                    <Select
+                        label="USB End Connector A" id="usbConnectorA" value={formData.usbConnectorA} onChange={handleFormChange}
+                        options={fetchedUsbConnectors} required={true} disabled={isSubmitted}
+                    />
+                    <br />
+
+                    <Select
+                        label="USB End Connector B" id="usbConnectorB" value={formData.usbConnectorB} onChange={handleFormChange}
+                        options={fetchedUsbConnectors} required={true} disabled={isSubmitted}
+                    />
+                    <br />
+                </>
+            }
+
+            {formData.type === "Power Adaptor" &&
+                <>
+                    <Text
+                        label="Volts Output" id="outputVolts" value={formData.outputVolts} onChange={handleFormChange}
+                        autoComplete="off" required={true} disabled={isSubmitted}
+                    />
+                    {errors.outputVolts &&
+                        <>
+                            <br />
+                            <span style={{ color: "red" }}>{errors.outputVolts}</span>
+                        </>
+                    }
+                    <br />
+
+                    <Text
+                        label="Milliamps Output" id="outputMilliamps" value={formData.outputMilliamps} onChange={handleFormChange}
+                        autoComplete="off" required={true} disabled={isSubmitted}
+                    />
+                    {errors.outputMilliamps &&
+                        <>
+                            <br />
+                            <span style={{ color: "red" }}>{errors.outputMilliamps}</span>
+                        </>
+                    }
+                    <br />
+                </>
+            }
+
+            <Text
+                label="Cable Length (Inches)" value={formData.length} id="length" onChange={handleFormChange}
+                required={true} autoComplete="off" disabled={isSubmitted}
+            />
+            {errors.length &&
+                <>
+                    <br />
+                    <span style={{ color: "red" }}>{errors.length}</span>
+                </>
+            }
+            <br />
+
+            <Text
+                label="Cable Version" value={formData.version} id="version" onChange={handleFormChange}
+                autoComplete="off" disabled={isSubmitted}
+            />
+            <br />
+
+            <label htmlFor="description">Description</label>
+            <textarea
+                rows={6}
+                id="description"
+                name="description"
+                value={formData.description}
+                onChange={handleFormChange}
+                autoComplete="off"
+                disabled={isSubmitted}
+            />
+            <br />
+            <br />
+
             <form onSubmit={handleSubmit}>
-                <Select
-                    label="Cable Type" value={formData.type} id="type" disabled={isSubmitted}
-                    onChange={handleFormChange} required={true} options={fetchedCableTypes}
-                />
-                <br />
-                <br />
-
-                {formData.type === "USB" &&
-                    <>
-                        <Select
-                            label="USB End Connector A" id="usbConnectorA" value={formData.usbConnectorA} onChange={handleFormChange}
-                            options={fetchedUsbConnectors} required={true} disabled={isSubmitted}
-                        />
-                        <br />
-                        <br />
-
-                        <Select
-                            label="USB End Connector B" id="usbConnectorB" value={formData.usbConnectorB} onChange={handleFormChange}
-                            options={fetchedUsbConnectors} required={true} disabled={isSubmitted}
-                        />
-                        <br />
-                        <br />
-                    </>
-                }
-
-                {formData.type === "Power Adaptor" &&
-                    <>
-                        <Text
-                            label="Volts Output" id="outputVolts" value={formData.outputVolts} onChange={handleFormChange}
-                            autoComplete="off" required={true} disabled={isSubmitted}
-                        />
-                        {errors.outputVolts &&
-                            <>
-                                <br />
-                                <span style={{ color: "red" }}>{errors.outputVolts}</span>
-                            </>
-                        }
-                        <br />
-                        <br />
-
-                        <Text
-                            label="Milliamps Output" id="outputMilliamps" value={formData.outputMilliamps} onChange={handleFormChange}
-                            autoComplete="off" required={true} disabled={isSubmitted}
-                        />
-                        {errors.outputMilliamps &&
-                            <>
-                                <br />
-                                <span style={{ color: "red" }}>{errors.outputMilliamps}</span>
-                            </>
-                        }
-                        <br />
-                        <br />
-                    </>
-                }
-
-                <Text
-                    label="Cable Length (Inches)" value={formData.length} id="length" onChange={handleFormChange}
-                    required={true} autoComplete="off" disabled={isSubmitted}
-                />
-                {errors.length &&
-                    <>
-                        <br />
-                        <span style={{ color: "red" }}>{errors.length}</span>
-                    </>
-                }
-                <br />
-                <br />
-
-                <Text
-                    label="Cable Version" value={formData.version} id="version" onChange={handleFormChange}
-                    autoComplete="off" disabled={isSubmitted}
-                />
-                <br />
-                <br />
-
-                <label htmlFor="description">Description</label>
-                <br />
-                <textarea
-                    cols={50}
-                    rows={6}
-                    id="description"
-                    name="description"
-                    value={formData.description}
-                    onChange={handleFormChange}
-                    autoComplete="off"
-                    disabled={isSubmitted}
-                />
-                <br />
-                <br />
-
                 <Text
                     id="quantity" value={formData.quantity} label="Quantity to Add" required={true}
                     onChange={handleFormChange} autoComplete="off" disabled={isSubmitted}
                 />
-                <button disabled={isSubmitted}>Add to Inventory</button>
-                <button type="button" onMouseUp={handleClear} disabled={!isSubmitted}>Clear</button>
+                <button disabled={isSubmitted} style={{ marginLeft: "10px" }}>
+                    Add to Inventory
+                </button>
+                <button
+                    type="button" onMouseUp={handleClear}
+                    disabled={!isSubmitted} style={{ marginLeft: "10px" }}
+                >
+                    Clear
+                </button>
                 {errors.quantity &&
                     <>
                         <br />
@@ -321,6 +334,8 @@ export default function AddCable() {
                     <ol>
                         {inventorySerials.map(serial => <li key={serial}>{serial}</li>)}
                     </ol>
+                    <br />
+                    <br />
                 </>
             }
         </>

@@ -6,14 +6,13 @@ import { AccessToken } from '../types'
 import { Record } from '../types'
 import useAxiosPrivate from '../hooks/useAxiosPrivate'
 import useAuthorization from '../hooks/useAuthorization'
-import Text from '../components/inputs/Text'
 
 
 
 export default function Home() {
 
     const [records, setRecords] = React.useState<Record[]>([])
-    const [adminRecords, setAdminRecords] = React.useState<Record[]>([])
+    const [overdueRecords, setOverdueRecords] = React.useState<Record[]>([])
     const [isAdmin, setIsAdmin] = React.useState(false)
     const [isDisabled, setIsDisabled] = React.useState(true)
     const [days, setDays] = React.useState("")
@@ -67,7 +66,7 @@ export default function Home() {
         try {
             const response = await axiosPrivate.get(`/records/overdue${urlPart}`)
             const adminRecords = response.data
-            setAdminRecords(adminRecords)
+            setOverdueRecords(adminRecords)
         } catch (error) {
             console.error(error)
         }
@@ -80,41 +79,62 @@ export default function Home() {
     }
 
 
-    function handleFetch() {
+    function handleFetch(event: React.FormEvent<HTMLFormElement>) {
+        event.preventDefault()
         fetchOverdueRecords()
     }
     
 
     return (
-        <>
-            Current Check-outs:
+        <div id="home">
+            <strong>Current Check-outs:</strong>
             <br />
-            <PaginatedRecords data={records} rowsPerPage={10} hideCheckedIn={true} />
+
+            <div className="home-data">
+                {records.length > 0
+                    ? <PaginatedRecords data={records} rowsPerPage={10} hideCheckedIn={true} />
+                    : "No records!"
+                }
+            </div>
 
             {isAdmin &&
                 <>
                     <br />
                     <br />
-                    <Text
-                        label="Get Check-outs Overdue in X Days" style={{ width: "50px" }}
-                        id="selection" value={days} onChange={handleDaysChange}
-                        autoComplete="off" maxLength={3}
-                    />
-                    <button type="submit" disabled={isDisabled} onMouseUp={handleFetch}>
-                        Submit
-                    </button>
+                    <form onSubmit={handleFetch}>
+                        Get Check-outs Overdue in X Days:
+                        <br />
+
+                        <div className="home-data">
+                            <input type="text"
+                                style={{ width: "50px", marginRight: "15px" }}
+                                placeholder="0"
+                                id="selection" value={days} onChange={handleDaysChange}
+                                autoComplete="off" maxLength={3}
+                            />
+                            <button className="button" type="submit" disabled={isDisabled}>
+                                Submit
+                            </button>
+                        </div>
+                    </form>
                     <br />
                     <br />
                     
-                    User Check-outs Overdue:
+                    <strong>User Check-outs Overdue:</strong>
                     <br />
-                    <PaginatedRecords data={adminRecords} rowsPerPage={10} hideCheckedIn={true} />
+                    
+                    <div className="home-data">
+                        {overdueRecords.length > 0
+                            ? <PaginatedRecords data={overdueRecords} rowsPerPage={10} hideCheckedIn={true} />
+                            : "No records!"
+                        }
+                    </div>
                     <br />
                     <br />
 
                     <br />
                 </>
             }
-        </>
+        </div>
     )
 }

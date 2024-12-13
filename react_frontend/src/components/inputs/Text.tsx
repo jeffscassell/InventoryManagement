@@ -39,6 +39,7 @@ export default function Text(props: Props) {
                 id={props.id}
                 disabled={disabled}
                 style={style}
+                className="text-input"
                 maxLength={maxLength}
             />
         </div>

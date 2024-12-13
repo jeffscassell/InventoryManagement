@@ -30,6 +30,11 @@ export default function History() {
 
     // display history records in a table
     return (
-        <PaginatedRecords data={records} rowsPerPage={2} />
+        <div id="history">
+            {records.length > 0
+                ? <PaginatedRecords data={records} rowsPerPage={10} />
+                : "No records found!"
+            }
+        </div>
     )
 }

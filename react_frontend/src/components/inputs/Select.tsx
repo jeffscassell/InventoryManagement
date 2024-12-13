@@ -10,16 +10,18 @@ interface Props {
     required?: boolean,
     disabled?: boolean,
     options: string[],
-    defaultOption?: string
+    defaultOption?: string,
+    style?: object
 }
 
 export default function Select(props: Props) {
 
-    const { required, disabled, defaultOption, label } = {
+    const { required, disabled, defaultOption, label, style } = {
         required: false,
         disabled: false,
         label: "",
         defaultOption: "-- Choose --",
+        style: {},
         ...props
     }
 
@@ -38,6 +40,7 @@ export default function Select(props: Props) {
                 onChange={props.onChange}
                 required={required}
                 disabled={disabled}
+                style={style}
             >
                 <option value="">{defaultOption}</option>
                 {props.options.map(option => <option value={option} key={option}>{option}</option>)}

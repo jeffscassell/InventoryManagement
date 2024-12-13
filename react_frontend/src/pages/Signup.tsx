@@ -175,33 +175,44 @@ export default function Signup() {
 
 
     return (
-        <div className="signup">
+        <div id="signup">
             <form onSubmit={handleSubmit}>
-                {feedback && <p style={{ color: "red" }}>{feedback}</p>}
-                <br />
+                {feedback &&
+                    <>
+                        <br />
+                        <span style={{ color: "red" }}>{feedback}</span>
+                        <br />
+                    </>
+                }
 
                 <Email id="email" value={formData.email} label="Email" required={true} autoComplete="off" onChange={handleChange} />
-                {errors.email && <p style={{ color: "red" }}>{errors.email}</p>}
+                <br />
+                {errors.email && <span style={{ color: "red" }}>{errors.email}</span>}
                 <br />
 
                 <Text id="firstName" value={formData.firstName} label="First Name" required={true} autoComplete="off" onChange={handleChange} />
-                {errors.firstName && <p style={{ color: "red" }}>{errors.firstName}</p>}
+                <br />
+                {errors.firstName && <span style={{ color: "red" }}>{errors.firstName}</span>}
                 <br />
 
                 <Text id="lastName" value={formData.lastName} label="Last Name" required={true} autoComplete="off" onChange={handleChange} />
-                {errors.lastName && <p style={{ color: "red" }}>{errors.lastName}</p>}
+                <br />
+                {errors.lastName && <span style={{ color: "red" }}>{errors.lastName}</span>}
                 <br />
 
                 <Text id="phone" value={formData.phone} label="Phone Number" autoComplete="off" onChange={handleChange} />
-                {errors.phone && <p style={{ color: "red" }}>{errors.phone}</p>}
+                <br />
+                {errors.phone && <span style={{ color: "red" }}>{errors.phone}</span>}
                 <br />
 
                 <Password id="password" value={formData.password} label="Password" required={true} autoComplete="off" onChange={handleChange} />
-                {errors.password && <p style={{ color: "red" }}>{errors.password}</p>}
+                <br />
+                {errors.password && <span style={{ color: "red" }}>{errors.password}</span>}
                 <br />
 
                 <Password id="matchPassword" value={formData.matchPassword} label="Confirm Password" required={true} autoComplete="off" onChange={handleChange} />
-                {errors.matchPassword && <p style={{ color: "red" }}>{errors.matchPassword}</p>}
+                <br />
+                {errors.matchPassword && <span style={{ color: "red" }}>{errors.matchPassword}</span>}
                 <br />
                 <br />
 

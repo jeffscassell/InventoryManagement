@@ -712,39 +712,65 @@ export default function Inventory() {
 
 
     return (
-        <div>
-            <button type="button" onMouseUp={() => setItemTypeFilter(ItemTypes.BOOK)}>
-                {ItemTypes.BOOK}
-            </button>
-            <button type="button" onMouseUp={() => setItemTypeFilter(ItemTypes.DEVICE)}>
-                {ItemTypes.DEVICE}
-            </button>
-            <button type="button" onMouseUp={() => setItemTypeFilter(ItemTypes.EQUIPMENT)}>
-                {ItemTypes.EQUIPMENT}
-            </button>
-            <button type="button" onMouseUp={() => setItemTypeFilter(ItemTypes.CABLE)}>
-                {ItemTypes.CABLE}
-            </button>
+        <div id="inventory">
+            Type Filters:
             <br />
+            <div className="type-filter-row">
+                <button
+                    type="button" className="button type-filter-button"
+                    onMouseUp={() => setItemTypeFilter(ItemTypes.BOOK)}
+                >
+                    {ItemTypes.BOOK}
+                </button>
+                <button
+                    type="button" className="button type-filter-button"
+                    onMouseUp={() => setItemTypeFilter(ItemTypes.DEVICE)}
+                >
+                    {ItemTypes.DEVICE}
+                </button>
+                <button
+                    type="button" className="button type-filter-button"
+                    onMouseUp={() => setItemTypeFilter(ItemTypes.EQUIPMENT)}
+                >
+                    {ItemTypes.EQUIPMENT}
+                </button>
+                <button
+                    type="button" className="button type-filter-button"
+                    onMouseUp={() => setItemTypeFilter(ItemTypes.CABLE)}
+                >
+                    {ItemTypes.CABLE}
+                </button>
+            </div>
             <br />
 
-            {"Applied Filters: "}
+            Applied Filters:
             {itemTypeFilterButton &&
-                <button type="button" onMouseUp={() => setItemTypeFilter("")}>
+                <button
+                    className="button type-filter-button" type="button"
+                    onMouseUp={() => setItemTypeFilter("")}
+                >
                     {itemTypeFilterButton}
                 </button>
             }
             {itemFilterButton &&
-                <button type="button" onMouseUp={() => setItemFilter("")}>
+                <button
+                    className="button type-filter-button" type="button"
+                    onMouseUp={() => setItemFilter("")}
+                >
                     {itemFilterButton}
                 </button>
             }
             <br />
-            <button type="button" onMouseUp={clearAllFilters}>Clear All</button>
+            <button
+                className="button type-filter-button type-filter-row" type="button"
+                onMouseUp={clearAllFilters}
+            >
+                Clear All
+            </button>
             <br />
             <br />
 
-            {feedback && <p style={{ color: "red" }}>{feedback}</p>}
+            {feedback && <p className="feedback">{feedback}</p>}
 
             <input
                 type="search"
@@ -754,6 +780,7 @@ export default function Inventory() {
                 value={searchFilter}
                 onChange={handleSearchChange}
                 spellCheck={false}
+                style={{ marginBottom: "10px", height: "25px" }}
             />
             <br />
 

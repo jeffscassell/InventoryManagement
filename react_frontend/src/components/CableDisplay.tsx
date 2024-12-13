@@ -8,8 +8,6 @@ interface Props {
 
 export default function CableDisplay(props: Props) {
 
-    // todo add pictures
-
     // todo add current storage location
 
 
@@ -18,8 +16,6 @@ export default function CableDisplay(props: Props) {
             <strong>Type:</strong> {props.cable.type}
             <br />
             <strong>Length:</strong> {props.cable.length}
-            <br />
-            <strong>Inventory Serial:</strong> {props.cable.inventorySerial}
             <br />
 
             {props.cable.version && <>
@@ -47,6 +43,9 @@ export default function CableDisplay(props: Props) {
                 <br />
             </>}
 
+            <br />
+            <strong>Inventory Serial:</strong> {props.cable.inventorySerial}
+            <br />
             <strong>Current Holder:</strong> {props.cable.currentHolder ? props.cable.currentHolder : "Available for checkout"}
             <br />
             <br />

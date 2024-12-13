@@ -56,12 +56,13 @@ class Record(db.Model):
     @classmethod
     def getOverdueInNumDays(cls, days: int) -> list:
         openRecords = cls.query.filter_by(date_checked_in=None).all()
+        returnRecords = []
         
         for record in openRecords:
-            if not record.getDaysRemaining() <= days:
-                openRecords.pop()
+            if record.getDaysRemaining() <= days:
+                returnRecords.append(record)
         
-        return openRecords
+        return returnRecords
 
 
 class User(db.Model):

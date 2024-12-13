@@ -210,6 +210,9 @@ def checkInItem(user: User, serial: str):
 @app.route("/checkOut/<string:serial>", methods=["POST"])
 @tokenRequired
 def checkOutItem(user: User, serial: str):
+    if user.isFrozen:
+        return {}, HTTPStatus.FORBIDDEN
+    
     if (serial):
         try:
             database.checkOut(serial, int(user.id))

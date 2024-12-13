@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 import datetime
+from flask import Flask
 
 
 
@@ -7,7 +8,6 @@ class Database(ABC):
     """ Generic Database abstract base class. """
 
     # singleton pattern (there is only ever a SINGLE database instance)
-    # TODO is this necessary? is it slowing down performance?
     # def __new__(cls):
     #     if not hasattr(cls, "instance"):
     #         cls.instance = super(Database, cls).__new__(cls)
@@ -22,6 +22,14 @@ class Database(ABC):
         If there are no entries yet, it returns the starting serial of
         "ICF-10000".
         """
+    
+    @abstractmethod
+    def initialize(self, app: Flask) -> None:
+        """ Perform any necessary setup on the database. """
+    
+    @abstractmethod
+    def addSampleSeeds(self, app: Flask) -> None:
+        """ Seed the database with sample data. """
 
     #=====
     # User
@@ -128,7 +136,10 @@ class Database(ABC):
     #=======
     # Record
     #=======
-
+    @abstractmethod
+    def checkOut(self, inventorySerial: str, userId: int) -> None: ...
+    @abstractmethod
+    def checkIn(self, inventorySerial: str) -> None: ...
     @abstractmethod
     def readRecord(self, id: int) -> dict[str, None|str|datetime.datetime|int]: ...
     @abstractmethod
@@ -151,7 +162,11 @@ class Database(ABC):
     def readEquipmentTypes(self) -> list[str]: ...
     @abstractmethod
     def readDeviceTypes(self) -> list[str]: ...
-    # @abstractmethod
-    # def readAddressTypes(self) -> list[str]: ...
+    @abstractmethod
+    def readAddressTypes(self) -> list[str]: ...
     @abstractmethod
     def readFeatures(self) -> list[str]: ...
+    @abstractmethod
+    def readCableTypes(self) -> list[str]: ...
+    @abstractmethod
+    def readUsbConnectors(self) -> list[str]: ...

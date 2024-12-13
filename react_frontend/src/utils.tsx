@@ -152,7 +152,7 @@ export class MiscUtilities {
 
         if (list && list.length > 0) {
             listItems = list.map(address => {
-                return (<li>
+                return (<li key={address}>
                     {address}
                 </li>)
             })

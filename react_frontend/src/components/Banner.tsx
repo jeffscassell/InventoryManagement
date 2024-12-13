@@ -1,7 +1,8 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { jwtDecode } from 'jwt-decode'
 
 import useAuthorization from '../hooks/useAuthorization'
+import useLogout from "../hooks/useLogout"
 import { AccessToken } from '../types'
 import { TimeUtilities as utils } from '../utils'
 
@@ -9,43 +10,66 @@ import { TimeUtilities as utils } from '../utils'
 
 export default function Banner() {
 
+    const logout = useLogout()
+    const navigate = useNavigate()
     const { authorization } = useAuthorization()
+    const isLoggedIn = authorization?.accessToken ? true : false
 
-    let firstName, lastName, isAdmin
+    let firstName, lastName
+    let isAdmin = false
 
-    if (authorization?.accessToken) {
+    if (isLoggedIn) {
         const token: AccessToken = jwtDecode(authorization.accessToken)
         firstName = token.user.firstName
         lastName = token.user.lastName
         isAdmin = token.user.isAdmin
     }
 
+    async function signOut() {
+        await logout()
+        navigate("/login")
+    }
+
 
 
     return (
-        <div>
-            { authorization?.accessToken
-                ? isAdmin
+        <div id="banner-area">
+            <div id="banner-image">
+                <img src="/banner.png" />
+            </div>
+
+            <div id="banner-profile">
+                {isAdmin
                     ? <>
-                        <span style={{ color: "red" }}>Administrator</span>
-                        <br />
-                        <Link to="/profile">{firstName} {lastName}</Link>
+                        <span className="admin">Administrator</span>
                         <br />
                     </>
                     :
+                    <br />
+                }
+
+                {isLoggedIn &&
                     <>
-                        <span>User</span>
-                        <br />
                         <Link to="/profile">{firstName} {lastName}</Link>
                         <br />
                     </>
-                : ""
-            }
+                }
 
-            {utils.getCurrentDate()}
-            <br />
+                {utils.getCurrentDate()}
 
-            <img src="/banner.png" />
+                {isLoggedIn &&
+                    <>
+                        <br />
+                        <button
+                            className="button" type="button" onMouseUp={signOut}
+                            style={{ marginTop: "25px" }}
+                            >
+                            Logout
+                        </button>
+                    </>
+                }
+                <br />
+            </div>
         </div>
     )
 }

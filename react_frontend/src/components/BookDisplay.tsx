@@ -8,8 +8,6 @@ interface Props {
 
 export default function BookDisplay(props: Props) {
 
-    // todo add pictures
-
     // todo add current storage location
 
     const authors = utils.makeStringFromArray(props.book.authors)
@@ -21,8 +19,6 @@ export default function BookDisplay(props: Props) {
             <strong>Authors:</strong> {authors}
             <br />
             <strong>ISBN:</strong> {props.book.isbn}
-            <br />
-            <strong>Inventory Serial:</strong> {props.book.inventorySerial}
             <br />
             
             {props.book.edition && <>
@@ -40,6 +36,9 @@ export default function BookDisplay(props: Props) {
                 <br />
             </>}
             
+            <br />
+            <strong>Inventory Serial:</strong> {props.book.inventorySerial}
+            <br />
             <strong>Current Holder:</strong> {props.book.currentHolder ? props.book.currentHolder : "Available for checkout"}
             <br />
             <br />

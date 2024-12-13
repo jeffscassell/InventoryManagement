@@ -9,8 +9,6 @@ interface Props {
 
 export default function EquipmentDisplay(props: Props) {
 
-    // todo add pictures
-
     // todo add current storage location
 
 
@@ -27,14 +25,15 @@ export default function EquipmentDisplay(props: Props) {
             <br />
             <strong>Type:</strong> {props.equipment.type}
             <br />
-            <strong>Inventory Serial:</strong> {props.equipment.inventorySerial}
-            <br />
 
             {features && <>
-                <strong>Features:</strong> <ul>{features}</ul>
+                <strong>Features:</strong> <ul id="features">{features}</ul>
                 <br />
             </>}
 
+            <br />
+            <strong>Inventory Serial:</strong> {props.equipment.inventorySerial}
+            <br />
             <strong>Current Holder:</strong> {props.equipment.currentHolder ? props.equipment.currentHolder : "Available for checkout"}
             <br />
             <br />

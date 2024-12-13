@@ -13,6 +13,7 @@ interface Props {
 export default function AuthorizationRequired({ adminRequired = false }: Props) {
 
     const { authorization } = useAuthorization()
+    const isLoggedIn = authorization?.accessToken
 
     // grab the URL of where the user was attempting to navigate to,
     // in case they need to be redirected to login, for a seamless
@@ -22,7 +23,7 @@ export default function AuthorizationRequired({ adminRequired = false }: Props) 
 
 
     // user is not logged in
-    if (!authorization?.accessToken) {
+    if (!isLoggedIn) {
         // replace the browser's original attempted URL navigation with this next login page,
         // to avoid recursive back navigation to the login page (e.g., prevent going back to the same page
         // that redirects to /login over and over)

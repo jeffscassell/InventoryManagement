@@ -43,10 +43,10 @@ export default function AddBook() {
     const authorsListElements = authors.length > 0
         ?
             <>{authors.map(author => (
-                <li key={author} style={{marginBottom: "5px" }}>
+                <li key={author}>
                     {author} <button
                         onMouseUp={() => removeAuthor(author)} disabled={isSubmitted}
-                        style={{ marginLeft: "20px" }}
+                        className="x-button"
                         >
                             x
                         </button>
@@ -274,11 +274,11 @@ export default function AddBook() {
             </ol>
             <br />
 
-            <Text id="edition" value={formData.edition} label="Book Edition" onChange={handleFormChange} autoComplete="off" disabled={isSubmitted} />
-            <br />
-
             <Text id="isbn" value={formData.isbn} label="ISBN" onChange={handleFormChange} autoComplete="off" required={true} disabled={isSubmitted} />
             {errors.isbn && <span style={{ color: "red" }}>{errors.isbn}</span>}
+            <br />
+
+            <Text id="edition" value={formData.edition} label="Book Edition" onChange={handleFormChange} autoComplete="off" disabled={isSubmitted} />
             <br />
 
             <Text id="year" value={formData.year} label="Publishing Year" onChange={handleFormChange} autoComplete="off" disabled={isSubmitted} />

@@ -33,6 +33,7 @@ export default function Email(props: Props) {
                 onChange={props.onChange}
                 autoComplete={autoComplete}
                 id={props.id}
+                className="text-input"
                 disabled={disabled}
             />
         </div>

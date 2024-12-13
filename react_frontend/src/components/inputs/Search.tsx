@@ -38,6 +38,7 @@ export default function Search(props: Props) {
                 onChange={props.onChange}
                 autoComplete={autoComplete}
                 id={props.id}
+                className="text-input"
                 list={props.id + "datalist"}
                 disabled={disabled}
             />

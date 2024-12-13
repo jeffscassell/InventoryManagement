@@ -42,7 +42,6 @@ export default function AddEquipment() {
                 id={feature.name} checked={feature.checked} label={feature.name}
                 onChange={handleFeatureChange} disabled={isSubmitted}
             />
-            <br />
         </div>
     ))
 
@@ -209,53 +208,47 @@ export default function AddEquipment() {
     return (
         <>
             {feedback && <p style={{ color: "red" }}>{feedback}</p>}
+            <Text
+                label="Equipment Name" value={formData.name} id="name" onChange={handleFormChange}
+                required={true} autoComplete="off"
+            />
+            <br />
 
-            <form onSubmit={handleSubmit}>
-                <Text
-                    label="Equipment Name" value={formData.name} id="name" onChange={handleFormChange}
-                    required={true} autoComplete="off"
-                />
-                <br />
-                <br />
+            <Search
+                label="Manufacturer" value={formData.manufacturer} id="manufacturer" onChange={handleFormChange}
+                autoComplete="off" list={manufacturers} required={true}
+            />
+            <br />
 
-                <Search
-                    label="Manufacturer" value={formData.manufacturer} id="manufacturer" onChange={handleFormChange}
-                    autoComplete="off" list={manufacturers} required={true}
-                />
-                <br />
-                <br />
+            <Search
+                label="Equipment Type" value={formData.type} id="type" onChange={handleFormChange}
+                autoComplete="off" list={equipmentTypes} required={true}
+            />
+            <br />
 
-                <Search
-                    label="Equipment Type" value={formData.type} id="type" onChange={handleFormChange}
-                    autoComplete="off" list={equipmentTypes} required={true}
-                />
-                <br />
-                <br />
+            <label htmlFor="description">Description</label>
+            <textarea
+                cols={50}
+                rows={6}
+                id="description"
+                name="description"
+                value={formData.description}
+                onChange={handleFormChange}
+                autoComplete="off"
+                disabled={isSubmitted}
+            />
+            <br />
 
-                <label htmlFor="description">Description</label>
-                <br />
-                <textarea
-                    cols={50}
-                    rows={6}
-                    id="description"
-                    name="description"
-                    value={formData.description}
-                    onChange={handleFormChange}
-                    autoComplete="off"
-                    disabled={isSubmitted}
-                />
-                <br />
-                <br />
-
+            <form onSubmit={addNewFeature}>
                 <Text
                     label="Add a Feature" id="newFeature" value={newFeature} disabled={isSubmitted}
                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewFeature(e.target.value)}
                 />
-                <button type="button" onMouseUp={addNewFeature} disabled={isSubmitted}>Add New</button>
+                <button style={{marginLeft: "10px" }} disabled={isSubmitted}>Add New</button>
                 <br />
                 <br />
 
-                <h5>Active Features</h5>
+                <h3>Active Features</h3>
                 {features.length > 0
                     ?
                     <>
@@ -264,14 +257,16 @@ export default function AddEquipment() {
                     :
                     "Error: no features found!"
                 }
-                <br />
+            </form>
+            <br />
 
+            <form onSubmit={handleSubmit}>
                 <Text
                     id="quantity" value={formData.quantity} label="Quantity to Add" required={true} autoComplete="off" disabled={isSubmitted}
                     onChange={handleFormChange}
                 />
-                <button disabled={isSubmitted}>Add to Inventory</button>
-                <button type="button" onMouseUp={handleClear} disabled={!isSubmitted}>Clear</button>
+                <button style={{marginLeft: "10px" }} disabled={isSubmitted}>Add to Inventory</button>
+                <button style={{marginLeft: "10px" }} type="button" onMouseUp={handleClear} disabled={!isSubmitted}>Clear</button>
                 {errors.quantity &&
                     <>
                         <br />

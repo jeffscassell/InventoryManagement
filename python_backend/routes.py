@@ -16,7 +16,7 @@ from python_backend.controllers import authenticationController, itemController,
 
 @app.route("/authenticate", methods=["POST"])
 def login():
-    return authenticationController.handleLogin(database)
+    return authenticationController.handleLogin()
 
 
 @app.route("/refresh", methods=["GET"])

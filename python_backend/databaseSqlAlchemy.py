@@ -51,18 +51,14 @@ class SqlAlchemyDatabase(Database):
             "firstName": "Tyler",
             "lastName": "Durden",
             "phone": "2105551234",
-            "password": "Apassword!1",
-            "isAdmin": True,
-            "isFrozen": False
+            "password": "Apassword!1"
         }
         baseUser = {
             "email": "john.smith@utsa.edu",
             "firstName": "John",
             "lastName": "Smith",
             "phone": "(210) 555-1234",
-            "password": "Apassword!1",
-            "isAdmin": False,
-            "isFrozen": False
+            "password": "Apassword!1"
         }
         book = {
             "title": "A Book Title",
@@ -84,6 +80,10 @@ class SqlAlchemyDatabase(Database):
         }
         with app.app_context():
             self.addUser(adminUser)
+            user = User.query.filter_by(email=adminUser["email"]).first()
+            if user:
+                self.updateUserAdmin(user.id, True)
+            
             self.addUser(baseUser)
             self.addNewItems(ItemTypes.BOOK, 2, book)
             self.addNewItems(ItemTypes.DEVICE, 3, device)
@@ -114,6 +114,7 @@ class SqlAlchemyDatabase(Database):
         user.login()
         db.session.commit()
         return user.getDictionary()
+    
     
     def addUser(self, user: dict) -> None:
         validator = AttributeValidator(user)

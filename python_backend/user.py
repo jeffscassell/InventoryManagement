@@ -6,7 +6,8 @@ class User():
     lastName: str
     email: str
     phone: str
-    isAdmin: bool  # user does/doesn't have admin privileges
+    records: str | None
+    isAdmin: bool
     isFrozen: bool
 
 
@@ -17,12 +18,14 @@ class User():
                 email: str,
                 phone: str,
                 isAdmin: bool,
-                isFrozen: bool
+                isFrozen: bool,
+                records: str | None = None,
         ):
         self.id = id
         self.firstName = firstName
         self.lastName = lastName
         self.email = email
         self.phone = phone
+        self.records = records
         self.isAdmin = isAdmin
         self.isFrozen = isFrozen

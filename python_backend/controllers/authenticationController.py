@@ -2,7 +2,7 @@ from flask import request, make_response, Response, jsonify
 from http import HTTPStatus
 import jwt
 
-from python_backend.databaseAbstract import Database
+from python_backend import database
 from python_backend.apiFunctions import (
     makeMessage,
     returnDatabaseConnectionError,
@@ -16,7 +16,7 @@ from python_backend.labTypes import UserDict, JwtToken
 
 
 
-def handleLogin(database: Database):
+def handleLogin():
     userFormData = request.get_json()  # parse the data being sent from frontend into JSON
 
     if (not isinstance(userFormData, dict)):

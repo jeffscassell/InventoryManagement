@@ -24,6 +24,7 @@ class UserDict(dict):
     lastName: str
     email: str
     phone: str
+    records: str
     isAdmin: bool
     isFrozen: bool
 

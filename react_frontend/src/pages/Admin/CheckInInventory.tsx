@@ -1,7 +1,6 @@
 import React from 'react'
-import { useNavigate } from 'react-router-dom'
 
-import Text from '../../components/inputs/Text'
+import ItemDetail from '../ItemDetail'
 
 
 
@@ -10,26 +9,51 @@ export default function CheckInInventory() {
     // todo convert to a layout so that it's easier to checkin lots of inventory without having to
         // back navigate constantly
 
+    const [search, setSearch] = React.useState("")
     const [serial, setSerial] = React.useState("")
-    const navigate = useNavigate()
+    const [load, setLoad] = React.useState(false)
 
 
     function handleSubmit(event: React.FormEvent) {
         event.preventDefault()
 
-        navigate(`/item/${serial}`)
+        setSerial(`ICF-${search}`)
+        setSearch("")
+        setLoad(true)
     }
+
+    React.useEffect(() => {
+        if (load === true)
+            setLoad(false)
+    }, [load])
 
 
     return (
-        <div>
-            <form onSubmit={handleSubmit}>
-                <Text
-                    id="inventorySerial" label="Inventory Serial" value={serial} autoComplete="off" required={true}
-                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSerial(e.target.value)}
-                />
-                <button>Submit</button>
-            </form>
+        <div id="checkin-layout">
+            <div id="checkin-search">
+                <form onSubmit={handleSubmit}>
+                    Inventory Serial:
+                    <br />
+                    ICF-
+                    <input
+                        type="text"
+                        id="search" value={search} autoComplete="off" required={true}
+                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearch(e.target.value)}
+                    />
+                    <button style={{ marginLeft: "15px" }}>Submit</button>
+                </form>
+            </div>
+
+            <hr />
+
+            <div id="checkin-content">
+                {/* <Outlet /> */}
+
+                {serial && !load
+                    ? <ItemDetail serial={serial} />
+                    : "Item not found!"
+                }
+            </div>
         </div>
     )
 }

@@ -299,3 +299,36 @@ class AttributeValidator():
 
         self.__checkForErrors()
         return self.attributes
+
+
+    @staticmethod
+    def _capitalizeAsTitle(title: str) -> str:
+        """ Capitalize any passed string with title formatting. """
+
+        articles = ["a", "an", "the"]
+        coordConjunctions = ["for", "and", "but", "yet", "or", "nor", "if", "vs"]
+        prepositions = ["as", "at", "by", "of", "to", "on", "off", "with", "without", "in", "per", "via"]
+        lowercaseList = articles + coordConjunctions + prepositions
+
+        wordList = title.split()
+        numberOfWords = len(wordList)
+
+        # Uppercase first and last words in title
+        if numberOfWords > 0:
+            if numberOfWords == 1:  # Prevents doing extra work if the title is only a single word
+                wordList[0] = wordList[0][:1].upper() + wordList[0][1:]
+            else:
+                wordList[0] = wordList[0][:1].upper() + wordList[0][1:]
+                wordList[-1] = wordList[-1][:1].upper() + wordList[-1][1:]
+        
+        # Lowercase or uppercase relevant words in title
+        i = 1  # Skips the first word in the title
+        if numberOfWords > 2:
+            for _ in range(numberOfWords - 2):  # Skips the last word in the title and accounts for off-by-one
+                if wordList[i].lower() in lowercaseList:
+                    wordList[i] = wordList[i].lower()
+                else:
+                    wordList[i] = wordList[i][:1].upper() + wordList[i][1:]
+                i += 1
+
+        return " ".join(wordList)

@@ -18,7 +18,7 @@ export default function Profile() {
     // TODO add change phone number link
 
     return (
-        <div>
+        <div id="profile">
             Name: {lastName}, {firstName}
             <br />
 

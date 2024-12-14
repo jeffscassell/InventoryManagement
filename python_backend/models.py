@@ -87,7 +87,7 @@ class User(db.Model):
             "email": self.email,
             "firstName": self.first_name,
             "lastName": self.last_name,
-            "records": self.records.count() if self.records.all() else None,
+            "records": self.records.count(),
             "phone": self.phone,
             "isAdmin": self.is_admin,
             "isFrozen": self.is_frozen

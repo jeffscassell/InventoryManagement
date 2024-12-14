@@ -6,7 +6,7 @@ class User():
     lastName: str
     email: str
     phone: str
-    records: str | None
+    records: str
     isAdmin: bool
     isFrozen: bool
 
@@ -19,7 +19,7 @@ class User():
                 phone: str,
                 isAdmin: bool,
                 isFrozen: bool,
-                records: str | None = None,
+                records: str = "",
         ):
         self.id = id
         self.firstName = firstName

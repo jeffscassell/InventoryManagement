@@ -55,6 +55,10 @@ export interface Record {
     daysRemaining: number | null
 }
 
+export interface OverdueRecord extends Record {
+    user: User
+}
+
 export type InventoryItem = Book | Device | Equipment | Cable
 export type ItemGroup = BookGroup | DeviceGroup | EquipmentGroup | CableGroup
 

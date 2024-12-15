@@ -2,17 +2,22 @@ import React from 'react'
 import { jwtDecode } from 'jwt-decode'
 
 import PaginatedRecords from '../components/PaginatedRecords'
-import { AccessToken } from '../types'
-import { Record } from '../types'
+import { AccessToken, Record, OverdueRecord } from '../types'
 import useAxiosPrivate from '../hooks/useAxiosPrivate'
 import useAuthorization from '../hooks/useAuthorization'
+import ItemDetail from './ItemDetail'
 
 
 
 export default function Home() {
 
+    // todo add focus onto ItemDetail after it's selected (to prevent screen
+    // jerk between selections)
+
     const [records, setRecords] = React.useState<Record[]>([])
-    const [overdueRecords, setOverdueRecords] = React.useState<Record[]>([])
+    const [overdueRecords, setOverdueRecords] = React.useState<OverdueRecord[]>([])
+    const [serial, setSerial] = React.useState("")
+    const [isLoading, setIsLoading] = React.useState(false)
     const [isAdmin, setIsAdmin] = React.useState(false)
     const [isDisabled, setIsDisabled] = React.useState(true)
     const [days, setDays] = React.useState("")
@@ -20,9 +25,21 @@ export default function Home() {
     const { authorization } = useAuthorization()
     const axiosPrivate = useAxiosPrivate()
 
-    const DAYS_REGEX = /^[0-9]{1,365}$/
+    const DAYS_REGEX = /^[0-9]{1,3}$/
 
+    let overdueElements
+    if (overdueRecords.length > 0) {
+        overdueElements = overdueRecords.map(record => (
+            <li key={`${record.userId}-${record.name}`}>
+                <strong>{record.user.firstName} {record.user.lastName}: </strong>
+                {record.name} ({record.daysRemaining} days) <button type="button" onMouseUp={() => selectSerial(record.inventorySerial)}>Select</button>
+            </li>
+        ))
+    }
 
+    //========
+    // Effects
+    //========
 
     React.useEffect(() => {
         fetchOpenRecords()
@@ -33,10 +50,12 @@ export default function Home() {
         }
     }, [])
 
+
     React.useEffect(() => {
         if (isAdmin)
             fetchOverdueRecords()
     }, [isAdmin])
+
 
     React.useEffect(() => {
         if (DAYS_REGEX.test(days))
@@ -45,6 +64,15 @@ export default function Home() {
             setIsDisabled(true)
     }, [days])
 
+
+    React.useEffect(() => {
+        if (isLoading === true)
+            setIsLoading(false)
+    }, [isLoading])
+
+    //==========
+    // Functions
+    //==========
 
     async function fetchOpenRecords() {
         try {
@@ -65,11 +93,18 @@ export default function Home() {
 
         try {
             const response = await axiosPrivate.get(`/records/overdue${urlPart}`)
-            const adminRecords = response.data
-            setOverdueRecords(adminRecords)
+            const adminRecords: OverdueRecord[] = response.data
+            const sortedRecords = adminRecords.sort((a, b) => a.user.lastName < b.user.lastName ? -1 : 1)
+            setOverdueRecords(sortedRecords)
         } catch (error) {
             console.error(error)
         }
+    }
+
+
+    function selectSerial(serial: string) {
+        setSerial(serial)
+        setIsLoading(true)
     }
 
 
@@ -84,6 +119,9 @@ export default function Home() {
         fetchOverdueRecords()
     }
     
+    //==========
+    // Component
+    //==========
 
     return (
         <div id="home">
@@ -124,9 +162,20 @@ export default function Home() {
                     <br />
                     
                     <div className="home-data">
-                        {overdueRecords.length > 0
+                        {/* {overdueRecords.length > 0
                             ? <PaginatedRecords data={overdueRecords} rowsPerPage={10} hideCheckedIn={true} />
                             : "No records!"
+                        } */}
+
+                        {overdueRecords.length > 0
+                            ? <ul>
+                                {overdueElements}
+                            </ul>
+                            : "No records!"
+                        }
+
+                        {serial && !isLoading &&
+                            <ItemDetail serial={serial} />
                         }
                     </div>
                     <br />

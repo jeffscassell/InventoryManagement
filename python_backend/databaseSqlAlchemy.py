@@ -556,7 +556,15 @@ class SqlAlchemyDatabase(Database):
         
     def readRecordsOverdueInNumDays(self, days: int) -> list[dict[str, None|str|datetime.datetime|int]]:
         records = Record.getOverdueInNumDays(days)
-        return [record.getDictionary() for record in records]
+        # dictionaries = [record.getDictionary() for record in records]
+        
+        dictionaries = []
+        for record in records:
+            dictEntry = record.getDictionary()
+            dictEntry["user"] = record.user.getDictionary()
+            dictionaries.append(dictEntry)
+            
+        return dictionaries
     
     #=====
     # Misc

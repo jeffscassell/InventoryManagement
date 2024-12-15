@@ -35,7 +35,7 @@ export default function Banner() {
     return (
         <div id="banner-area">
             <div id="banner-image">
-                <img src="/banner.png" />
+                <Link to="/"><img src="/banner.png" /></Link>
             </div>
 
             <div id="banner-profile">

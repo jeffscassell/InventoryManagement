@@ -52,7 +52,7 @@ export default function PaginatedRecords(props: Props) {
     }
 
     function handleRowClick(recordId: string) {
-        navigate(`/record/${Number(recordId)}`)
+        navigate(`/record/${recordId}`)
     }
 
 

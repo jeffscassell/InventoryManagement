@@ -78,6 +78,8 @@ def handleInventoryItem(user: User, type: str, id: int):
     E.g., retrieve information on all copies of the "Linux Basics for Hackers" book.
     """
     
+    # todo handle entry already exists error
+    
     if (not type in ItemTypes):
         return makeMessage("Invalid item type"), HTTPStatus.BAD_REQUEST
     
@@ -151,28 +153,24 @@ def inventory(user: User):
     # TODO implement caching (use a global to track when any of the items change to clear cache, or modify cache directly with change)
     
     # fetch all book groups
-    bookGroups = None
     try:
         bookGroups = database.readAllItemGroupsByType(ItemTypes.BOOK)
     except DatabaseConnectionError:
         returnDatabaseConnectionError()
         
     # fetch all device groups
-    deviceGroups = None
     try:
         deviceGroups = database.readAllItemGroupsByType(ItemTypes.DEVICE)
     except DatabaseConnectionError:
         returnDatabaseConnectionError()
     
     # fetch all equipment groups
-    equipmentGroups = None
     try:
         equipmentGroups = database.readAllItemGroupsByType(ItemTypes.EQUIPMENT)
     except DatabaseConnectionError:
         returnDatabaseConnectionError()
         
     # fetch all cable groups
-    cableGroups = None
     try:
         cableGroups = database.readAllItemGroupsByType(ItemTypes.CABLE)
     except DatabaseConnectionError:
@@ -198,13 +196,15 @@ def checkInItem(user: User, serial: str):
     if (not user.isAdmin):
         return {}, HTTPStatus.FORBIDDEN
     
-    if (serial):
-        try:
-            database.checkIn(serial)
-        except NotFoundError:
-            return {}, HTTPStatus.NOT_FOUND
+    if not serial:
+        return {}, HTTPStatus.NOT_FOUND
         
-        return {}, HTTPStatus.OK
+    try:
+        database.checkIn(serial)
+    except NotFoundError:
+        return {}, HTTPStatus.NOT_FOUND
+    
+    return {}, HTTPStatus.OK
 
 
 @app.route("/checkOut/<string:serial>", methods=["POST"])

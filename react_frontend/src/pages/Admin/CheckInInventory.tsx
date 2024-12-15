@@ -6,11 +6,11 @@ import ItemDetail from '../ItemDetail'
 
 export default function CheckInInventory() {
 
-    // todo convert to a layout so that it's easier to checkin lots of inventory without having to
-        // back navigate constantly
-
     const [search, setSearch] = React.useState("")
     const [serial, setSerial] = React.useState("")
+
+    // this is used so that ItemDetail will be unmounted and remounted between selections,
+    // thus letting it update
     const [load, setLoad] = React.useState(false)
 
 

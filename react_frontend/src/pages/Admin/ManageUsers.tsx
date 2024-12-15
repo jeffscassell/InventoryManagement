@@ -1,22 +1,24 @@
 import React from 'react'
-import { Link } from 'react-router-dom'
-
 import { User } from '../../types'
 import useAxiosPrivate from '../../hooks/useAxiosPrivate'
+import UserRecords from './UserRecords'
 
 
 
 export default function ManageUsers() {
 
+    // todo add focus onto UserRecords after it's selected (to prevent screen
+    // jerk between selections)
     // todo add pagination
-    // todo add the number of records to the records button (e.g., Records (12))
 
     const axiosPrivate = useAxiosPrivate()
     const [users, setUsers] = React.useState<User[]>([])
+    const [userId, setUserId] = React.useState<number>()
+    const [isLoading, setIsLoading] = React.useState(false)
     const [feedback, setFeedback] = React.useState("")
 
     let userElements
-    if (users)
+    if (users.length > 0)
         userElements = users.map(user => {
             const adminTag = <>[<span style={{color: "red"}}>Admin</span>] </>
             
@@ -36,12 +38,18 @@ export default function ManageUsers() {
         fetchUsers()
     }, [])
 
+    React.useEffect(() => {
+        if (isLoading === true)
+            setIsLoading(false)
+    }, [isLoading])
+
 
     async function fetchUsers() {
         try {
             const response = await axiosPrivate.get("/users")
-            const fetchedUsers = response?.data
-            setUsers(fetchedUsers)
+            const fetchedUsers: User[] = response?.data
+            const sortedUsers = fetchedUsers.sort((a, b) => a.lastName < b.lastName ? -1 : 1)
+            setUsers(sortedUsers)
         } catch (error: any) {
             if (!error?.response) {
                 setFeedback("No response from server")
@@ -70,10 +78,10 @@ export default function ManageUsers() {
 
     function generateRecordsButton(user: User) {
         const buttonText = user.records ? `Records (${user.records})` : "Records"
-        
-        return <Link to={`/admin/user-records/${user.id}`}><button>
+
+        return <button onMouseUp={() => selectUser(Number(user.id))}>
             {buttonText}
-        </button></Link>
+        </button>
     }
 
 
@@ -82,6 +90,11 @@ export default function ManageUsers() {
             return <button onMouseUp={() => unFreezeUser(user.id)}>Unfreeze</button>
         else
             return <button onMouseUp={() => freezeUser(user.id)}>Freeze</button>
+    }
+
+    function selectUser(userId: number) {
+        setUserId(userId)
+        setIsLoading(true)
     }
 
     
@@ -124,17 +137,30 @@ export default function ManageUsers() {
         fetchUsers()
     }
 
+    //==========
+    // Component
+    //==========
 
     return (
-        <div>
+        <div id="manage-users">
             {feedback && <p style={{ color: "red" }}>{feedback}</p>}
 
-            <ul>
-                {userElements
-                    ? userElements
-                    : <li>None</li>
+            <div id="manage-users-top">
+                <ul>
+                    {users.length > 0 && userElements
+                        ? userElements
+                        : <li>No users found!</li>
+                    }
+                </ul>
+            </div>
+
+            <hr />
+            
+            <div id="manage-users-bottom">
+                {userId && !isLoading &&
+                    <UserRecords userId={userId} />
                 }
-            </ul>
+            </div>
         </div>
     )
 }

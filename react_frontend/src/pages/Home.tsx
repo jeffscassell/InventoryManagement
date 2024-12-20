@@ -31,7 +31,7 @@ export default function Home() {
     if (overdueRecords.length > 0) {
         overdueElements = overdueRecords.map(record => (
             <li key={`${record.userId}-${record.name}`}>
-                <strong>{record.user.firstName} {record.user.lastName}: </strong>
+                <strong>{record.user.firstName} {record.user.lastName}</strong> ({record.user.email}):{" "}
                 {record.name} ({record.daysRemaining} days) <button type="button" onMouseUp={() => selectSerial(record.inventorySerial)}>Select</button>
             </li>
         ))

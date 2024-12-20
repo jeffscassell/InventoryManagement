@@ -78,10 +78,10 @@ export default function UserRecords(props: Props) {
                     <br />
                     <strong>Account Frozen:</strong> {user.isFrozen ? "Yes" : "No"}
                     <br />
-                    <br />
                 </>
                 : "User not found!"
             }
+            <br />
 
             {records.length > 0
                 ? <PaginatedRecords data={records} rowsPerPage={25} />

@@ -17,8 +17,11 @@ interface AuthContextType {
 
 
 
-// create *empty* context for other components to use
-export const AuthorizationContext = React.createContext<AuthContextType>({}) // TODO figure out how to fix this type checking error...
+// create *empty*, not-functional-yet context for other components to use
+export const AuthorizationContext = React.createContext<AuthContextType>({
+    authorization: { accessToken: "" },
+    setAuthorization: () => {}
+})
 
 
 // component to provide the context to sub-components (children) wrapped by this one

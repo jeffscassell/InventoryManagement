@@ -2,33 +2,35 @@ import { User, UserAuthentication } from "./types"
 
 
 
-const userToken = {
-	"user": {
-		"id": "0",
-		"firstName": "John",
-		"lastName": "Smith",
-		"phone": "(210) 555-4321",
-		"isAdmin": false,
-		"isFrozen": false
-	},
-	"exp": "2024-10-31 16:45:00:0000",
-	"iat": "2024-10-31 16:30:00:0000",
-	"sub": "access"
-}
+// const userToken = {
+// 	"user": {
+// 		"id": "0",
+// 		"firstName": "John",
+// 		"lastName": "Smith",
+// 		"phone": "(210) 555-4321",
+// 		"isAdmin": false,
+// 		"isFrozen": false,
+// 		"records": "0"
+// 	},
+// 	"exp": "2024-10-31 16:45:00:0000",
+// 	"iat": "2024-10-31 16:30:00:0000",
+// 	"sub": "access"
+// }
 
-const adminToken = {
-	"user": {
-		"id": "0",
-		"firstName": "Tyler",
-		"lastName": "Durden",
-		"phone": "(210) 555-1234",
-		"isAdmin": true,
-		"isFrozen": false
-	},
-	"exp": "2024-10-31 16:45:00:0000",
-	"iat": "2024-10-31 16:30:00:0000",
-	"sub": "access"
-}
+// const adminToken = {
+// 	"user": {
+// 		"id": "0",
+// 		"firstName": "Tyler",
+// 		"lastName": "Durden",
+// 		"phone": "(210) 555-1234",
+// 		"isAdmin": true,
+// 		"isFrozen": false,
+// 		"records": "1"
+// 	},
+// 	"exp": "2024-10-31 16:45:00:0000",
+// 	"iat": "2024-10-31 16:30:00:0000",
+// 	"sub": "access"
+// }
 
 export const authenticatedUsers: UserAuthentication[] = [
 	{
@@ -48,7 +50,8 @@ export const users: User[] = [
 		lastName: "Durden",
 		phone: "210.555.1234",
 		isAdmin: true,
-		isFrozen: false
+		isFrozen: false,
+		records: "0"
 	}, {
 		id: "1",
 		email: "john.smith@utsa.edu",
@@ -56,7 +59,8 @@ export const users: User[] = [
 		lastName: "Smith",
 		phone: "210.555.1234",
 		isAdmin: false,
-		isFrozen: false
+		isFrozen: false,
+		records: "3"
 	}, {
 		id: "2",
 		email: "jane.doe@utsa.edu",
@@ -64,7 +68,8 @@ export const users: User[] = [
 		lastName: "Doe",
 		phone: "210.555.1234",
 		isAdmin: false,
-		isFrozen: false
+		isFrozen: false,
+		records: "0"
 	}, {
 		id: "3",
 		email: "edward.norton@utsa.edu",
@@ -72,7 +77,8 @@ export const users: User[] = [
 		lastName: "Norton",
 		phone: "210.555.1234",
 		isAdmin: false,
-		isFrozen: false
+		isFrozen: false,
+		records: "0"
 	}, {
 		id: "4",
 		email: "margot.robbie@utsa.edu",
@@ -80,6 +86,7 @@ export const users: User[] = [
 		lastName: "Robbie",
 		phone: "210.555.1234",
 		isAdmin: false,
-		isFrozen: true
+		isFrozen: true,
+		records: "0"
 	}
 ]

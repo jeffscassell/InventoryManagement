@@ -7,7 +7,7 @@ export default function useRefreshToken() {
     const { setAuthorization } = useAuthorization()
 
     async function refresh() {
-        const response = await axios.get("/refresh",
+        const response = await axios.get("/api/refresh",
             { withCredentials: true }
         )
         

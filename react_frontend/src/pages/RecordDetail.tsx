@@ -20,7 +20,7 @@ export default function RecordDetail() {
 
     async function getRecord() {
         try {
-            const response = await axiosPrivate.get(`/records/${recordId}`)
+            const response = await axiosPrivate.get(`/api/records/${recordId}`)
             const fetchedRecord = response.data
             setRecord(fetchedRecord)
         } catch (error: any) {

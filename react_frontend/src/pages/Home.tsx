@@ -76,7 +76,7 @@ export default function Home() {
 
     async function fetchOpenRecords() {
         try {
-            const response = await axiosPrivate.get("/records")
+            const response = await axiosPrivate.get("/api/records")
             const records = response.data
             setRecords(records)
         } catch (error) {
@@ -92,7 +92,7 @@ export default function Home() {
         }
 
         try {
-            const response = await axiosPrivate.get(`/records/overdue${urlPart}`)
+            const response = await axiosPrivate.get(`/api/records/overdue${urlPart}`)
             const adminRecords: OverdueRecord[] = response.data
             const sortedRecords = adminRecords.sort((a, b) => a.user.lastName < b.user.lastName ? -1 : 1)
             setOverdueRecords(sortedRecords)

@@ -35,7 +35,6 @@ export default function Signup() {
     const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@#$!%*?&])[A-Za-z\d@#$!%*?&]{10,}$/
     const PHONE_REGEX = /^\d{3}[-. ]?\d{3}[-. ]?\d{4}$/
 
-    const SIGNUP_URL = "/register"
     const navigate = useNavigate()
 
 
@@ -61,7 +60,7 @@ export default function Signup() {
 
         try {
             await axios.post(
-                SIGNUP_URL,
+                "/api/register",
                 JSON.stringify({
                     email: formData.email,
                     firstName: formData.firstName,

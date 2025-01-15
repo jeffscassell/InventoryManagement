@@ -69,7 +69,7 @@ export default function AddCable() {
 
         try {
             const response = await axiosPrivate.post(
-                `/allItems/${ItemTypes.CABLE}`,
+                `/api/allItems/${ItemTypes.CABLE}`,
                 formData
             )
             const serials = response?.data
@@ -114,7 +114,7 @@ export default function AddCable() {
 
     async function fetchCableTypes() {
         try {
-            const response = await axiosPrivate.get("/cableTypes")
+            const response = await axiosPrivate.get("/api/cableTypes")
             const types = response?.data
             setFetchedCableTypes(types)
         } catch (error: any) {
@@ -129,7 +129,7 @@ export default function AddCable() {
 
     async function fetchUsbConnectors() {
         try {
-            const response = await axiosPrivate.get("/usbConnectors")
+            const response = await axiosPrivate.get("/api/usbConnectors")
             const connectors = response?.data
             setFetchedUsbConnectors(connectors)
         } catch (error: any) {

@@ -1,30 +1,26 @@
-from flask import make_response
-
 from python_backend import app, database
 from python_backend.user import User
-from python_backend.record import Record
-from python_backend.labTypes import ItemTypes, AddressTypes
+from python_backend.labTypes import ItemTypes
 from python_backend.apiFunctions import *
 from python_backend.exceptions import DatabaseConnectionError, NotFoundError
 from python_backend.controllers import authenticationController, itemController, userController
-# todo remove unused imports after development
 
 
 #======================
 # Authentication routes
 #======================
 
-@app.route("/authenticate", methods=["POST"])
+@app.route("/api/authenticate", methods=["POST"])
 def login():
     return authenticationController.handleLogin()
 
 
-@app.route("/refresh", methods=["GET"])
+@app.route("/api/refresh", methods=["GET"])
 def refreshAccessToken():
     return authenticationController.handleAccessTokenRefresh()
 
 
-@app.route("/logout", methods=["POST"])
+@app.route("/api/logout", methods=["POST"])
 def logout():
     return authenticationController.handleLogout()
 
@@ -32,13 +28,13 @@ def logout():
 # User routes
 #============
 
-@app.route("/register", methods=["POST"])
+@app.route("/api/register", methods=["POST"])
 def register():
     return userController.register()
 
 
-@app.route("/users", defaults={"id": None}, methods=["GET"])
-@app.route("/users/<int:id>", methods=["GET", "PATCH", "DELETE"])
+@app.route("/api/users", defaults={"id": None}, methods=["GET"])
+@app.route("/api/users/<int:id>", methods=["GET", "PATCH", "DELETE"])
 @tokenRequired
 def handleUsers(user: User, id: int):
     # admin required for everything
@@ -69,8 +65,8 @@ def handleUsers(user: User, id: int):
 # Inventory routes
 #=================
 
-@app.route("/allItems/<string:type>", defaults={"id": None}, methods=["POST"])  # add a new item group (e.g., 4 new instances of "C Programming" book)
-@app.route("/allItems/<string:type>/<int:id>", methods=["GET", "PATCH", "DELETE"])  # fetch, update, or delete an item group
+@app.route("/api/allItems/<string:type>", defaults={"id": None}, methods=["POST"])  # add a new item group (e.g., 4 new instances of "C Programming" book)
+@app.route("/api/allItems/<string:type>/<int:id>", methods=["GET", "PATCH", "DELETE"])  # fetch, update, or delete an item group
 @tokenRequired
 def handleInventoryItem(user: User, type: str, id: int):
     """
@@ -115,7 +111,7 @@ def handleInventoryItem(user: User, type: str, id: int):
     return makeMessage("Not found"), HTTPStatus.NOT_FOUND
 
 
-@app.route("/singleItem/<string:inventorySerial>", methods=["GET", "PATCH", "DELETE"])
+@app.route("/api/singleItem/<string:inventorySerial>", methods=["GET", "PATCH", "DELETE"])
 @tokenRequired
 def viewItem(user: User, inventorySerial: str):
     """
@@ -141,7 +137,7 @@ def viewItem(user: User, inventorySerial: str):
     return {}, HTTPStatus.NOT_FOUND
 
 
-@app.route("/inventory", methods=["GET"])
+@app.route("/api/inventory", methods=["GET"])
 @tokenRequired
 def inventory(user: User):
     """
@@ -190,7 +186,7 @@ def inventory(user: User):
 # Records/check-in/check-out routes
 #==================================
 
-@app.route("/checkIn/<string:serial>", methods=["POST"])
+@app.route("/api/checkIn/<string:serial>", methods=["POST"])
 @tokenRequired
 def checkInItem(user: User, serial: str):
     if (not user.isAdmin):
@@ -207,7 +203,7 @@ def checkInItem(user: User, serial: str):
     return {}, HTTPStatus.OK
 
 
-@app.route("/checkOut/<string:serial>", methods=["POST"])
+@app.route("/api/checkOut/<string:serial>", methods=["POST"])
 @tokenRequired
 def checkOutItem(user: User, serial: str):
     if user.isFrozen:
@@ -224,8 +220,8 @@ def checkOutItem(user: User, serial: str):
     return {}, HTTPStatus.NOT_FOUND
 
 
-@app.route("/records/all", defaults={"id": None}, methods=["GET"])
-@app.route("/records/user/<int:id>", methods=["GET"])
+@app.route("/api/records/all", defaults={"id": None}, methods=["GET"])
+@app.route("/api/records/user/<int:id>", methods=["GET"])
 @tokenRequired
 def getUserRecords(user: User, id: int):
     """
@@ -257,8 +253,8 @@ def getUserRecords(user: User, id: int):
     return {}, HTTPStatus.NOT_FOUND
 
 
-@app.route("/records/overdue", defaults={"days": -1}, methods=["GET"])
-@app.route("/records/overdue/<int:days>", methods=["GET"])
+@app.route("/api/records/overdue", defaults={"days": -1}, methods=["GET"])
+@app.route("/api/records/overdue/<int:days>", methods=["GET"])
 @tokenRequired
 def getOverdueRecords(user: User, days: int):
     if (not user.isAdmin):
@@ -273,8 +269,8 @@ def getOverdueRecords(user: User, days: int):
     return jsonify(records)
 
 
-@app.route("/records", defaults={"id": None}, methods=["GET"])
-@app.route("/records/<int:id>", methods=["GET", "PATCH", "DELETE"])
+@app.route("/api/records", defaults={"id": None}, methods=["GET"])
+@app.route("/api/records/<int:id>", methods=["GET", "PATCH", "DELETE"])
 @tokenRequired
 def handleRecords(user: User, id: int):
     """
@@ -315,7 +311,7 @@ def handleRecords(user: User, id: int):
 # Routes for misc. list fetching
 #===============================
 
-@app.route("/manufacturers", methods=["GET"])
+@app.route("/api/manufacturers", methods=["GET"])
 @tokenRequired
 def getManufacturers(user: User):
     """ Fetch list of manufacturers. """
@@ -331,7 +327,7 @@ def getManufacturers(user: User):
     return jsonify(manufacturers)
 
 
-@app.route("/features", methods=["GET"])
+@app.route("/api/features", methods=["GET"])
 @tokenRequired
 def getFeatures(user: User):
     """ Fetch list of features. """
@@ -347,7 +343,7 @@ def getFeatures(user: User):
     return jsonify(features)
 
 
-@app.route("/addressTypes", methods=["GET"])
+@app.route("/api/addressTypes", methods=["GET"])
 @tokenRequired
 def getAddressTypes(user: User):
     """ Fetch list of address types (IPv4, MAC, etc.). """
@@ -363,7 +359,7 @@ def getAddressTypes(user: User):
     return jsonify(addressTypes)
 
 
-@app.route("/equipmentTypes", methods=["GET"])
+@app.route("/api/equipmentTypes", methods=["GET"])
 @tokenRequired
 def getEquipmentTypes(user: User):
     """ Fetch list of equipment types. """
@@ -379,7 +375,7 @@ def getEquipmentTypes(user: User):
     return jsonify(equipmentTypes)
 
 
-@app.route("/deviceTypes", methods=["GET"])
+@app.route("/api/deviceTypes", methods=["GET"])
 @tokenRequired
 def getDeviceTypes(user: User):
     """ Fetch list of device types. """
@@ -395,7 +391,7 @@ def getDeviceTypes(user: User):
     return jsonify(deviceTypes)
 
 
-@app.route("/cableTypes", methods=["GET"])
+@app.route("/api/cableTypes", methods=["GET"])
 @tokenRequired
 def getCableTypes(user: User):
     """ Fetch list of cable types. """
@@ -411,7 +407,7 @@ def getCableTypes(user: User):
     return jsonify(cableTypes)
 
 
-@app.route("/usbConnectors", methods=["GET"])
+@app.route("/api/usbConnectors", methods=["GET"])
 @tokenRequired
 def getUsbConnectors(user: User):
     """ Fetch list of device types. """
@@ -427,7 +423,7 @@ def getUsbConnectors(user: User):
     return jsonify(usbConnectors)
 
 
-@app.route("/authors", methods=["GET"])
+@app.route("/api/authors", methods=["GET"])
 @tokenRequired
 def getAuthors(user: User):
     """ Fetch authors list. """

@@ -381,7 +381,7 @@ export default function Inventory() {
     //! in the useEffect at the top
     async function fetchItemGroups() {
         try {
-            const response = await axiosPrivate.get("/inventory")
+            const response = await axiosPrivate.get("/api/inventory")
             const itemGroups = response.data?.itemGroups
             setItemGroups(itemGroups)
         } catch (error: any) {
@@ -397,7 +397,7 @@ export default function Inventory() {
     // fetch all instances of a single item
     async function fetchItems(itemType: string, itemId: string) {
         try {
-            const response = await axiosPrivate.get(`/allItems/${itemType}/${itemId}`)
+            const response = await axiosPrivate.get(`/api/allItems/${itemType}/${itemId}`)
             const items = response.data
             setItems(items)
         } catch (error: any) {

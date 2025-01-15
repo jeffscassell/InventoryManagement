@@ -46,7 +46,7 @@ export default function ManageUsers() {
 
     async function fetchUsers() {
         try {
-            const response = await axiosPrivate.get("/users")
+            const response = await axiosPrivate.get("/api/users")
             const fetchedUsers: User[] = response?.data
             const sortedUsers = fetchedUsers.sort((a, b) => a.lastName < b.lastName ? -1 : 1)
             setUsers(sortedUsers)
@@ -117,7 +117,7 @@ export default function ManageUsers() {
     async function modifyUser(userId: string, property: string, state: boolean) {
         try {
             await axiosPrivate.patch(
-                `/users/${userId}`,
+                `/api/users/${userId}`,
                 {
                     "property": property,
                     "state": state

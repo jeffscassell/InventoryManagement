@@ -77,7 +77,7 @@ export default function AddDevice() {
 
     async function fetchDatalist(data: string): Promise<string[]> {
         try {
-            const response = await axiosPrivate.get(`/${data}`)
+            const response = await axiosPrivate.get(`/api/${data}`)
             const fetchedData = response?.data
             return fetchedData
         } catch (error: any) {
@@ -218,7 +218,7 @@ export default function AddDevice() {
             return
 
         try {
-            const response = await axiosPrivate.post(`/allItems/${ItemTypes.DEVICE}`, formData)
+            const response = await axiosPrivate.post(`/api/allItems/${ItemTypes.DEVICE}`, formData)
             const serials = response?.data
             setInventorySerials(serials)
         } catch (error: any) {

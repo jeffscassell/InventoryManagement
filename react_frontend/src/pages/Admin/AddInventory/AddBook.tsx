@@ -77,7 +77,7 @@ export default function AddBook() {
 
     async function fetchAuthors() {
         try {
-            const response = await axiosPrivate.get("/authors")
+            const response = await axiosPrivate.get("/api/authors")
             const authors = response?.data
             setFetchedAuthors(authors)
         } catch (error: any) {
@@ -100,7 +100,7 @@ export default function AddBook() {
         
         try {
             const response = await axiosPrivate.post(
-                `/allItems/${ItemTypes.BOOK}`,
+                `/api/allItems/${ItemTypes.BOOK}`,
                 formData
             )
             const serials = response?.data

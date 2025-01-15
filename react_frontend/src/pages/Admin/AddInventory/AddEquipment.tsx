@@ -51,16 +51,14 @@ export default function AddEquipment() {
 
     React.useEffect(() => {
         fetchFeatures()
-
         fetchManufacturers()
-
         fetchEquipmentTypes()
     }, [])
 
 
     async function fetchDatalist(data: string): Promise<string[]> {
         try {
-            const response = await axiosPrivate.get(`/${data}`)
+            const response = await axiosPrivate.get(`/api/${data}`)
             const fetchedData = response?.data
             return fetchedData
         } catch (error: any) {
@@ -140,7 +138,7 @@ export default function AddEquipment() {
 
         try {
             const response = await axiosPrivate.post(
-                `/allItems/${ItemTypes.EQUIPMENT}`,
+                `/api/allItems/${ItemTypes.EQUIPMENT}`,
                 formData
             )
             const serials = response?.data

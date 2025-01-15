@@ -33,7 +33,7 @@ export default function Login() {
 
         try {
             const response = await axios.post(
-                "/authenticate",
+                "/api/authenticate",
                 JSON.stringify({ email: formData.email, password: formData.password }),
                 {
                     headers: {"Content-Type": "application/json" },

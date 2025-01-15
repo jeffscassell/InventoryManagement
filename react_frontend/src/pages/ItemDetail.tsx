@@ -76,7 +76,7 @@ export default function ItemDetail(props: Props) {
 
     async function fetchItem() {
         try {
-            const response = await axiosPrivate.get(`/singleItem/${itemSerial?.toUpperCase()}`)
+            const response = await axiosPrivate.get(`/api/singleItem/${itemSerial?.toUpperCase()}`)
             setItem(response.data)
         } catch (error: any) {
             if (!error?.response)
@@ -91,7 +91,7 @@ export default function ItemDetail(props: Props) {
         setFeedback("")
 
         try {
-            await axiosPrivate.post(`/checkOut/${serial}`)
+            await axiosPrivate.post(`/api/checkOut/${serial}`)
         } catch (error: any) {
             if (!error?.response)
                 setFeedback("No response from server")
@@ -107,7 +107,7 @@ export default function ItemDetail(props: Props) {
         setFeedback("")
 
         try {
-            await axiosPrivate.post(`/checkIn/${serial}`)
+            await axiosPrivate.post(`/api/checkIn/${serial}`)
         } catch (error: any) {
             if (!error?.response)
                 setFeedback("No response from server")

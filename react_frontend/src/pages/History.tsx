@@ -18,7 +18,7 @@ export default function History() {
 
     async function getAllRecords() {
         try {
-            const response = await axiosPrivate.get("/records/all")
+            const response = await axiosPrivate.get("/api/records/all")
             const records = response.data
             setRecords(records)
         } catch (error) {

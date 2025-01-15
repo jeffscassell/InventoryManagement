@@ -16,7 +16,7 @@ app = Flask("Lab Inventory")  # just a display name in the CLI
 # configure specifics for CORS (cross origin resource sharing)
 CORS(app, resources={
     r"/*": {  # all routes
-        "origins": ["http://localhost:*"],
+        "origins": "*",
         "methods": ["GET", "POST", "PATCH", "DELETE"],
         "allow_headers": ["Content-Type", "Authorization"],
         "expose_headers": ["Content-Type", "Authorization", "Set-Cookie"],

@@ -13,11 +13,13 @@ interface Props {
 
 export default function UserRecords(props: Props) {
 
+    // default values
     let { userId } = {
         userId: null,
         ...props
     }
 
+    // if no userId is passed in as a prop, assume we have it in the URL as a parameter
     if (userId === null)
         userId = Number(useParams().id)
     
@@ -36,7 +38,7 @@ export default function UserRecords(props: Props) {
 
     async function fetchUser() {
         try {
-            const response = await axiosPrivate.get(`/users/${userId}`)
+            const response = await axiosPrivate.get(`/api/users/${userId}`)
             setUser(response.data)
         } catch (error: any) {
             if (!error?.response) {
@@ -50,7 +52,7 @@ export default function UserRecords(props: Props) {
 
     async function fetchUserRecords() {
         try {
-            const response = await axiosPrivate.get(`/records/user/${userId}`)
+            const response = await axiosPrivate.get(`/api/records/user/${userId}`)
             setRecords(response.data)
         } catch (error: any) {
             if (!error?.response) {

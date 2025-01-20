@@ -38,10 +38,11 @@ class SqlAlchemyDatabase(Database):
         db.init_app(app)
         
         with app.app_context():
-            db.drop_all()  # todo remove after development
+            # db.drop_all()  # for use during development
             db.create_all()
             
             # unnecessary but lets us know early if there's a problem with any of the models
+            # by attempting to use them all right away
             db.configure_mappers()
     
     

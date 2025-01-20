@@ -78,22 +78,6 @@ export default function Login() {
         //
     // }, [formData.email, formData.password])
 
-    
-    // TODO remove after development
-    function fillAdmin() {
-        setFormData({
-            email: "tyler.durden@utsa.edu",
-            password: "Apassword!1"
-        })
-    }
-
-    function fillUser() {
-        setFormData({
-            email: "john.smith@utsa.edu",
-            password: "Apassword!1"
-        })
-    }
-
 
 
     // if user is already authenticated, redirect
@@ -117,12 +101,6 @@ export default function Login() {
                 
                 <button>Login</button>
             </form>
-
-            {/* TODO remove after development */}
-            <br />
-            <br />
-            <button onMouseUp={fillAdmin}>Fill Admin Details</button>
-            <button onMouseUp={fillUser}>Fill User Details</button>
         </div >
     )
 }

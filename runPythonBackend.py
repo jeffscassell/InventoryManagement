@@ -1,7 +1,6 @@
-from python_backend import app, init
+from python_backend import app
 
 
 
 if __name__ == "__main__":
-    init()
     app.run(debug=True)

@@ -30,12 +30,7 @@ CORS(app, resources={
 })
 
 database: Database = SqlAlchemyDatabase()
-
-def init():
-    database.initialize(app)
-
-    # todo remove after development
-    database.addSampleSeeds(app)
+database.initialize(app)
 
 
 

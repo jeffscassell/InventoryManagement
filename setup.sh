@@ -138,16 +138,18 @@ checkPythonSetup(){
 
 checkReactSetup(){
     buildReactApp(){
-        echo "Building react app"
+        echo "Installing React dependencies"
+        npm install || exit 1
+        echo "Building React app"
         cd $scriptDirectory/react_frontend
-        npm run build
+        npm run build || exit 1
     }
 
     copyBuildToDeployDirectory(){
         echo "Creating deploy directory"
         mkdir /var/www/iotinventory
         echo "Moving build to deploy directory"
-        cp -r $scriptDirectory/react_frontend/dist/* /var/www/iotinventory
+        cp -r $scriptDirectory/react_frontend/dist/* /var/www/iotinventory || exit 1
     }
 
     changeOwnerOfDeployDirectory(){
@@ -161,6 +163,7 @@ checkReactSetup(){
         else
             echo "Restarting Nginx"
             systemctl restart nginx
+        fi
     }
 
     if [ ! -e "/var/www/iotinventory" ]; then

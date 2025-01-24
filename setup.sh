@@ -8,8 +8,9 @@ adminEmail=
 supervisorLogsLocation=/var/log/iotinventory
 supervisorConfig=/etc/supervisor/conf.d/iotinventory.conf
 nginxConfig=/etc/nginx/sites-available/iotinventory
+reactDeployDirectory=/var/www/iotinventory
 dependencies="python3 python3-venv supervisor nginx sqlite3 nodejs npm"
-scriptDirectory=$(dirname "$0")
+scriptDirectory=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 envFile=$scriptDirectory/python_backend/.env
 warning="    [WARNING]"
 error="    [ERROR]"
@@ -55,9 +56,9 @@ checkNginxSetup(){
     validateNginxConfig(){
         isValid=0
         [ -e "$nginxConfig" ] || isValid=1
-        grep -q "proxy_pass http://localhost:8000;" || isValid=1
+        grep -q "proxy_pass http://localhost:8000;" "$nginxConfig" &> /dev/null || isValid=1
 
-        if ! isValid; then
+        if [ isValid = 1 ]; then
             echo "$warning missing or invalid Nginx config file"
             echo -n "Creating config file... "
             createNginxConfig || exit 1
@@ -78,7 +79,7 @@ checkNginxSetup(){
         echo "   # react frontend" >> $nginxConfig
         echo "   location / {" >> $nginxConfig
         echo "      root /var/www/iotinventory;" >> $nginxConfig
-        echo '      try_files $uri $uri/ /index.html;'
+        echo '      try_files $uri $uri/ /index.html;' >> $nginxConfig
         echo "   }" >> $nginxConfig
         echo "" >> $nginxConfig
         echo "   # python backend" >> $nginxConfig
@@ -92,6 +93,8 @@ checkNginxSetup(){
         echo '      proxy_set_header X-Real-IP $remote_addr;' >> $nginxConfig
         echo "   }" >> $nginxConfig
         echo "}" >> $nginxConfig
+        unlink /etc/nginx/sites-enabled/default
+        ln -s "$nginxConfig" /etc/nginx/sites-enabled/
     }
 
     validateNginxConfig
@@ -139,21 +142,21 @@ checkPythonSetup(){
 checkReactSetup(){
     buildReactApp(){
         echo "Installing React dependencies"
+        (cd $scriptDirectory/react_frontend
         npm install || exit 1
         echo "Building React app"
-        cd $scriptDirectory/react_frontend
-        npm run build || exit 1
+        npm run build || exit 1)
     }
 
     copyBuildToDeployDirectory(){
         echo "Creating deploy directory"
         mkdir /var/www/iotinventory
-        echo "Moving build to deploy directory"
-        cp -r $scriptDirectory/react_frontend/dist/* /var/www/iotinventory || exit 1
+        echo "Deploying build to deploy directory"
+        cp -r "$scriptDirectory/react_frontend/dist/"* $reactDeployDirectory || exit 1
     }
 
     changeOwnerOfDeployDirectory(){
-        chown -R root:www-data /var/www/iotinventory
+        chown -R root:www-data $reactDeployDirectory
     }
 
     runNginxProcess(){
@@ -161,25 +164,25 @@ checkReactSetup(){
             echo "Starting nginx"
             systemctl start nginx
         else
-            echo "Restarting Nginx"
-            systemctl restart nginx
+            echo "Reloading nginx"
+            systemctl reload nginx
         fi
     }
 
-    if [ ! -e "/var/www/iotinventory" ]; then
+    if [ ! -e "$reactDeployDirectory" ]; then
         buildReactApp
         copyBuildToDeployDirectory
         changeOwnerOfDeployDirectory
         runNginxProcess
     else
-        echo "React setup OK"
         runNginxProcess
+        echo "React setup OK"
     fi
 }
 
 checkSupervisorSetup(){
     validateSupervisorConfig(){
-        if [ ! -e "$supervisorConfig"]; then
+        if [ ! -e "$supervisorConfig" ]; then
             createSupervisorConfig
         else
             echo "Supervisor config OK"
@@ -236,7 +239,9 @@ checkSupervisorSetup(){
 
 checkForRoot
 checkDependencies
+checkNginxSetup
 checkPythonSetup
 checkReactSetup
-checkNginxSetup
 checkSupervisorSetup
+makeFirstAdminUser
+echo "Finished"

@@ -34,8 +34,26 @@ installDependencies(){
 }
 
 checkDependencies(){
+    pythonMeetsRequirements(){
+        version=($(python3 --version))  # Python 3.12.0
+        version=($(echo ${version[1]} | tr "." " "))  # 3 12 0
+        major=${version[0]}  # 3
+        minor=${version[1]}  # 12
+
+        [ $major -ge 3 ] || return
+        [ $minor -ge 11 ] || return
+    }
+
+    reactMeetsRequirements(){
+        version=($(nodejs -v | tr "." " "))  # v18.9.1
+        version=${version[0]:1}  # 18
+
+        [ $version -ge 18 ] || return
+    }
+
     isInstalled(){ dpkg -s "$1" 2> /dev/null | grep -q "install ok installed"; }
 	printMissingDependency(){ echo "$error <$1> package missing."; }
+
 	missingDependency=0
 
 	for dependency in $dependencies; do
@@ -45,11 +63,22 @@ checkDependencies(){
 		fi
 	done
 
-	if [ "$missingDependency" = 1 ]; then
+	if [ $missingDependency = 1 ]; then
 		installDependencies || exit 1
     else
         echo "Dependencies OK"
 	fi
+
+    if ! pythonMeetsRequirements; then
+        echo "$error Python must be at least version 3.11"
+        exit 1
+    fi
+
+    if ! reactMeetsRequirements; then
+        echo "$error React must be at least version 18"
+        exit 1
+    fi
+
 }
 
 checkNginxSetup(){
@@ -58,7 +87,7 @@ checkNginxSetup(){
         [ -e "$nginxConfig" ] || isValid=1
         grep -q "proxy_pass http://localhost:8000;" "$nginxConfig" &> /dev/null || isValid=1
 
-        if [ isValid = 1 ]; then
+        if [ $isValid = 1 ]; then
             echo "$warning missing or invalid Nginx config file"
             echo -n "Creating config file... "
             createNginxConfig || exit 1

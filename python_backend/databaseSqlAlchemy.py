@@ -121,7 +121,7 @@ class SqlAlchemyDatabase(Database):
         validator = AttributeValidator(user)
         formatted = validator.validateAndFormatUser()
         
-        passwordHash = hashPassword(formatted.pop("password", ""))
+        passwordHash = hashPassword(formatted.pop("password"))
         
         newUser = User(**formatted, password_hash=passwordHash)
         db.session.add(newUser)

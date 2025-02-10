@@ -34,6 +34,7 @@ installDependencies(){
 }
 
 checkDependencies(){
+
     pythonMeetsRequirements(){
         version=($(python3 --version))  # Python 3.12.0
         version=($(echo ${version[1]} | tr "." " "))  # 3 12 0
@@ -82,6 +83,7 @@ checkDependencies(){
 }
 
 checkNginxSetup(){
+
     validateNginxConfig(){
         isValid=0
         [ -e "$nginxConfig" ] || isValid=1
@@ -97,31 +99,32 @@ checkNginxSetup(){
     }
 
     createNginxConfig(){
-        echo "" > $nginxConfig
-        echo "server {" >> $nginxConfig
-        echo "   listen 80;" >> $nginxConfig
-        echo "" >> $nginxConfig
-        echo "   # tells nginx what traffic to handle using this configuration, using the" >> $nginxConfig
-        echo "   # Host field in the request headers" >> $nginxConfig
-        echo "   server_name iotinventory.com;" >> $nginxConfig
-        echo "" >> $nginxConfig
-        echo "   # react frontend" >> $nginxConfig
-        echo "   location / {" >> $nginxConfig
-        echo "      root /var/www/iotinventory;" >> $nginxConfig
-        echo '      try_files $uri $uri/ /index.html;' >> $nginxConfig
-        echo "   }" >> $nginxConfig
-        echo "" >> $nginxConfig
-        echo "   # python backend" >> $nginxConfig
-        echo "   location /api {" >> $nginxConfig
-        echo "      proxy_pass http://localhost:8000;" >> $nginxConfig
-        echo "" >> $nginxConfig
-        echo "      # pass the original requested host name by the client to python" >> $nginxConfig
-        echo '      proxy_set_header Host $host;' >> $nginxConfig
-        echo "" >> $nginxConfig
-        echo "      # pass the original IP address of the client to python" >> $nginxConfig
-        echo '      proxy_set_header X-Real-IP $remote_addr;' >> $nginxConfig
-        echo "   }" >> $nginxConfig
-        echo "}" >> $nginxConfig
+        (echo "
+        server {
+           listen 80;
+        
+           # tells nginx what traffic to handle using this configuration, using the
+           # Host field in the request headers
+           server_name iotinventory.com;
+        
+           # react frontend
+           location / {
+              root /var/www/iotinventory;
+              try_files \$uri \$uri/ /index.html;
+           }
+        
+           # python backend
+           location /api {
+              proxy_pass http://localhost:8000;
+        
+              # pass the original requested host name by the client to python
+              proxy_set_header Host \$host;
+        
+              # pass the original IP address of the client to python
+              proxy_set_header X-Real-IP \$remote_addr;
+           }
+        }
+        ") > "$nginxConfig"
         unlink /etc/nginx/sites-enabled/default
         ln -s "$nginxConfig" /etc/nginx/sites-enabled/
     }
@@ -135,11 +138,12 @@ makeFirstAdminUser(){
         echo "Edit this script's adminEmail variable and run again"
     else
         echo "Creating admin user"
-        sqlite3 $scriptDirectory/instance/database.sqlite "UPDATE user SET is_admin=1 WHERE email="$adminEmail";" && echo "Admin created" || echo "Error creating admin"
+        sqlite3 $scriptDirectory/instance/database.sqlite "UPDATE user SET is_admin=1 WHERE email=\"$adminEmail\";" && echo "Admin created" || echo "Error creating admin"
     fi
 }
 
 checkPythonSetup(){
+
     createVirtualEnvironment(){
         echo "Creating Python virtual environment"
         python3 -m venv $scriptDirectory/python_backend/venv
@@ -149,7 +153,6 @@ checkPythonSetup(){
         echo "Installing Python dependencies"
         source $scriptDirectory/python_backend/venv/bin/activate
         pip install -r "$scriptDirectory/python_backend/requirements.txt"
-        pip install gunicorn
         deactivate
     }
 
@@ -157,6 +160,7 @@ checkPythonSetup(){
         echo "Creating backend's .env file"
         echo "ACCESS_TOKEN_SECRET=\"$(python3 -c "import secrets; print(secrets.token_hex(64))")\"" > $envFile
         echo "REFRESH_TOKEN_SECRET=\"$(python3 -c "import secrets; print(secrets.token_hex(64))")\"" >> $envFile
+        chmod 400 $envFile
     }
     
     if [ ! -e "$scriptDirectory/python_backend/venv" ]; then
@@ -169,6 +173,7 @@ checkPythonSetup(){
 }
 
 checkReactSetup(){
+
     buildReactApp(){
         echo "Installing React dependencies"
         (cd $scriptDirectory/react_frontend
@@ -210,6 +215,7 @@ checkReactSetup(){
 }
 
 checkSupervisorSetup(){
+
     validateSupervisorConfig(){
         if [ ! -e "$supervisorConfig" ]; then
             createSupervisorConfig
@@ -220,16 +226,17 @@ checkSupervisorSetup(){
 
     createSupervisorConfig(){
         echo "Creating supervisor config"
-        echo "" > $supervisorConfig
-        echo "[program:iotinventory]" >> $supervisorConfig
-        echo "directory=$scriptDirectory" >> $supervisorConfig
-        echo "command=$scriptDirectory/python_backend/venv/bin/gunicorn -w 3 -e FLASK_ENV=production -e FLASK_DEBUG=0 runPythonBackend:app" >> $supervisorConfig
-        echo "autostart=true" >> $supervisorConfig
-        echo "autorestart=true" >> $supervisorConfig
-        echo "stopasgroup=true" >> $supervisorConfig
-        echo "killasgroup=true" >> $supervisorConfig
-        echo "stderr_logfile=/var/log/iotinventory/error.log" >> $supervisorConfig
-        echo "stdout_logfile=/var/log/iotinventory/output.log" >> $supervisorConfig
+        (echo "
+        [program:iotinventory]
+        directory=$scriptDirectory
+        command=$scriptDirectory/python_backend/venv/bin/gunicorn -w 3 -e FLASK_ENV=production -e FLASK_DEBUG=0 runPythonBackend:app
+        autostart=true
+        autorestart=true
+        stopasgroup=true
+        killasgroup=true
+        stderr_logfile=/var/log/iotinventory/error.log
+        stdout_logfile=/var/log/iotinventory/output.log
+        ") > $supervisorConfig
     }
 
     validateSupervisorLogs(){
@@ -257,8 +264,8 @@ checkSupervisorSetup(){
         fi
     }
 
-    validateSupervisorConfig || return
-    validateSupervisorLogs || return
+    validateSupervisorConfig || exit 1
+    validateSupervisorLogs || exit 1
     runSupervisorProcess
 }
 

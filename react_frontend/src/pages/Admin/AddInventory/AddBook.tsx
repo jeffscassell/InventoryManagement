@@ -20,6 +20,7 @@ export default function AddBook() {
         title: "",
         edition: "",
         isbn: "",
+        localBookNumber: "",
         year: "",
         pageCount: "",
         quantity: ""
@@ -31,6 +32,7 @@ export default function AddBook() {
     const errorsStartingState = {
         authors: "",
         isbn: "",
+        localBookNumber: "",
         year: "",
         pageCount: "",
         quantity: ""
@@ -60,6 +62,7 @@ export default function AddBook() {
     //==========================
 
     const ISBN_REGEX = /^([0-9]{10}|[0-9]{13})$/
+    const LOCAL_BOOK_NUMBER_REGEX = /^[0-9]{4}$/
     const YEAR_REGEX = /^(19|20)[0-9]{2}$/
     const PAGES_REGEX = /^[1-9][0-9]{1,3}?$/
     const QUANTITY_REGEX = /^[1-9][0-9]?$/
@@ -97,6 +100,11 @@ export default function AddBook() {
         // stop processing if there are any errors reported
         if (Object.values(errors).some(error => error !== ""))
             return
+
+        if (!formData.isbn && !formData.localBookNumber) {
+            setFeedback("Either ISBN or Local Book Number is required!")
+            return
+        }
         
         try {
             const response = await axiosPrivate.post(
@@ -111,6 +119,8 @@ export default function AddBook() {
             } else if (error.response?.status === 400) {
                 const validationErrors = JSON.stringify(error.response.data)
                 setFeedback(`Validation errors in submission: ${validationErrors}`)
+            } else if (error.response?.status === 500) {
+                setFeedback("Internal server error occurred")
             } else {
                 setFeedback("Unknown error occurred")
             }
@@ -182,6 +192,25 @@ export default function AddBook() {
                 authors: ""
             }))
     }, [authorQuery])
+
+    React.useEffect(() => {
+        if (formData.isbn || formData.localBookNumber) {
+            setFeedback("")
+        }
+    }, [formData.isbn, formData.localBookNumber])
+
+    React.useEffect(() => {
+        if (formData.localBookNumber && !LOCAL_BOOK_NUMBER_REGEX.test(formData.localBookNumber))
+            setErrors(oldErrors => ({
+                ...oldErrors,
+                localBookNumber: "Must be 4 digits"
+            }))
+        else
+            setErrors(oldErrors => ({
+                ...oldErrors,
+                localBookNumber: ""
+            }))
+    }, [formData.localBookNumber])
 
     React.useEffect(() => {
         setFormData(oldFormData => ({ ...oldFormData, authors: authors}))
@@ -274,8 +303,12 @@ export default function AddBook() {
             </ol>
             <br />
 
-            <Text id="isbn" value={formData.isbn} label="ISBN" onChange={handleFormChange} autoComplete="off" required={true} disabled={isSubmitted} />
+            <Text id="isbn" value={formData.isbn} label="ISBN" onChange={handleFormChange} autoComplete="off" disabled={isSubmitted} />
             {errors.isbn && <span style={{ color: "red" }}>{errors.isbn}</span>}
+            <br />
+
+            <Text id="localBookNumber" value={formData.localBookNumber} label="Local Book Number" onChange={handleFormChange} autoComplete="off" disabled={isSubmitted} />
+            {errors.localBookNumber && <span style={{ color: "red" }}>{errors.localBookNumber}</span>}
             <br />
 
             <Text id="edition" value={formData.edition} label="Book Edition" onChange={handleFormChange} autoComplete="off" disabled={isSubmitted} />

@@ -7,21 +7,15 @@ from python_backend.labTypes import ItemTypes
 
 class Record(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    date_checked_out = db.Column(
-        db.DateTime,
-        nullable=False
-    )
-    date_due = db.Column(
-        db.DateTime,
-        nullable=False
-    )
+    date_checked_out = db.Column(db.DateTime, nullable=False)
+    date_due = db.Column(db.DateTime, nullable=False)
     date_checked_in = db.Column(db.DateTime, nullable=True)
     
     # the "many" side of the one-to-many relationship
-    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id", name="fk_record_user"), nullable=False)
     user = db.relationship("User", back_populates="records", lazy="select")
     
-    item_id = db.Column(db.Integer, db.ForeignKey("item.id"), nullable=False)
+    item_id = db.Column(db.Integer, db.ForeignKey("item.id", name="fk_record_item"), nullable=False)
     item = db.relationship("Item", back_populates="records", lazy="select")
     
     def __formatDatetime(self, obj: datetime.datetime) -> str:
@@ -67,7 +61,7 @@ class Record(db.Model):
 
 class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    email = db.Column(db.String(50), unique=True, nullable=False)
+    email = db.Column(db.String(50), nullable=False)
     first_name = db.Column(db.String(20), nullable=False)
     last_name = db.Column(db.String(20), nullable=False)
     password_hash = db.Column(db.String(64), nullable=False)
@@ -80,6 +74,10 @@ class User(db.Model):
     # the "one" side of a one-to-many relationship
     records = db.relationship("Record", back_populates="user", lazy="dynamic")
     checked_out_items = db.relationship("Item", back_populates="current_holder", lazy="dynamic")
+    
+    __table_args__ = (
+        db.UniqueConstraint("email", name="uq_user_email"),
+    )
     
     def getDictionary(self) -> dict:
         return {
@@ -108,18 +106,24 @@ class User(db.Model):
 
 book_author = db.Table(
     "book_author",
-    db.Column("book_id", db.Integer, db.ForeignKey("book.id")),
-    db.Column("author_id", db.Integer, db.ForeignKey("author.id"))
+    db.Column("book_id", db.Integer, db.ForeignKey("book.id", name="fk_book_author_book")),
+    db.Column("author_id", db.Integer, db.ForeignKey("author.id", name="fk_book_author_author")),
 )
 
 
 class Book(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     title = db.Column(db.String(50), nullable=False)
-    isbn = db.Column(db.String(25), unique=True, nullable=False)
+    isbn = db.Column(db.String(25), nullable=True)
+    local_book_number = db.Column(db.Integer, nullable=True)
     edition = db.Column(db.String(25), nullable=True)
     year = db.Column(db.Integer, nullable=True)
     page_count = db.Column(db.Integer, nullable=True)
+    
+    __table_args__ = (
+        db.UniqueConstraint("local_book_number", name="uq_book_local_number"),
+        db.UniqueConstraint("isbn", name="uq_book_isbn"),
+    )
     
     authors = db.relationship(
         "Author",
@@ -146,6 +150,7 @@ class Book(db.Model):
             "title": self.title,
             "authors": self.__getAuthors(),
             "isbn": self.isbn,
+            "localBookNumber": self.local_book_number,
             "edition": self.edition,
             "year": str(self.year),
             "pageCount": str(self.page_count)
@@ -157,7 +162,11 @@ class Book(db.Model):
 
 class Author(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(50), unique=True, nullable=False)
+    name = db.Column(db.String(50), nullable=False)
+    
+    __table_args__ = (
+        db.UniqueConstraint("name", name="uq_author_name"),
+    )
     
     books = db.relationship(
         "Book",
@@ -169,7 +178,11 @@ class Author(db.Model):
 
 class Manufacturer(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(25), nullable=False, unique=True)
+    name = db.Column(db.String(25), nullable=False)
+    
+    __table_args__ = (
+        db.UniqueConstraint("name", name="uq_manufacturer_name"),
+    )
     
     devices = db.relationship("Device", back_populates="manufacturer", lazy="dynamic")
     equipment = db.relationship("Equipment", back_populates="manufacturer", lazy="dynamic")
@@ -177,8 +190,8 @@ class Manufacturer(db.Model):
 
 device_feature = db.Table(
     "device_feature",
-    db.Column("device_id", db.Integer, db.ForeignKey("device.id")),
-    db.Column("feature_id", db.Integer, db.ForeignKey("feature.id"))
+    db.Column("device_id", db.Integer, db.ForeignKey("device.id", name="fk_device_feature_device")),
+    db.Column("feature_id", db.Integer, db.ForeignKey("feature.id", name="fk_device_feature_feature")),
 )
 
 
@@ -189,10 +202,10 @@ class Device(db.Model):
     version = db.Column(db.String(25), nullable=True)
     description = db.Column(db.Text, nullable=True)
     
-    type_id = db.Column(db.Integer, db.ForeignKey("device_type.id"), nullable=False)
+    type_id = db.Column(db.Integer, db.ForeignKey("device_type.id", name="fk_device_type"), nullable=False)
     type = db.relationship("DeviceType", back_populates="devices", lazy="joined")
     
-    manufacturer_id = db.Column(db.Integer, db.ForeignKey("manufacturer.id"), nullable=False)
+    manufacturer_id = db.Column(db.Integer, db.ForeignKey("manufacturer.id", name="fk_device_manufacturer"), nullable=False)
     manufacturer = db.relationship("Manufacturer", back_populates="devices", lazy="joined")
     
     features = db.relationship(
@@ -230,7 +243,11 @@ class Device(db.Model):
 
 class DeviceType(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(25), nullable=False, unique=True)
+    name = db.Column(db.String(25), nullable=False)
+    
+    __table_args__ = (
+        db.UniqueConstraint("name", name="uq_device_type_name"),
+    )
     
     devices = db.relationship(
         "Device",
@@ -244,14 +261,14 @@ class Address(db.Model):
     type = db.Column(db.String(25), nullable=False)
     value = db.Column(db.String(50), nullable=False)
     
-    device_id = db.Column(db.Integer, db.ForeignKey("device.id"), nullable=False)
+    device_id = db.Column(db.Integer, db.ForeignKey("device.id", name="fk_address_device"), nullable=False)
     device = db.relationship("Device", back_populates="addresses")
 
 
 equipment_feature = db.Table(
     "equipment_feature",
-    db.Column("equipment_id", db.Integer, db.ForeignKey("equipment.id")),
-    db.Column("feature_id", db.Integer, db.ForeignKey("feature.id"))
+    db.Column("equipment_id", db.Integer, db.ForeignKey("equipment.id", name="fk_equipment_feature_equipment")),
+    db.Column("feature_id", db.Integer, db.ForeignKey("feature.id", name="fk_equipment_feature_feature")),
 )
 
 
@@ -260,10 +277,10 @@ class Equipment(db.Model):
     name = db.Column(db.String(50), nullable=False)
     description = db.Column(db.Text, nullable=True)
     
-    type_id = db.Column(db.Integer, db.ForeignKey("equipment_type.id"), nullable=False)
+    type_id = db.Column(db.Integer, db.ForeignKey("equipment_type.id", name="fk_equipment_type"), nullable=False)
     type = db.relationship("EquipmentType", back_populates="equipment", lazy="joined")
     
-    manufacturer_id = db.Column(db.Integer, db.ForeignKey("manufacturer.id"), nullable=False)
+    manufacturer_id = db.Column(db.Integer, db.ForeignKey("manufacturer.id", name="fk_equipment_manufacturer"), nullable=False)
     manufacturer = db.relationship("Manufacturer", back_populates="equipment", lazy="joined")
     
     features = db.relationship(
@@ -293,7 +310,11 @@ class Equipment(db.Model):
 
 class EquipmentType(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(25), nullable=False, unique=True)
+    name = db.Column(db.String(25), nullable=False)
+    
+    __table_args__ = (
+        db.UniqueConstraint("name", name="uq_equipment_type_name"),
+    )
     
     equipment = db.relationship("Equipment", back_populates="type", lazy="dynamic")
 
@@ -314,12 +335,16 @@ class Feature(db.Model):
         back_populates="features",
         lazy="dynamic"
     )
+    
+    __table_args__ = (
+        db.UniqueConstraint("name", name="uq_feature_name"),
+    )
 
 
 cable_usb_connector = db.Table(
     "cable_usb_connector",
-    db.Column("cable_id", db.Integer, db.ForeignKey("cable.id")),
-    db.Column("usb_connector_id", db.Integer, db.ForeignKey("usb_connector.id"))
+    db.Column("cable_id", db.Integer, db.ForeignKey("cable.id", name="fk_cable_usb_connector_cable")),
+    db.Column("usb_connector_id", db.Integer, db.ForeignKey("usb_connector.id", name="fk_cable_usb_connector_usb_connector")),
 )
 
 
@@ -338,7 +363,7 @@ class Cable(db.Model):
         lazy="dynamic"
     )
     
-    type_id = db.Column(db.Integer, db.ForeignKey("cable_type.id"), nullable=False)
+    type_id = db.Column(db.Integer, db.ForeignKey("cable_type.id", name="fk_cable_type"), nullable=False)
     type = db.relationship("CableType", back_populates="cables", lazy="joined")
     
     instances = db.relationship("Item", back_populates="cable", lazy="dynamic")
@@ -372,14 +397,22 @@ class Cable(db.Model):
 
 class CableType(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(25), nullable=False, unique=True)
+    name = db.Column(db.String(25), nullable=False)
+    
+    __table_args__ = (
+        db.UniqueConstraint("name", name="uq_cable_type_name"),
+    )
     
     cables = db.relationship("Cable", back_populates="type", lazy="dynamic")
 
 
 class UsbConnector(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(25), nullable=False, unique=True)
+    name = db.Column(db.String(25), nullable=False)
+    
+    __table_args__ = (
+        db.UniqueConstraint("name", name="uq_usb_connector_name"),
+    )
     
     cables = db.relationship(
         "Cable",
@@ -398,20 +431,24 @@ class Item(db.Model):
     
     records = db.relationship("Record", back_populates="item", lazy="dynamic")
     
-    current_holder_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=True)
+    current_holder_id = db.Column(db.Integer, db.ForeignKey("user.id", name="fk_item_current_holder"), nullable=True)
     current_holder = db.relationship("User", back_populates="checked_out_items")
     
-    book_id = db.Column(db.Integer, db.ForeignKey("book.id"), nullable=True)
+    book_id = db.Column(db.Integer, db.ForeignKey("book.id", name="fk_item_book"), nullable=True)
     book = db.relationship("Book", back_populates="instances")
     
-    device_id = db.Column(db.Integer, db.ForeignKey("device.id"), nullable=True)
+    device_id = db.Column(db.Integer, db.ForeignKey("device.id", name="fk_item_device"), nullable=True)
     device = db.relationship("Device", back_populates="instances")
     
-    equipment_id = db.Column(db.Integer, db.ForeignKey("equipment.id"), nullable=True)
+    equipment_id = db.Column(db.Integer, db.ForeignKey("equipment.id", name="fk_item_equipment"), nullable=True)
     equipment = db.relationship("Equipment", back_populates="instances")
     
-    cable_id = db.Column(db.Integer, db.ForeignKey("cable.id"), nullable=True)
+    cable_id = db.Column(db.Integer, db.ForeignKey("cable.id", name="fk_item_cable"), nullable=True)
     cable = db.relationship("Cable", back_populates="instances")
+    
+    __table_args__ = (
+        db.UniqueConstraint("inventory_serial", name="uq_item_inventory_serial"),
+    )
     
     @property
     def is_available(self) -> bool:

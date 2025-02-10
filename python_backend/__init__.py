@@ -1,8 +1,10 @@
 from flask import Flask
 from flask_cors import CORS
+from flask_migrate import Migrate
 
 from python_backend.databaseSqlAlchemy import SqlAlchemyDatabase
 from python_backend.databaseAbstract import Database
+from python_backend.extensions import db
 
 
 
@@ -31,6 +33,7 @@ CORS(app, resources={
 
 database: Database = SqlAlchemyDatabase()
 database.initialize(app)
+migrate = Migrate(app, db)
 
 
 

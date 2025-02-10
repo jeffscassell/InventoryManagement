@@ -16,10 +16,17 @@ export default function BookDisplay(props: Props) {
         <div>
             <strong>Title:</strong> {props.book.title}
             <br />
-            <strong>Authors:</strong> {authors}
+            <strong>Author(s):</strong> {authors}
             <br />
-            <strong>ISBN:</strong> {props.book.isbn}
-            <br />
+            
+            {props.book.isbn ? <>
+                    <strong>ISBN:</strong> {props.book.isbn}
+                    <br />
+                </> : <>
+                    <strong>Local Book Number:</strong> {props.book.localBookNumber}
+                    <br />
+                </>
+            }
             
             {props.book.edition && <>
                 <strong>Edition:</strong> {props.book.edition}

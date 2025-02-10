@@ -3,7 +3,7 @@ from http import HTTPStatus
 
 from python_backend import database
 from python_backend.labTypes import UserDict
-from python_backend.exceptions import DatabaseConnectionError, EntryAlreadyExistsError
+from python_backend.exceptions import DatabaseConnectionError, EntryAlreadyExistsError, NotFoundError
 from python_backend.apiFunctions import returnDatabaseConnectionError, makeMessage, hashPassword
 
 
@@ -23,8 +23,7 @@ def getSingleUser(id: int):
         fetchedUser = database.readUserById(id)
     except DatabaseConnectionError:
         returnDatabaseConnectionError()
-    
-    if (fetchedUser == None):
+    except NotFoundError:
         return {}, HTTPStatus.NOT_FOUND
     
     return jsonify(fetchedUser)

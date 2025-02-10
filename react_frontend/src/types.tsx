@@ -1,10 +1,10 @@
 export interface UserAuthentication {
-    accessToken: string
+    accessToken: string,
 }
 
 export interface Address {
     type: string,
-    value: string
+    value: string,
 }
 
 export interface User {
@@ -15,32 +15,32 @@ export interface User {
     phone: string,
     records: string,
     isAdmin: boolean,
-    isFrozen: boolean
+    isFrozen: boolean,
 }
 
 export interface AccessToken {
     user: User,
     exp: string,
     iat: string,
-    sub: string
+    sub: string,
 }
 
 export interface Feature {
     name: string,
-    checked: boolean
+    checked: boolean,
 }
 
 export enum ItemTypes {
     BOOK = "Books",
     DEVICE = "Devices",
     EQUIPMENT = "Equipment",
-    CABLE = "Cables"
+    CABLE = "Cables",
 }
 
 export enum AddressTypes {
     IPV4 = "IPv4",
     IPV6 = "IPv6",
-    MAC = "MAC"
+    MAC = "MAC",
 }
 
 export interface Record {
@@ -52,11 +52,11 @@ export interface Record {
     dateCheckedOut: string,
     dateDue: string,
     dateCheckedIn: string | null,
-    daysRemaining: number | null
+    daysRemaining: number | null,
 }
 
 export interface OverdueRecord extends Record {
-    user: User
+    user: User,
 }
 
 export type InventoryItem = Book | Device | Equipment | Cable
@@ -67,6 +67,7 @@ export interface Book {
     id: string,
     itemType: ItemTypes,
     inventorySerial: string,
+    localBookNumber: string,
     title: string,
     authors: string[],
     isbn: string,
@@ -74,7 +75,7 @@ export interface Book {
     year: string | null,
     pageCount: string | null,
     isAvailable: boolean,
-    currentHolder: string | null
+    currentHolder: string | null,
 }
 
 export interface BookGroup {
@@ -88,7 +89,7 @@ export interface BookGroup {
     pageCount: string | null,
     numAvailable: string,
     numTotal: string,
-    inventorySerials: string[]
+    inventorySerials: string[],
 }
 
 export interface Device {
@@ -104,7 +105,7 @@ export interface Device {
     version: string | null,
     addresses: Address[] | null,
     isAvailable: boolean,
-    currentHolder: string | null
+    currentHolder: string | null,
 }
 
 export interface DeviceGroup {
@@ -119,7 +120,7 @@ export interface DeviceGroup {
     addresses: Address[] | null,
     numAvailable: string,
     numTotal: string,
-    inventorySerials: string[]
+    inventorySerials: string[],
 }
 
 export interface Equipment {
@@ -132,7 +133,7 @@ export interface Equipment {
     features: string[] | null,
     type: string,
     isAvailable: boolean,
-    currentHolder: string | null
+    currentHolder: string | null,
 }
 
 export interface EquipmentGroup {
@@ -144,7 +145,7 @@ export interface EquipmentGroup {
     type: string,
     numAvailable: string,
     numTotal: string,
-    inventorySerials: string[]
+    inventorySerials: string[],
 }
 
 export interface Cable {
@@ -160,7 +161,7 @@ export interface Cable {
     outputVolts: string | null,
     outputMilliamps: string | null,
     isAvailable: boolean,
-    currentHolder: string | null
+    currentHolder: string | null,
 }
 
 export interface CableGroup {
@@ -175,5 +176,5 @@ export interface CableGroup {
     outputMilliamps: string | null,
     numAvailable: string,
     numTotal: string,
-    inventorySerials: string[]
+    inventorySerials: string[],
 }

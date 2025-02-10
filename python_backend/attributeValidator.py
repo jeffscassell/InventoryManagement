@@ -23,6 +23,10 @@ class AttributeValidator():
     
     
     def __checkForErrors(self):
+        """
+        Check if there are currently any validation errors. If so, raise ValidationError
+        exception and attach the errors dictionary to the "errors" attribute of the exception.
+        """
         if self.errorsDict:
             exception = ValidationError(self.errorsDict)
             exception.errors = self.errorsDict
@@ -40,7 +44,6 @@ class AttributeValidator():
             exactLength: int = 0,
             regexPattern: re.Pattern | None = None
         ) -> bool:
-        
         
         def processSingleAttribute(singleAttribute):
             if maxLength:
@@ -68,33 +71,39 @@ class AttributeValidator():
                 elif not isinstance(property, int):
                     errorList.append(f"{property} must be an integer")
         
+        # attempt to get the value of the property
+        value = self.attributes.get(property, None)
         
-        attribute = self.attributes.get(property)
+        # if a new property name is specified, remove the old one and use the new one
         if newProperty:
-            self.attributes[newProperty] = self.attributes.pop(property)
+            self.attributes[newProperty] = self.attributes.pop(property, None)
             property = newProperty
             
         errorList = []
-        if attribute:
-            if isinstance(attribute, list):
-                for item in attribute:
+        
+        # if there is a value for the property, process it
+        if value:
+            if isinstance(value, list):
+                for item in value:
                     processSingleAttribute(item)
             else:
-                processSingleAttribute(attribute)
+                processSingleAttribute(value)
         else:
             if isRequired:
                 errorList.append(f"{property} is a required property")
         
+        # if any errors were reported, add them to the errors dictionary
         if errorList:
             self.errorsDict[property] = errorList
             return False
+        # optional use, but created in case it's needed in the future
         else:
-            self.newAttributes[property] = attribute
+            self.newAttributes[property] = value
             return True
         
     
     
-    def validateAndFormatBook(self) -> dict:
+    def validateAndFormatBook(self) -> dict[str, list[str] | str | int]:
 
         def formatIsbn10(isbn: str) -> str:
             """ Add dashes to a valid ISBN-10 string. """
@@ -110,6 +119,10 @@ class AttributeValidator():
         
         self.__validateProperty("title", isRequired=True, maxLength=50)
         self.__validateProperty("authors", isRequired=True, maxLength=50)
+
+        #=========
+        # OPTIONAL
+        #=========
         
         # ISBN requires a lot of extra processing so it's not worth it trying to
         # incorporate all this extra logic into the main validation method generically
@@ -127,18 +140,17 @@ class AttributeValidator():
                 self.attributes["isbn"] = formatIsbn13(isbn)
             else:
                 errorList.append("Not a valid ISBN")
-        else:
-            errorList.append("ISBN is a required property of Book entities")
         if errorList:
             self.errorsDict["isbn"] = errorList
-
-        #=========
-        # OPTIONAL
-        #=========
         
+        self.__validateProperty("localBookNumber", newProperty="local_book_number", exactLength=4, isInteger=True)
         self.__validateProperty("edition", maxLength=25)
         self.__validateProperty("year", isInteger=True, exactLength=4)
         self.__validateProperty("pageCount", newProperty="page_count", isInteger=True, maxLength=4)
+        
+        # books require EITHER an ISBN or a Local Book Number
+        if not self.attributes.get("isbn") and not self.attributes.get("local_book_number"):
+            self.errorsDict["identifier"] = ["Either ISBN or Local Book Number is required"]
 
         self.__checkForErrors()
         return self.attributes
@@ -286,16 +298,20 @@ class AttributeValidator():
         self.__validateProperty("password", isRequired=True, regexPattern=passwordPattern)
         
         # Optional
-        phone: str = self.attributes.get("phone", "")
-        phone = phone.replace("-", "")\
-            .replace(" ", "")\
-            .replace("(", "")\
-            .replace(")", "")\
-            .replace(".", "")
+        phone: str = self.attributes.get("phone", None)
+        if phone:
+            phone = phone.replace("-", "")\
+                .replace(" ", "")\
+                .replace("(", "")\
+                .replace(")", "")\
+                .replace(".", "")
+            if len(phone) == 10:
+                phone = formatPhone(phone)
+            else:
+                self.errorsDict["phone"] = ["Phone number must be 10 digits"]
+                self.attributes["phone"] = ""
         self.attributes["phone"] = phone
-        if self.__validateProperty("phone", exactLength=10):
-            self.attributes["phone"] = formatPhone(phone)
-            self.newAttributes["phone"] = formatPhone(phone)
+        self.newAttributes["phone"] = phone
 
         self.__checkForErrors()
         return self.attributes

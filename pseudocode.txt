@@ -1,0 +1,104 @@
+##### FRONTEND #####
+
+
+
+##### DATABASE #####
+
+create database object
+    connect to server
+
+# how to handle mysql server errors?
+    - server not running: report and prompt for retry. stop running until connection is made
+
+create DAOs (data access object) (each requires a database object)
+    user DAO for login verification, 
+    inventory DAO for records
+
+
+
+##### TO-DO #####
+
+# frontend
+- create TLS certificate for connections between app and end users
+
+# backend
+- create certificate for TLS connections between app and sql server
+- add auditing functionality (python has the Logger library?)
+- caching proxy
+
+# questions i need to answer
+- do we need special exception classes?
+
+# questions to ask
+- how do we want to handle checkouts? can anyone checkout anything, and as much as they want?
+    current assumption: anyone can checkout anything at any point, up to 3 items. after that an admin's
+    approval is required (does the admin check it out for them, and assign it to their user ID? or does
+    the user select a checkout "request" on the item and the admin clicks approve later, at their
+    convenience?)
+
+IOT!@#iot123
+
+
+
+##### FLASK #####
+
+user logs in, saving their user object to the session
+this is their token for access to the app, and all their navigation is built around whether or not they're
+    an admin
+every page (except for login) checks for this user token
+certain pages check for the user token having the admin attribute, like adding new inventory or returning
+    checked out inventory
+
+
+
+##### USE CASES #####
+
+# inventory checkout, a book, same for admins and regular users
+
+- login (username, password)  # do all the necessary checks etc
+	register if not yet
+- after successful login, get back a User object with credentials (isAdmin attribute is what we 
+    really care about)
+- get dashboard page (currently checked out items for unprivileged users, current checkouts, in descending
+    order of time, for admins) -- record page.
+	- will change, depending on user privilege level (admin or not)
+	- hotbar at the top to navigate to other functions (browse lab inventory, current records, etc)
+- select inventory page, to browse the lab's inventory
+- filter based on category Device Type, books
+- in view of returned books, you will see if an item is currently checked out, when it is due back if
+    checked out, checked out by whom, and if it is overdue (shame this person!)
+	- select an available book
+		- click checkout button on the item, navigate to inventory checkout page
+		- prompt for any necessary information, such as notes, selecting duration of checkout with 
+            dropdown options, project it's getting checked out for (personal use is an option?), etc.
+        - checkout button at the bottom of page (submit)
+		- after checking out, get taken back to inventory page,
+            or to records page, showing newly added record
+	- hold an unavailable book
+        - same as before, but records page shows a hold rather than a newly checked out record
+
+
+# adding a new piece of inventory (only admins), a device
+
+- login as an admin
+- land on dashboard, navigate to admin page
+- select to add new inventory, navigating to new page
+- select to add a device
+    - page populates with fields specific to devices
+        - device name
+        - manufacturer
+        - model
+        - etc.
+    - optionally select device storage location
+    - optionally upload up to 3 (?) photos
+    - choose submit, or submit and add more inventory
+        - submit
+            - (DeviceDao eventually receives the field values, creating the new Device object and adding it
+            to the database)
+            - (with optional location, LocationDao will update the database)
+            - (with optional photos, PictureDao will )
+        - submit and add more inventory
+
+
+# checking in inventory (only admins), a book
+

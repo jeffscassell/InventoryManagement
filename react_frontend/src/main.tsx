@@ -1,0 +1,88 @@
+import React from 'react'
+import ReactDOM from 'react-dom/client'
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
+
+
+
+//=========
+// MAIN APP
+//=========
+import Layout from './components/Layout.tsx'
+import Home from './pages/Home.tsx'
+import History from './pages/History.tsx'
+import Login from './pages/Login.tsx'
+import Signup from './pages/Signup.tsx'
+import Profile from './pages/Profile.tsx'
+import RecordDetail from './pages/RecordDetail.tsx'
+import ItemDetail from './pages/ItemDetail.tsx'
+import Inventory from './pages/Inventory.tsx'
+import NotFound from './pages/NotFound.tsx'
+
+// AUTHORIZATION
+import { AuthorizationProvider } from './components/AuthorizationProvider.tsx'
+import AuthorizationRequired from './components/AuthorizationRequired.tsx'
+import LoginPersistence from './components/LoginPersistence.tsx'
+
+//======
+// ADMIN
+//======
+import AdminLayout from './components/Admin/AdminLayout.tsx'
+
+// adding inventory
+import AddBook from './pages/Admin/AddInventory/AddBook.tsx'
+import AddDevice from './pages/Admin/AddInventory/AddDevice.tsx'
+import AddEquipment from './pages/Admin/AddInventory/AddEquipment.tsx'
+import AddCable from './pages/Admin/AddInventory/AddCable.tsx'
+
+// managing inventory
+import CheckInInventory from './pages/Admin/CheckInInventory.tsx'
+import EditInventory from './pages/Admin/EditInventory.tsx'
+// import RetireInventory from './pages/Admin/RetireInventory.tsx'
+
+// managing users
+import ManageUsers from './pages/Admin/ManageUsers.tsx'
+import UserRecords from './pages/Admin/UserRecords.tsx'
+
+
+
+ReactDOM.createRoot(document.getElementById('root')!).render(
+   <React.StrictMode>
+      <AuthorizationProvider>
+         <BrowserRouter>
+            <Routes>
+               <Route element={<LoginPersistence />}>
+                  <Route path="/" element={<Layout />}>
+                     <Route path="login" element={<Login />} />
+                     <Route path="signup" element={<Signup />} />
+
+                     <Route element={<AuthorizationRequired />}>
+                        <Route index element={<Home />} />
+                        <Route path="history" element={<History />} />
+                        <Route path="profile" element={<Profile />} />
+                        <Route path="record/:id" element={<RecordDetail />} />
+                        <Route path="item/:serial" element={<ItemDetail />} />
+                        <Route path="inventory" element={<Inventory />} />
+
+                        <Route element={<AuthorizationRequired adminRequired={true} />}>
+                           <Route path="admin" element={<AdminLayout />}>
+                              <Route index element={<CheckInInventory />} />
+                              <Route path="add-book" element={<AddBook />} />
+                              <Route path="add-device" element={<AddDevice />} />
+                              <Route path="add-equipment" element={<AddEquipment />} />
+                              <Route path="add-cable" element={<AddCable />} />
+                              <Route path="edit-inventory" element={<EditInventory />} />
+
+                              <Route path="manage-users" element={<ManageUsers />} />
+                              <Route path="user-records/:id" element={<UserRecords />} />
+                           </Route>
+                        </Route>
+                     </Route>
+                  </Route>
+               </Route>
+
+               <Route path="*" element={<NotFound />} />
+            </Routes>
+         </BrowserRouter>
+      </AuthorizationProvider>
+   </React.StrictMode>
+)

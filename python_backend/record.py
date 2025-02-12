@@ -1,0 +1,49 @@
+import datetime
+
+from python_backend.user import User
+
+
+
+class Record():
+    """ A single record for a single piece of equipment for a single user. """
+
+    recordId: int
+    dateCheckedOut: datetime.date  # for more granular auditing use a datetime instead
+    dateCheckedIn: datetime.date | None
+    dateDue: datetime.date
+    inventorySerial: str
+    inventoryDisplayName: str
+    inventoryTable: str
+    userAbc: str
+
+    # would be useful for distributed systems, where users could be in different timezones,
+    # but is unnecessary for our small lab
+    # utcOffset: int  # -6 for CST timezone, san antonio's timezone
+
+    # compiling the current time to include the timezone of UTC-6 (CST)
+    # currentDateTime = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-6)))
+
+    def __init__(
+            self,
+            recordId: int,
+            dateCheckedOut: datetime.date,
+            dateDue: datetime.date,
+            dateCheckedIn: datetime.date,
+            inventorySerial: str,
+            inventoryDisplayName: str,
+            inventoryTable: str,
+            userAbc: str
+        ):
+        
+        self.recordId = recordId
+        self.dateCheckedOut = dateCheckedOut
+        self.dateDue = dateDue
+        self.dateCheckedIn = dateCheckedIn
+        self.inventorySerial = inventorySerial
+        self.inventoryDisplayName = inventoryDisplayName
+        self.inventoryTable = inventoryTable
+        self.userAbc = userAbc
+
+    
+    def setUser(self, user: User) -> None:
+        pass

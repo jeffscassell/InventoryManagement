@@ -1,1 +1,13 @@
-database/__pycache__
+.vscode/
+.vs/
+__pycache__/
+Lib/
+venv/
+instance/
+migrations/
+node_modules/
+
+~$*
+.env
+assets/lab.inventory.python.ERD.diagram.iteration*
+MySQL Server.bat

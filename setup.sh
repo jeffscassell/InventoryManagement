@@ -53,19 +53,19 @@ checkDependencies(){
     }
 
     isInstalled(){ dpkg -s "$1" 2> /dev/null | grep -q "install ok installed"; }
-	printMissingDependency(){ echo "$error <$1> package missing."; }
+    printMissingDependency(){ echo "$error <$1> package missing."; }
 
-	missingDependency=0
+    missingDependency=0
 
-	for dependency in $dependencies; do
-		if ! isInstalled "$dependency"; then
-			missingDependency=1
-			printMissingDependency "$dependency"
-		fi
-	done
+    for dependency in $dependencies; do
+        if ! isInstalled "$dependency"; then
+            missingDependency=1
+            printMissingDependency "$dependency"
+        fi
+    done
 
-	if [ $missingDependency = 1 ]; then
-		installDependencies || exit 1
+    if [ $missingDependency = 1 ]; then
+	    installDependencies || exit 1
     else
         echo "Dependencies OK"
 	fi
@@ -90,7 +90,8 @@ checkNginxSetup(){
         grep -q "proxy_pass http://localhost:8000;" "$nginxConfig" &> /dev/null || isValid=1
 
         if [ $isValid = 1 ]; then
-            echo "$warning missing or invalid Nginx config file"
+	        echo
+            echo "$warning Missing or invalid Nginx config file"
             echo -n "Creating config file... "
             createNginxConfig || exit 1
         else
@@ -134,10 +135,12 @@ checkNginxSetup(){
 
 makeFirstAdminUser(){
     if [ -z "$adminEmail" ]; then
+	    echo
         echo "$warning The admin email variable in this script is empty, cannot create an admin yet"
-        echo "Edit this script's adminEmail variable and run again"
+        echo "$warning Edit this script's adminEmail variable and run again"
     else
-        echo "Creating admin user"
+	    echo
+        echo "Creating admin user..."
         sqlite3 $scriptDirectory/instance/database.sqlite "UPDATE user SET is_admin=1 WHERE email=\"$adminEmail\";" && echo "Admin created" || echo "Error creating admin"
     fi
 }
@@ -145,37 +148,52 @@ makeFirstAdminUser(){
 checkPythonSetup(){
 
     createVirtualEnvironment(){
-        echo "Creating Python virtual environment"
+	    echo
+        echo "Creating Python virtual environment..."
         python3 -m venv $scriptDirectory/python_backend/venv
     }
 
-    installPythonDependencies(){
-        echo "Installing Python dependencies"
+    activateVirtualEnvironment(){
         source $scriptDirectory/python_backend/venv/bin/activate
+    }
+
+    installPythonDependencies(){
+	    echo
+        echo "Installing Python dependencies..."
         pip install -r "$scriptDirectory/python_backend/requirements.txt"
         deactivate
     }
 
-    createEnvironmentVariables(){
-        echo "Creating backend's .env file"
+    createTokenSecrets(){
+	    echo
+        echo "Creating backend's .env file..."
         echo "ACCESS_TOKEN_SECRET=\"$(python3 -c "import secrets; print(secrets.token_hex(64))")\"" > $envFile
         echo "REFRESH_TOKEN_SECRET=\"$(python3 -c "import secrets; print(secrets.token_hex(64))")\"" >> $envFile
         chmod 400 $envFile
     }
     
-    if [ ! -e "$scriptDirectory/python_backend/venv" ]; then
+    if [ ! -d "$scriptDirectory/python_backend/venv" ]; then
         createVirtualEnvironment
+	    activateVirtualEnvironment
         installPythonDependencies
-        createEnvironmentVariables
+        createTokenSecrets
+	    deactivate
+    elif [ ! -d "$scriptDirectory/migrations" ]; then
+        activateVirtualEnvironment
+        export FLASK_APP="$scriptDirectory/runPythonBackend.py"
+        $VIRTUAL_ENV/bin/flask db init
+        deactivate
     else
         echo "Python setup OK"
     fi
+
 }
 
 checkReactSetup(){
 
     buildReactApp(){
-        echo "Installing React dependencies"
+	    echo
+        echo "Installing React dependencies..."
         (cd $scriptDirectory/react_frontend
         npm install || exit 1
         echo "Building React app"
@@ -183,9 +201,10 @@ checkReactSetup(){
     }
 
     copyBuildToDeployDirectory(){
-        echo "Creating deploy directory"
+	    echo
+        echo "Creating deploy directory..."
         mkdir /var/www/iotinventory
-        echo "Deploying build to deploy directory"
+        echo "Deploying build to deploy directory..."
         cp -r "$scriptDirectory/react_frontend/dist/"* $reactDeployDirectory || exit 1
     }
 
@@ -195,10 +214,12 @@ checkReactSetup(){
 
     runNginxProcess(){
         if ! processIsRunning "nginx"; then
-            echo "Starting nginx"
+	        echo
+            echo "Starting nginx..."
             systemctl start nginx
         else
-            echo "Reloading nginx"
+	        echo
+            echo "Reloading nginx..."
             systemctl reload nginx
         fi
     }
@@ -225,7 +246,8 @@ checkSupervisorSetup(){
     }
 
     createSupervisorConfig(){
-        echo "Creating supervisor config"
+	    echo
+        echo "Creating supervisor config..."
         (echo "
         [program:iotinventory]
         directory=$scriptDirectory
@@ -248,7 +270,8 @@ checkSupervisorSetup(){
     }
 
     createSupervisorLogs(){
-        echo "Creating supervisor logs"
+	    echo
+        echo "Creating supervisor logs..."
         mkdir $supervisorLogsLocation
         touch $supervisorLogsLocation/error.log
         touch $supervisorLogsLocation/output.log
@@ -256,10 +279,12 @@ checkSupervisorSetup(){
 
     runSupervisorProcess(){
         if ! processIsRunning "supervisor"; then
-            echo "Starting supervisor"
+	        echo
+            echo "Starting supervisor..."
             supervisorctl start all
         else
-            echo "Reloading supervisor"
+	        echo
+            echo "Reloading supervisor..."
             supervisorctl reload
         fi
     }

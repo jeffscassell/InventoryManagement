@@ -196,6 +196,7 @@ checkReactSetup(){
         echo "Installing React dependencies..."
         (cd $scriptDirectory/react_frontend
         npm install || exit 1
+        npm audit fix
         echo "Building React app"
         npm run build || exit 1)
     }

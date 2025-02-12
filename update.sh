@@ -52,7 +52,7 @@ updateExists(){
     
     # if the last command executed successfully, no update is needed
     if [ $? = 0 ]; then
-        echo "No updates found. Exiting."
+        echo "No updates found."
         return 1
     else
 	    return 0
@@ -112,7 +112,7 @@ updateBackend(){
     installDependencies(){
         echo
         echo "Installing python dependencies..."
-        pip install -r "$scriptDirectory/python_backend/requirements.txt"
+        pip install -r "$scriptDirectory/python_backend/requirements.txt" > /dev/null
     }
 
     databaseExists(){
@@ -134,7 +134,7 @@ updateBackend(){
             echo "Backing up database..."
 
             # database.sqlite.back__2025-12-09__12:45:13
-            sudo cp $database $database.back__$(date +%F__%H:%M:%S)
+            sudo cp "$database" "$database".back__$(date +%F__%H:%M:%S)
         }
 
         cleanupBackups(){
@@ -205,8 +205,7 @@ reloadServerProcesses(){
 ################
 
 checkForRoot
-updateExists || exit 0
-pullUpdate
+updateExists && pullUpdate
 updateFrontend
 updateBackend
 reloadServerProcesses

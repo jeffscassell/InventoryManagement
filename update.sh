@@ -229,18 +229,6 @@ updateBackend(){
             fi
         }
 
-        activateVirtualEnvironment
-
-        if ! installDependencies; then
-            deactivateVirtualEnvironment
-            exit 1
-        fi
-
-        if ! databaseExists; then
-            deactivateVirtualEnvironment
-            return
-        fi
-
         # 0=up-to-date, 1=migration script needs to be made, 2=migration script needs to run
         dbstatus=$(getDatabaseStatus; echo $?)
 
@@ -250,26 +238,43 @@ updateBackend(){
             echo
             echo "Performing migration..."
 
-            migrationDirectoryExists || initMigrations || exit 1
+            migrationDirectoryExists || initMigrations || return
 
             if backupDatabase; then
                 if [ $dbstatus = 1 ]; then
-                    generateMigrationScript || exit 1
-                    runMigrationScript || exit 1
+                    generateMigrationScript || return
+                    runMigrationScript || return
                 elif [ $dbstatus = 2 ]; then
-                    runMigrationScript || exit 1
+                    runMigrationScript || return
                 else
                     echo "$error Unknown error"
-                    exit 1
+                    return 1
                 fi
             else
                 echo
                 echo "$error Problem backing up database."
-                exit 1
+                return 1
             fi
         fi
     }
 
+    activateVirtualEnvironment
+
+    if ! installDependencies; then
+        deactivateVirtualEnvironment
+        exit 1
+    fi
+
+    if ! databaseExists; then
+        deactivateVirtualEnvironment
+        return
+    fi
+
+    if ! performMigration; then
+        deactivateVirtualEnvironment
+        exit 1
+    fi
+    
     deactivateVirtualEnvironment
 }
 

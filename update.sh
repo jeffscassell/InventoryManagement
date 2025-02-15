@@ -308,8 +308,8 @@ restartServerProcesses(){
 ################
 
 checkForRoot
-#updateExists && pullUpdate
-#updateFrontend
+updateExists && pullUpdate
+updateFrontend
 updateBackend
-#restartServerProcesses
+restartServerProcesses
 echo "Finished"

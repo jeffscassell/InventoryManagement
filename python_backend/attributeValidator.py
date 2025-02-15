@@ -89,6 +89,9 @@ class AttributeValidator():
             else:
                 processSingleAttribute(value)
         else:
+            # turn empty strings explicitly into None to play nice with the database
+            value = None
+
             if isRequired:
                 errorList.append(f"{property} is a required property")
         
@@ -96,10 +99,10 @@ class AttributeValidator():
         if errorList:
             self.errorsDict[property] = errorList
             return False
+        
         # optional use, but created in case it's needed in the future
-        else:
-            self.newAttributes[property] = value
-            return True
+        self.newAttributes[property] = value
+        return True
         
     
     
@@ -127,7 +130,7 @@ class AttributeValidator():
         # ISBN requires a lot of extra processing so it's not worth it trying to
         # incorporate all this extra logic into the main validation method generically
         
-        isbn: str = self.attributes.get("isbn", "")
+        isbn: str | None = self.attributes.get("isbn", None)
         errorList = []
         if isbn:
             isbn = isbn.replace("-", "").replace(" ", "")
@@ -135,13 +138,19 @@ class AttributeValidator():
             isbn13PatternWithoutSeparation = re.compile(r'\b97[89]\d{10}\b')
 
             if isbn10PatternWithoutSeparation.fullmatch(isbn):
-                self.attributes["isbn"] = formatIsbn10(isbn)
+                isbn = formatIsbn10(isbn)
             elif isbn13PatternWithoutSeparation.fullmatch(isbn):
-                self.attributes["isbn"] = formatIsbn13(isbn)
-            else:
+                isbn = formatIsbn13(isbn)
+            else: 
                 errorList.append("Not a valid ISBN")
+        else:
+            isbn = None
+
         if errorList:
             self.errorsDict["isbn"] = errorList
+        
+        self.attributes["isbn"] = isbn
+        self.newAttributes["isbn"] = isbn
         
         self.__validateProperty("localBookNumber", newProperty="local_book_number", exactLength=4, isInteger=True)
         self.__validateProperty("edition", maxLength=25)
@@ -298,7 +307,7 @@ class AttributeValidator():
         self.__validateProperty("password", isRequired=True, regexPattern=passwordPattern)
         
         # Optional
-        phone: str = self.attributes.get("phone", None)
+        phone: str | None = self.attributes.get("phone", None)
         if phone:
             phone = phone.replace("-", "")\
                 .replace(" ", "")\
@@ -309,7 +318,10 @@ class AttributeValidator():
                 phone = formatPhone(phone)
             else:
                 self.errorsDict["phone"] = ["Phone number must be 10 digits"]
-                self.attributes["phone"] = ""
+                phone = None
+        else:
+            phone = None
+            
         self.attributes["phone"] = phone
         self.newAttributes["phone"] = phone
 

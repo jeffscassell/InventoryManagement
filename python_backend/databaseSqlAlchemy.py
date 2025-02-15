@@ -432,7 +432,18 @@ class SqlAlchemyDatabase(Database):
         # get instances of definition (that aren't soft deleted)
         instanceList = definition.instances.filter(Item.deleted_at == None).all()
 
-        return [instance.getDictionary() for instance in instanceList]
+        dictionaryList = []
+        
+        for instance in instanceList:
+            dictionary = instance.getDictionary()
+
+            for key, value in dictionary.copy().items():
+                if value == None:
+                    dictionary[key] = ""
+            
+            dictionaryList.append(dictionary)
+
+        return dictionaryList
     
     
     def readAllItemGroupsByType(self, itemType: str) -> list[dict[str, None|bool|str|list[str|dict[str, str]]]]:
@@ -473,6 +484,11 @@ class SqlAlchemyDatabase(Database):
             
             groupDictionary["inventorySerials"] = inventorySerials
             groupDictionary["numAvailable"] = str(numAvailable)
+
+            for key, value in groupDictionary.copy().items():
+                if value == None:
+                    groupDictionary[key] = ""
+
             dictionaryList.append(groupDictionary)
         
         return dictionaryList

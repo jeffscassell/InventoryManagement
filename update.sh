@@ -232,7 +232,7 @@ updateBackend(){
         # 0=up-to-date, 1=migration script needs to be made, 2=migration script needs to run
         dbstatus=$(getDatabaseStatus; echo $?)
 
-        if [ ! $dbstatus = 0 ]; then
+        if [ ! "$dbstatus" = 0 ]; then
             echo
             echo "$warning Database changes detected, migration is needed."
             echo
@@ -241,10 +241,10 @@ updateBackend(){
             migrationDirectoryExists || initMigrations || return
 
             if backupDatabase; then
-                if [ $dbstatus = 1 ]; then
+                if [ "$dbstatus" = 1 ]; then
                     generateMigrationScript || return
                     runMigrationScript || return
-                elif [ $dbstatus = 2 ]; then
+                elif [ "$dbstatus" = 2 ]; then
                     runMigrationScript || return
                 else
                     echo "$error Unknown error"

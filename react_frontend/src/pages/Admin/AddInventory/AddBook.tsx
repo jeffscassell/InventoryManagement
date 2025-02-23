@@ -106,6 +106,11 @@ export default function AddBook() {
             return
         }
         
+        if (formData.isbn && formData.localBookNumber) {
+            setFeedback("Either ISBN or Local Book Number is required, not both! (ISBN preferred)")
+            return
+        }
+
         try {
             const response = await axiosPrivate.post(
                 `/api/allItems/${ItemTypes.BOOK}`,
